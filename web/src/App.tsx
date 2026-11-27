@@ -5,6 +5,7 @@ import { menu } from './menu'
 import Layout from './Layout'
 import LoginPage from './pages/LoginPage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import PurchaseRequestPage from './pages/purchase-request/PurchaseRequestPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
@@ -26,7 +27,11 @@ export default function App() {
       >
         <Route index element={<Navigate to={menu[0].path} replace />} />
         {menu.map((m) => (
-          <Route key={m.path} path={m.path} element={<PlaceholderPage title={m.label} />} />
+          <Route
+            key={m.path}
+            path={m.path}
+            element={m.path === '/purchase-request' ? <PurchaseRequestPage /> : <PlaceholderPage title={m.label} />}
+          />
         ))}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
