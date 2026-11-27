@@ -51,7 +51,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
               aria-pressed={filter === s}
               onClick={() => setFilter(s)}
               className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm ${
-                filter === s ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 hover:bg-slate-100'
+                filter === s ? 'border-slate-400 bg-slate-200 font-medium' : 'border-slate-300 hover:bg-slate-100'
               }`}
             >
               {s === 'semua' ? 'Semua' : STATUS_LABEL[s]} {requests.filter((r) => s === 'semua' || r.status === s).length}
@@ -73,7 +73,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
                     type="button"
                     aria-current={on}
                     onClick={() => onOpen(r.no)}
-                    className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm ${on ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
+                    className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm ${on ? 'bg-slate-200' : 'hover:bg-slate-100'}`}
                   >
                     <span className="flex justify-between gap-2">
                       <span className="min-w-0 truncate">
@@ -81,7 +81,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
                       </span>
                       <StatusPill status={r.status} />
                     </span>
-                    <span className={`block ${on ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <span className={`block ${on ? 'text-slate-600' : 'text-slate-500'}`}>
                       {r.pic} · {formatDate(r.date)} · {r.items.length} barang
                     </span>
                   </button>

@@ -62,7 +62,7 @@ export default function Layout() {
                 className={({ isActive }) =>
                   `block rounded-lg px-3 py-2 text-sm ${
                     isActive
-                      ? 'bg-slate-900 font-medium text-white'
+                      ? 'bg-slate-200 font-medium text-slate-900'
                       : 'text-slate-700 hover:bg-slate-100'
                   }`
                 }
