@@ -1,0 +1,48 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup Daftar PR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;font:14px system-ui,sans-serif;background:#f8fafc;color:#0f172a}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px}
+button.on{background:#0f172a;color:#fff;border-color:#0f172a}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px}.x{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;color:#64748b;padding:8px}td{padding:10px 8px;border-top:1px solid #f1f5f9;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover{background:#f8fafc}.sub{background:#f8fafc}.mut{color:#64748b}
+.pill{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.pending{background:#fef3c7;color:#92400e}.approved{background:#dcfce7;color:#166534}.declined{background:#fee2e2;color:#991b1b}.cancelled{background:#e2e8f0;color:#475569}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:700;margin-right:6px}
+.split{display:grid;grid-template-columns:300px 1fr;gap:12px}.list{max-height:70vh;overflow:auto;padding:4px}
+.list button{display:block;width:100%;text-align:left;border:0;margin-bottom:2px}.list button.on .mut{color:#cbd5e1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.head{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+@media(max-width:700px){.split{grid-template-columns:1fr}.list{max-height:260px}}
+</style>
+<div class="bar" id="models"></div><div class="bar" id="tabs"></div>
+<div class="bar"><input id="q" placeholder="Cari nomor, PIC, atau barang" style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px"></div>
+<main id="view"></main>
+<script>
+const data=[{"no": "PR-10", "user": "budi", "date": "2026-11-27", "pic": "Budi", "status": "pending", "items": [{"name": "Bearing 6204 ZZ", "unit": "pcs", "qty": "8", "rem": "Poros utama"}, {"name": "Oli Hidrolik ISO 68", "unit": "liter", "qty": "60", "rem": "Ganti oli total"}, {"name": "Kabel NYY 3x2.5 mm", "unit": "meter", "qty": "25", "rem": "Panel kontrol"}, {"name": "Seal hidrolik 50 mm", "unit": "pcs", "qty": "6", "rem": "Silinder utama"}, {"name": "V-belt B-52", "unit": "pcs", "qty": "4", "rem": ""}, {"name": "Filter oli hidrolik", "unit": "pcs", "qty": "2", "rem": ""}, {"name": "Baut M12 x 50", "unit": "pcs", "qty": "48", "rem": "Dudukan mesin"}, {"name": "Mur M12", "unit": "pcs", "qty": "48", "rem": ""}, {"name": "Grease EP2", "unit": "kg", "qty": "5", "rem": "Pelumasan rutin"}, {"name": "Selang hidrolik 1/2 inch", "unit": "meter", "qty": "12", "rem": ""}, {"name": "Kontaktor 25A", "unit": "pcs", "qty": "2", "rem": ""}, {"name": "Limit switch", "unit": "pcs", "qty": "3", "rem": ""}, {"name": "Majun", "unit": "kg", "qty": "10", "rem": ""}, {"name": "Sarung tangan kerja", "unit": "pasang", "qty": "12", "rem": ""}]}, {"no": "PR-9", "user": "sari", "date": "2026-11-25", "pic": "Sari", "status": "pending", "items": [{"name": "Kertas A4 80 gsm", "unit": "rim", "qty": "20", "rem": "Kantor admin"}, {"name": "Tinta printer hitam", "unit": "botol", "qty": "6", "rem": ""}]}, {"no": "PR-8", "user": "rina", "date": "2026-11-23", "pic": "Rina", "status": "approved", "items": [{"name": "Lakban coklat", "unit": "roll", "qty": "48", "rem": "Packing gudang"}, {"name": "Plastik wrapping", "unit": "roll", "qty": "10", "rem": ""}, {"name": "Kardus 40x30x30", "unit": "pcs", "qty": "200", "rem": ""}]}, {"no": "PR-7", "user": "andi", "date": "2026-11-20", "pic": "Andi", "status": "pending", "items": [{"name": "Kabel NYY 3x2.5 mm", "unit": "meter", "qty": "150", "rem": "Instalasi line 3"}, {"name": "MCB 16A", "unit": "pcs", "qty": "8", "rem": ""}]}, {"no": "PR-6", "user": "dewi", "date": "2026-11-18", "pic": "Dewi", "status": "approved", "items": [{"name": "Helm safety", "unit": "pcs", "qty": "15", "rem": "Karyawan baru"}, {"name": "Sepatu safety", "unit": "pasang", "qty": "10", "rem": ""}, {"name": "Kacamata pelindung", "unit": "pcs", "qty": "20", "rem": ""}, {"name": "Earplug", "unit": "pasang", "qty": "50", "rem": ""}]}, {"no": "PR-5", "user": "joko", "date": "2026-11-16", "pic": "Joko", "status": "declined", "items": [{"name": "Mesin bor duduk", "unit": "unit", "qty": "1", "rem": "Workshop"}]}, {"no": "PR-4", "user": "budi", "date": "2026-11-12", "pic": "Budi", "status": "pending", "items": [{"name": "Bearing 6204 ZZ", "unit": "pcs", "qty": "12", "rem": "Mesin press 2"}, {"name": "Sarung tangan las", "unit": "pasang", "qty": "6", "rem": ""}]}, {"no": "PR-3", "user": "sari", "date": "2026-11-09", "pic": "Sari", "status": "approved", "items": [{"name": "Oli Hidrolik ISO 68", "unit": "liter", "qty": "40", "rem": ""}]}, {"no": "PR-2", "user": "andi", "date": "2026-11-05", "pic": "Andi", "status": "declined", "items": [{"name": "Kabel NYY 3x2.5 mm", "unit": "meter", "qty": "100", "rem": ""}]}, {"no": "PR-1", "user": "admin", "date": "2026-11-02", "pic": "Tidak diketahui", "status": "cancelled", "items": [{"name": "Lampu sorot LED 50W", "unit": "pcs", "qty": "4", "rem": ""}]}];
+const M=['A. Expandable row','B. Panel samping','C. Kartu'];let model=0,tab='semua',open=new Set(['PR-9']),sel='PR-10',all=new Set();
+const $=id=>document.getElementById(id);
+const tgl=d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+const pill=s=>`<span class="pill ${s}">${s[0].toUpperCase()+s.slice(1)}</span>`;
+const who=n=>`<span class="av">${n[0].toUpperCase()}</span>${n}`;
+const items=r=>`<div class="x"><table><tr><th>Nama Barang<th>Qty<th>Keterangan</tr>${r.items.map(i=>`<tr><td>${i.name}<td style="white-space:nowrap">${i.qty} ${i.unit}<td class="mut">${i.rem||'—'}`).join('')}</table></div>`;
+const acts=r=>r.status==='pending'?'<div class="bar" style="justify-content:flex-end;margin:8px 0 0"><button>Batalkan</button><button class="on">Approve</button></div>':'';
+function render(){
+ $('models').innerHTML=M.map((m,i)=>`<button data-m="${i}" class="${i===model?'on':''}">${m}</button>`).join('');
+ $('tabs').innerHTML=['semua','pending','approved','declined','cancelled'].map(s=>`<button data-t="${s}" class="${s===tab?'on':''}">${s[0].toUpperCase()+s.slice(1)} ${data.filter(r=>s==='semua'||r.status===s).length}</button>`).join('');
+ const q=$('q').value.toLowerCase();
+ const rows=data.filter(r=>(tab==='semua'||r.status===tab)&&[r.no,r.pic,r.user,...r.items.map(i=>i.name)].join(' ').toLowerCase().includes(q));
+ let h='';
+ if(!rows.length)h='<div class="box mut">Tidak ada request yang cocok.</div>';
+ else if(model===0)h=`<div class="box x"><table><tr><th>No. Request<th>User<th>Tanggal<th>PIC Request<th>Barang<th>Status</tr>${rows.map(r=>`<tr class="row" data-o="${r.no}" tabindex="0" aria-expanded="${open.has(r.no)}"><td style="white-space:nowrap">${open.has(r.no)?'▾':'▸'} <b>${r.no}</b><td>${who(r.user)}<td style="white-space:nowrap">${tgl(r.date)}<td>${r.pic}<td>${r.items.slice(0,2).map(i=>i.name).join(', ')}${r.items.length>2?` <span class="mut">+${r.items.length-2}</span>`:''}<td>${pill(r.status)}</tr>${open.has(r.no)?`<tr class="sub"><td colspan="6">${items(r)}${acts(r)}</tr>`:''}`).join('')}</table></div>`;
+ else if(model===1){const r=rows.find(r=>r.no===sel)||rows[0];h=`<div class="split"><div class="box list">${rows.map(x=>`<button data-s="${x.no}" class="${x===r?'on':''}"><span class="head" style="margin:0"><b>${x.no}</b>${pill(x.status)}</span><span class="mut">${x.pic} · ${tgl(x.date)} · ${x.items.length} barang</span></button>`).join('')}</div><div class="box"><div class="head"><b>${r.no}</b>${pill(r.status)}</div><div class="mut">User ${r.user} · PIC ${r.pic} · ${tgl(r.date)}</div>${items(r)}${acts(r)}</div></div>`}
+ else h=`<div class="cards">${rows.map(r=>`<div class="box"><div class="head"><b>${r.no}</b>${pill(r.status)}</div><div class="head">${'<span>'+who(r.pic)+'</span>'}<span class="mut">${r.user} · ${tgl(r.date)}</span></div>${(all.has(r.no)?r.items:r.items.slice(0,3)).map(i=>`<div class="line"><span>${i.name}</span><span class="mut" style="white-space:nowrap">${i.qty} ${i.unit}</span></div>`).join('')}${r.items.length>3?`<button data-a="${r.no}">${all.has(r.no)?'Ringkas':'+'+(r.items.length-3)+' lainnya'}</button>`:''}${acts(r)}</div>`).join('')}</div>`;
+ $('view').innerHTML=h;
+}
+const flip=(set,k)=>set.has(k)?set.delete(k):set.add(k);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-m],[data-t],[data-o],[data-s],[data-a]');if(!t)return;const d=t.dataset;
+ if(d.m)model=+d.m;if(d.t)tab=d.t;if(d.o)flip(open,d.o);if(d.s)sel=d.s;if(d.a)flip(all,d.a);render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.o){flip(open,e.target.dataset.o);render()}});
+$('q').addEventListener('input',render);render();
+</script></html>
