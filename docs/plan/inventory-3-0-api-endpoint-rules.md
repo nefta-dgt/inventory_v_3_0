@@ -42,6 +42,10 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 
 - Tidak ada `DELETE`. Dokumen tidak pernah dihapus; dibatalkan atau di-void (lihat bagian 7). Disepakati.
 - Id di URL memakai UUID. Disepakati.
+- Pengecualian: `purchase_order` (dan turunannya `purchase_order_detail`, `purchase_order_other_fee`) memakai id string
+  format lama `PREFIX-000001` (mis. `PO-000016`), karena tabel dan sequence-nya (`inventory.po_id_seq`, dst.) sudah ada
+  dari sistem sebelumnya dan dipakai bersama data produksi yang sudah berjalan. Endpoint baru lain tetap memakai UUID
+  kecuali menyambung ke tabel lama yang sama. Berlaku.
 
 ## 5. Format respons
 - Sukses: objek atau daftar JSON langsung, tanpa pembungkus tambahan. Berlaku.
@@ -83,6 +87,15 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 | POST | `/api/login` | publik | body `{ username, password }`; 400 jika kosong, 401 jika salah |
 | POST | `/api/logout` | publik | menghapus sesi |
 | GET | `/api/me` | login | data user dan daftar izin efektif |
+| GET | `/api/purchase-orders` | `purchase_order:view` | daftar PO + total per PO (join vendor, pegawai, gudang) |
+| GET | `/api/purchase-orders/form-options` | `purchase_order:create` | opsi dropdown form: vendor, pegawai, gudang, SKU aktif |
+| GET | `/api/purchase-orders/:po_id` | `purchase_order:view` | detail PO beserta item dan biaya lain. `po_id` format `PO-000001`, bukan UUID (lihat bagian 4) |
+| POST | `/api/purchase-orders` | `purchase_order:create` | body `{ vendor_id, lines: [...], ... }`; 400 jika tidak valid; membuat header + item + biaya lain dalam satu transaksi, id dibuat dari sequence (`PO-`, `POD-`, `FEE-`) |
+| GET | `/api/notifications` | login | daftar notifikasi untuk izin yang dimiliki user (maks. 30, terbaru dulu) |
+| POST | `/api/notifications/:id/read` | login | tandai satu notifikasi sudah dibaca |
+| POST | `/api/notifications/read-all` | login | tandai semua notifikasi milik user (sesuai izin) sudah dibaca |
+| POST | `/api/notifications/simulate-pr` | `purchase_request:create` atau `purchase_order:view` | dipanggil saat PR disetujui (tombol Approve di halaman Purchase Request) untuk memberi tahu pemegang izin PO. Masih bernama "simulate" karena PR belum tersambung ke API/database sungguhan (data contoh, lihat `web/src/pages/purchase-request/data.ts`); body `{ pr_number?, requested_by?, po_id? }` |
+| GET | `/api/vendors` | `master_data:view` | daftar vendor aktif, bisa difilter `?q=` (nama/kode/kontak) |
 
 ## 10. Draft endpoint ke izin (nama rute bisa berubah)
 
@@ -103,3 +116,6 @@ Daftar lengkap kunci izin: `api/src/permissions.ts` dan catatan `INVENTORY-v3.0-
 |---|---|
 | 2026-11-11 | Dokumen dibuat. Memuat aturan dasar, autentikasi, izin, penamaan rute, format respons, aturan data, dan daftar endpoint awal (health, login, logout, me). |
 | 2026-11-11 | Nama file diganti dari `api-endpoint-rules.md` menjadi `inventory-3-0-api-endpoint-rules.md`. Isi tidak berubah. |
+| 2026-12-01 | Tambah modul Purchase Order (list, detail, form-options, create): `GET /purchase-orders`, `GET /purchase-orders/form-options`, `GET /purchase-orders/:po_id`, `POST /purchase-orders`. Menambahkan pengecualian format id di bagian 4 untuk `purchase_order` (id string lama, bukan UUID) karena tabelnya sudah ada dari sistem sebelumnya. Kunci izin `purchase_order:view`/`purchase_order:create` sudah ada di `api/src/permissions.ts`, tidak ada kunci baru. |
+| 2026-12-01 | Tambah modul Notifikasi (dummy/demo, menunggu modul Purchase Request sungguhan): `GET /notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all`, `POST /notifications/simulate-pr`. Notifikasi ditargetkan lewat kunci izin penerima (`recipient_permission`), bukan `user_id`, karena belum ada penugasan per-user. Tabel baru `inventory.notification` (id format `NOTIF-000001`, lihat pengecualian di bagian 4) dengan FK opsional ke `purchase_order.po_id`. Tidak ada kunci izin baru. |
+| 2026-12-02 | `POST /notifications/simulate-pr` disambungkan ke tombol Approve sungguhan di halaman Purchase Request (menerima `pr_number`/`requested_by` asli), menggantikan tombol demo terpisah yang dihapus. Tambah `GET /vendors` (`master_data:view`, izin lama, bukan kunci baru) untuk menu Vendor baru di sidebar (grup "Purchase Order": Purchase Request, Purchase Order, Vendor). |

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup pencarian ikon + popover filter PR</title>
+<style>
+  :root { --blue:#334155; --line:#e2e8f0; --text:#0f172a; --muted:#64748b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--text); background:#f1f5f9; }
+  .frame { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:24px; max-width:1100px; min-height:520px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .btn { height:38px; padding:0 16px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; font-weight:500; }
+  .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .btn.sm { height:34px; padding:0 12px; font-size:13px; }
+  .head { display:flex; align-items:center; gap:16px; }
+  .title { flex:1; }
+  .title h1 { margin:0; font-size:22px; line-height:1.2; }
+  .title p { margin:2px 0 0; color:var(--muted); font-size:13px; }
+  .title p b { color:#b45309; font-weight:600; }
+  .iconbtn { position:relative; width:38px; height:38px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; display:grid; place-items:center; }
+  .iconbtn:hover, .iconbtn.open { background:#e2e8f0; }
+  .iconbtn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
+  .iconbtn .badge { position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; border-radius:9px; background:#334155; color:#fff; font:700 10px/18px system-ui; text-align:center; display:none; }
+  .iconbtn.has .badge { display:block; }
+  .anchor { position:relative; }
+  .pop { display:none; position:absolute; right:0; top:46px; width:320px; z-index:10; padding:14px; box-shadow:0 8px 24px rgba(15,23,42,.14); }
+  .pop.open { display:block; }
+  .pop::before { content:""; position:absolute; top:-6px; right:13px; width:10px; height:10px; background:#fff; border-left:1px solid var(--line); border-top:1px solid var(--line); transform:rotate(45deg); }
+  .pop label { display:block; margin:10px 0 4px; font-size:12px; font-weight:600; color:var(--muted); }
+  .pop label:first-of-type { margin-top:0; }
+  .pop input { width:100%; height:36px; border:1px solid #cbd5e1; border-radius:8px; padding:0 10px; font:inherit; }
+  .pop input:focus { outline:2px solid #cbd5e1; }
+  .pop .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pop .foot { display:flex; justify-content:space-between; margin-top:14px; }
+  .link { border:0; background:none; color:var(--muted); text-decoration:underline; font-size:13px; }
+  .filters { margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .chip { height:32px; padding:0 14px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; }
+  .chip.on { background:#e2e8f0; border-color:#94a3b8; font-weight:600; }
+  .chip .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .active { margin-top:10px; display:none; gap:8px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--muted); }
+  .active.show { display:flex; }
+  .tag { display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 4px 0 10px; border-radius:6px; background:#e2e8f0; color:var(--text); }
+  .tag button { border:0; background:none; width:20px; height:20px; border-radius:4px; color:var(--muted); }
+  .tag button:hover { background:#cbd5e1; }
+  .list { margin-top:14px; display:grid; grid-template-columns:320px 1fr; gap:14px; }
+  .row { padding:12px; border-bottom:1px solid #f1f5f9; font-size:13px; }
+  .row.sel { background:#e2e8f0; border-radius:8px; }
+  .row small { color:var(--muted); display:block; }
+  .detail { padding:16px; color:var(--muted); font-size:13px; }
+  .note { max-width:1100px; margin:0 0 12px; color:var(--muted); font-size:13px; }
+  @media (max-width:760px) { .head { flex-wrap:wrap; } .list { grid-template-columns:1fr; } .pop { width:min(320px,calc(100vw - 80px)); } }
+</style>
+</head>
+<body>
+<h1 style="margin:0 0 4px;font-size:20px">Mockup pencarian: ikon + popover filter</h1>
+<p class="note">Klik ikon kaca pembesar. Isi salah satu kolom lalu "Terapkan": filter aktif muncul sebagai tag di bawah toolbar dan angka kecil muncul di ikon. Tidak tersambung ke data; hanya simulasi tampilan.</p>
+
+<div class="frame">
+  <div class="head">
+    <div class="title">
+      <h1>Purchase Request</h1>
+      <p><b>4 permintaan</b> menunggu persetujuan</p>
+    </div>
+
+    <div class="anchor">
+      <button class="iconbtn" id="sbtn" aria-label="Cari dan filter" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span class="badge" id="cnt">0</span>
+      </button>
+
+      <form class="card pop" id="pop">
+        <label for="q">Kata kunci</label>
+        <input id="q" placeholder="Nomor, PIC, SKU, atau nama barang">
+        <label for="fid">PR-id</label>
+        <input id="fid" placeholder="mis. PR-10">
+        <label for="fpic">PIC</label>
+        <input id="fpic" placeholder="mis. Budi">
+        <label for="fsku">SKU</label>
+        <input id="fsku" placeholder="mis. BRG-0001">
+        <div class="two">
+          <div><label for="d1">Dari tanggal</label><input id="d1" type="date"></div>
+          <div><label for="d2">Sampai</label><input id="d2" type="date"></div>
+        </div>
+        <div class="foot">
+          <button type="button" class="link" id="reset">Reset</button>
+          <button type="submit" class="btn primary sm">Terapkan</button>
+        </div>
+      </form>
+    </div>
+
+    <button class="btn primary">+ Buat Request</button>
+  </div>
+
+  <div class="filters">
+    <div class="chips">
+      <button class="chip on">Semua <b>10</b></button>
+      <button class="chip"><span class="dot" style="background:#f59e0b"></span>Pending <b>4</b></button>
+      <button class="chip"><span class="dot" style="background:#16a34a"></span>Approved <b>3</b></button>
+      <button class="chip"><span class="dot" style="background:#dc2626"></span>Declined <b>2</b></button>
+      <button class="chip"><span class="dot" style="background:#94a3b8"></span>Cancelled <b>1</b></button>
+    </div>
+  </div>
+  <div class="active" id="active"></div>
+
+  <div class="list">
+    <div class="card"><div class="row sel"><b>PR-10 · Gudang Workshop</b><small>Budi · 27 Nov 2026 · 14 barang</small></div><div class="row"><b>PR-9 · Gudang Utama</b><small>Sari · 25 Nov 2026</small></div></div>
+    <div class="card detail">Detail PR-10 ...</div>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const pop = $('pop'), btn = $('sbtn'), active = $('active');
+  const fields = [['q','Kata kunci'],['fid','PR-id'],['fpic','PIC'],['fsku','SKU'],['d1','Dari'],['d2','Sampai']];
+
+  function toggle(open) {
+    const o = open ?? !pop.classList.contains('open');
+    pop.classList.toggle('open', o); btn.classList.toggle('open', o); btn.setAttribute('aria-expanded', o);
+    if (o) $('q').focus();
+  }
+  function render() {
+    const on = fields.filter(([id]) => $(id).value.trim());
+    active.innerHTML = on.length ? 'Filter aktif:' : '';
+    on.forEach(([id, label]) => {
+      const t = document.createElement('span'); t.className = 'tag';
+      t.innerHTML = label + ': ' + $(id).value.replace(/</g,'&lt;') + ' ';
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label','Hapus filter ' + label);
+      x.onclick = () => { $(id).value = ''; render(); };
+      t.appendChild(x); active.appendChild(t);
+    });
+    active.classList.toggle('show', on.length > 0);
+    $('cnt').textContent = on.length; btn.classList.toggle('has', on.length > 0);
+  }
+  btn.onclick = e => { e.stopPropagation(); toggle(); };
+  pop.onclick = e => e.stopPropagation();
+  document.onclick = () => toggle(false);
+  document.onkeydown = e => { if (e.key === 'Escape') toggle(false); };
+  pop.onsubmit = e => { e.preventDefault(); render(); toggle(false); };
+  $('reset').onclick = () => { pop.reset(); render(); };
+</script>
+</body>
+</html>

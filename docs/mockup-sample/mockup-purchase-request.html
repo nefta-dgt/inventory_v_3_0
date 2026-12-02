@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Purchase Request</title>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--ink:#0f172a;--mute:#64748b;--soft:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px 14px}
+button:hover{background:var(--soft)}
+.primary{background:var(--ink);border-color:var(--ink);color:#fff}.primary:hover{background:#1e293b}
+.danger{color:#b91c1c;border-color:#fecaca}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #334155;outline-offset:1px}
+.bad{border-color:#dc2626;background:#fef2f2}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
+header{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:5}
+.shell{display:flex;min-height:calc(100vh - 56px)}
+aside{width:224px;background:#fff;border-right:1px solid var(--line);padding:12px;flex:none}
+aside div{padding:8px 12px;border-radius:8px;color:#334155;margin-bottom:4px}
+aside .on{background:var(--ink);color:#fff;font-weight:600}
+main{flex:1;min-width:0;padding:24px;max-width:1180px}
+h1{font-size:22px;margin:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.mute{color:var(--mute)}
+.chips button{border-radius:99px;padding:5px 14px}
+.chips .on{background:var(--ink);border-color:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-align:left;color:var(--mute);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--soft);vertical-align:top}
+tbody tr.link{cursor:pointer}tbody tr.link:hover{background:var(--bg)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.pending{background:#fef3c7;color:#92400e}.approved{background:#dcfce7;color:#166534}
+.declined{background:#fee2e2;color:#991b1b}.cancelled{background:#e2e8f0;color:#475569}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.item{display:grid;grid-template-columns:150px minmax(150px,2fr) 90px 90px minmax(110px,1fr) 40px;gap:8px;margin-bottom:8px;align-items:start}
+.item .cap{display:none}
+.itemhead{margin-bottom:6px;font-size:12px;font-weight:600;color:var(--mute)}
+.itemno{display:none}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.cards,.fab{display:none}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dialog{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:420px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;white-space:nowrap}
+.menu{display:none}
+
+@media(max-width:760px){
+  aside,.who,.tablewrap{display:none}
+  .menu{display:inline-block;padding:4px 10px}
+  main{padding:14px 14px 96px}
+  .cards{display:block}
+  .cards .card{margin-top:10px;padding:14px;cursor:pointer}
+  input,select,textarea{font-size:16px;padding:10px}
+  .grid{grid-template-columns:1fr}
+  .chips{flex-wrap:nowrap;overflow-x:auto}
+  .chips button{flex:none}
+  .fab{display:block;position:fixed;right:16px;bottom:18px;border-radius:99px;padding:13px 20px;box-shadow:0 6px 18px rgba(15,23,42,.3)}
+  .desk{display:none}
+  .itemhead{display:none}
+  .item{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .item .cap{display:block}
+  .item .wide{grid-column:1/-1}
+  .itemno{display:flex;grid-column:1/-1;justify-content:space-between;align-items:center;font-weight:700}
+  .item>.del{display:none}
+  .actions{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px;margin:0}
+  .actions button{flex:1;padding:12px}
+  .overlay{align-items:flex-end;padding:0}
+  .dialog{border-radius:18px 18px 0 0;max-width:none}
+}
+
+/* Pembungkus pratinjau (bukan bagian aplikasi) */
+.preview{padding:16px;text-align:center;background:#e2e8f0;min-height:100vh}
+.preview iframe{display:block;margin:14px auto 0;background:#fff;border:0}
+.preview .web{width:100%;height:calc(100vh - 90px);border-radius:12px;box-shadow:0 8px 30px rgba(15,23,42,.18)}
+.preview .hp{width:402px;max-width:100%;height:min(780px,calc(100vh - 90px));border:10px solid var(--ink);border-radius:42px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<datalist id="skus"></datalist>
+<script>
+const root = document.getElementById('root')
+const source = '<!doctype html>' + document.documentElement.outerHTML.replace('<html', '<html data-app')
+
+if (!document.documentElement.hasAttribute('data-app')) {
+  // Pratinjau: aplikasi yang sama dimuat dalam bingkai lebar atau bingkai handphone
+  const show = (mode) => {
+    root.innerHTML = `<div class="preview">
+      <button data-m="web" class="${mode === 'web' ? 'primary' : ''}">Tampilan Web</button>
+      <button data-m="hp" class="${mode === 'hp' ? 'primary' : ''}">Tampilan Handphone</button>
+      <iframe class="${mode}" title="Mockup"></iframe></div>`
+    root.querySelector('iframe').srcdoc = source
+    root.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => show(b.dataset.m)))
+  }
+  show(innerWidth < 760 ? 'hp' : 'web')
+} else {
+  const SKU = { 'BRG-0001': ['Bearing 6204 ZZ', 'pcs'], 'OLI-0012': ['Oli Hidrolik ISO 68', 'liter'], 'KBL-0107': ['Kabel NYY 3x2.5 mm', 'meter'] }
+  document.getElementById('skus').innerHTML = Object.entries(SKU).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')
+  const line = (sku = '', name = '', unit = '', qty = '', remarks = '') => ({ sku, name, unit, qty, remarks })
+  let data = [
+    { no: 'PR-0004', date: '2026-11-27', pic: 'Budi', status: 'pending', note: '', items: [line('BRG-0001', 'Bearing 6204 ZZ', 'pcs', 12, 'Mesin press 2'), line('', 'Sarung tangan las', 'pasang', 6)] },
+    { no: 'PR-0003', date: '2026-11-25', pic: 'Sari', status: 'approved', note: 'Untuk servis bulanan', items: [line('OLI-0012', 'Oli Hidrolik ISO 68', 'liter', 40)] },
+    { no: 'PR-0002', date: '2026-11-20', pic: 'Andi', status: 'declined', note: 'Stok masih cukup', items: [line('KBL-0107', 'Kabel NYY 3x2.5 mm', 'meter', 100)] },
+    { no: 'PR-0001', date: '2026-11-18', pic: 'Tidak diketahui', status: 'cancelled', note: 'Salah input', items: [line('', 'Lampu sorot LED 50W', 'pcs', 4)] },
+  ]
+  const LABEL = { pending: 'Pending', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled' }
+  let view = 'list', cur = null, form = null, filter = 'semua', search = '', tried = false
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const date = (d) => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  const pill = (s) => `<span class="pill ${s}">${LABEL[s]}</span>`
+  const summary = (r) => esc(r.items[0].name) + (r.items.length > 1 ? ` <span class="mute">+${r.items.length - 1} lainnya</span>` : '')
+  // Web: semua barang ditampilkan, satu baris per barang
+  const allItems = (r) => r.items.map((i) => `<div class="row between" style="flex-wrap:nowrap"><span>${esc(i.name)}</span><span class="mute" style="white-space:nowrap">${i.qty} ${esc(i.unit)}</span></div>`).join('')
+  const rows = () => data.filter((r) => (filter === 'semua' || r.status === filter) &&
+    [r.no, r.pic, ...r.items.flatMap((i) => [i.name, i.sku])].join(' ').toLowerCase().includes(search.toLowerCase()))
+
+  const results = () => {
+    const list = rows()
+    if (!list.length) return `<div class="card mute">Tidak ada request yang cocok.</div>`
+    return `<div class="card tablewrap"><table><thead><tr><th>No. Request</th><th>Tanggal</th><th>PIC Request</th><th>Barang</th><th>Status</th></tr></thead><tbody>
+      ${list.map((r) => `<tr class="link" data-open="${r.no}"><td style="white-space:nowrap"><b>${r.no}</b></td><td style="white-space:nowrap">${date(r.date)}</td><td>${esc(r.pic)}</td><td>${allItems(r)}</td><td>${pill(r.status)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="cards">${list.map((r) => `<div class="card" data-open="${r.no}">
+        <div class="row between"><b>${r.no}</b>${pill(r.status)}</div>
+        <div>${summary(r)}</div><div class="mute">${esc(r.pic)} · ${date(r.date)}</div></div>`).join('')}</div>`
+  }
+
+  const listView = () => `
+    <div class="row between"><h1>Purchase Request</h1><button class="primary desk" data-act="new">+ Buat Request</button></div>
+    <div class="card"><input id="search" aria-label="Cari" placeholder="Cari nomor, PIC, SKU, atau nama barang" value="${esc(search)}">
+      <div class="row chips" style="margin-top:10px">${['semua', ...Object.keys(LABEL)].map((s) => `<button data-filter="${s}" class="${filter === s ? 'on' : ''}">${LABEL[s] || 'Semua'}</button>`).join('')}</div></div>
+    <div id="results">${results()}</div>
+    <button class="primary fab" data-act="new">+ Buat Request</button>`
+
+  const field = (i, key, label, attrs = '', cls = '') => {
+    const v = form.items[i][key]
+    const bad = tried && ((key === 'name' || key === 'unit') ? !v.trim() : key === 'qty' && !(Number(v) > 0))
+    return `<div class="${cls}"><label class="cap">${label}</label><input aria-label="${label} baris ${i + 1}" data-i="${i}" data-k="${key}" value="${esc(v)}" class="${bad ? 'bad' : ''}" ${attrs}></div>`
+  }
+
+  const formView = () => `
+    <button data-act="back">← Kembali</button>
+    <h1 style="margin-top:12px">${form.no ? 'Ubah ' + form.no : 'Buat Purchase Request'}</h1>
+    <div class="card grid">
+      <div><label for="pic">PIC Request *</label><input id="pic" value="${esc(form.pic)}" placeholder="Nama peminta" class="${tried && !form.pic.trim() ? 'bad' : ''}"></div>
+      <div><label for="date">Tanggal *</label><input id="date" type="date" value="${form.date}"></div>
+      <div><label for="note">Catatan request</label><input id="note" value="${esc(form.note)}" placeholder="Opsional"></div>
+    </div>
+    <div class="card">
+      <div class="row between" style="margin-bottom:12px"><b>Daftar barang (${form.items.length})</b><span class="mute">SKU boleh kosong</span></div>
+      <div class="item itemhead"><span>SKU</span><span>Nama Barang *</span><span>Satuan *</span><span>Qty *</span><span>Remarks</span><span></span></div>
+      ${form.items.map((it, i) => `<div class="item">
+        <div class="itemno">Barang ${i + 1}${form.items.length > 1 ? `<button class="danger" data-del="${i}">Hapus</button>` : ''}</div>
+        ${field(i, 'sku', 'SKU', 'list="skus" placeholder="Opsional"', 'wide')}
+        ${field(i, 'name', 'Nama Barang', 'placeholder="Nama barang"', 'wide')}
+        ${field(i, 'unit', 'Satuan', 'placeholder="pcs"')}
+        ${field(i, 'qty', 'Qty', 'type="number" min="0" step="any" inputmode="decimal" placeholder="0"')}
+        ${field(i, 'remarks', 'Remarks', 'placeholder="Opsional"', 'wide')}
+        <button class="danger del" data-del="${i}" aria-label="Hapus baris ${i + 1}" ${form.items.length === 1 ? 'disabled style="opacity:.3"' : ''}>✕</button>
+      </div>`).join('')}
+      <button data-act="add" style="width:100%;border-style:dashed">+ Tambah barang</button>
+    </div>
+    <div class="actions"><button data-act="back">Batal</button><button class="primary" data-act="save">Simpan Request</button></div>`
+
+  const detailView = () => {
+    const r = data.find((x) => x.no === cur)
+    return `<button data-act="back">← Kembali</button>
+      <div class="row" style="margin-top:12px"><h1>${r.no}</h1>${pill(r.status)}</div>
+      <div class="card grid"><div><label>PIC Request</label>${esc(r.pic)}</div><div><label>Tanggal</label>${date(r.date)}</div><div><label>Catatan</label>${esc(r.note) || '—'}</div></div>
+      <div class="card tablewrap"><table><thead><tr><th>SKU</th><th>Nama Barang</th><th>Satuan</th><th class="num">Qty</th><th>Remarks</th></tr></thead><tbody>
+        ${r.items.map((i) => `<tr><td>${esc(i.sku) || '—'}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="num">${i.qty}</td><td>${esc(i.remarks) || '—'}</td></tr>`).join('')}</tbody></table></div>
+      <div class="cards">${r.items.map((i) => `<div class="card"><div class="row between"><b>${esc(i.name)}</b><b>${i.qty} ${esc(i.unit)}</b></div>
+        <div class="mute">SKU: ${esc(i.sku) || '—'}</div>${i.remarks ? `<div>${esc(i.remarks)}</div>` : ''}</div>`).join('')}</div>
+      ${r.status === 'pending' ? `<div class="actions"><button class="danger" data-act="cancel">Batalkan</button><button data-act="edit">Ubah</button><button class="primary" data-act="approve">Approve</button></div>`
+        : r.status === 'approved' ? `<div class="actions"><button class="danger" data-act="cancel">Batalkan</button></div>` : ''}`
+  }
+
+  const render = () => {
+    root.innerHTML = `<header><div class="row"><button class="menu" aria-label="Menu">☰</button><b>Inventory v3.0</b></div><span class="mute who">Admin · Superadmin</span></header>
+      <div class="shell"><aside><div class="on">Purchase Request</div><div>Purchase Order</div><div>Inventory</div><div>Maintenance</div></aside>
+      <main>${view === 'list' ? listView() : view === 'form' ? formView() : detailView()}</main></div>`
+  }
+  const go = (v) => { view = v; tried = false; render(); scrollTo(0, 0) }
+  const toast = (t) => {
+    const el = Object.assign(document.createElement('div'), { className: 'toast', textContent: t })
+    el.setAttribute('role', 'status'); document.body.append(el); setTimeout(() => el.remove(), 2200)
+  }
+
+  const askCancel = () => {
+    const o = document.createElement('div')
+    o.className = 'overlay'
+    o.innerHTML = `<div class="dialog" role="dialog" aria-label="Batalkan request"><b>Batalkan ${cur}?</b>
+      <p class="mute">Data tidak dihapus, statusnya menjadi Cancelled.</p>
+      <label for="reason">Alasan *</label><textarea id="reason" rows="3"></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-x>Kembali</button><button class="primary" data-ok>Batalkan request</button></div></div>`
+    document.body.append(o)
+    o.querySelector('[data-x]').onclick = () => o.remove()
+    o.querySelector('[data-ok]').onclick = () => {
+      const t = o.querySelector('textarea')
+      if (!t.value.trim()) return t.classList.add('bad')
+      Object.assign(data.find((x) => x.no === cur), { status: 'cancelled', note: t.value.trim() })
+      o.remove(); render(); toast('Request dibatalkan')
+    }
+  }
+
+  root.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act],[data-open],[data-filter],[data-del]')
+    if (!t) return
+    const { act, open, filter: f, del } = t.dataset
+    if (open) { cur = open; go('detail') }
+    else if (f) { filter = f; render() }
+    else if (del !== undefined) { form.items.splice(Number(del), 1); render() }
+    else if (act === 'new') { form = { no: null, date: '2026-11-27', pic: '', note: '', items: [line()] }; go('form') }
+    else if (act === 'edit') { form = structuredClone(data.find((x) => x.no === cur)); form.items.forEach((i) => (i.qty = String(i.qty))); go('form') }
+    else if (act === 'add') { form.items.push(line()); render() }
+    else if (act === 'back') go('list')
+    else if (act === 'cancel') askCancel()
+    else if (act === 'approve') { data.find((x) => x.no === cur).status = 'approved'; render(); toast('Request disetujui') }
+    else if (act === 'save') {
+      if (!form.pic.trim() || !form.date || form.items.some((i) => !i.name.trim() || !i.unit.trim() || !(Number(i.qty) > 0))) {
+        tried = true; render(); return toast('Lengkapi kolom yang ditandai')
+      }
+      if (form.no) data[data.findIndex((x) => x.no === form.no)] = form
+      else data.unshift({ ...form, no: 'PR-' + String(data.length + 1).padStart(4, '0'), status: 'pending' })
+      cur = form.no || data[0].no; go('detail'); toast('Request tersimpan')
+    }
+  })
+
+  root.addEventListener('input', (e) => {
+    const el = e.target
+    if (el.id === 'search') { search = el.value; document.getElementById('results').innerHTML = results() }
+    else if (['pic', 'date', 'note'].includes(el.id)) form[el.id] = el.value
+    else if (el.dataset.k) {
+      const { i, k } = el.dataset
+      form.items[i][k] = el.value
+      // SKU dikenal: isi nama dan satuan otomatis
+      if (k === 'sku' && SKU[el.value]) { [form.items[i].name, form.items[i].unit] = SKU[el.value]; render() }
+    }
+  })
+  render()
+}
+</script>
+</body>
+</html>

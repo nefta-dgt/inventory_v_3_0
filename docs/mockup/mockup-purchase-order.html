@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Purchase Order — Procurement Workbench (Inventory v3.0)</title>
+<style>
+:root{
+  --bg:#f8fafc;--card:#fff;--line:#e2e8f0;--ink:#0f172a;--mute:#64748b;--soft:#f1f5f9;--active:#e2e8f0;
+  --accent:#1e293b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 14px;transition:background .12s,border-color .12s}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:#475569;border-color:#475569;color:#fff}.primary:hover{background:#334155}
+.danger{color:#b91c1c;border-color:#fecaca;background:#fff}.danger:hover{background:#fef2f2}
+.softbtn{background:var(--soft);border-color:var(--line)}
+.smbtn{padding:5px 10px;font-size:12px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #94a3b8;outline-offset:1px}
+input[readonly]{background:var(--bg);color:var(--mute)}
+input[type=checkbox]{width:auto;margin:0;cursor:pointer}
+.bad{border-color:#dc2626;background:#fef2f2}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
+
+/* Shell */
+header{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:12}
+.shell{display:flex;min-height:calc(100vh - 56px)}
+aside{width:236px;background:#fff;border-right:1px solid var(--line);padding:12px;flex:none}
+aside .nav{padding:8px 12px;border-radius:8px;color:#334155;margin-bottom:4px;font-size:14px}
+aside .nav.on{background:var(--active);color:var(--ink);font-weight:600}
+main{flex:1;min-width:0;padding:24px}
+
+h1{font-size:21px;font-weight:600;margin:0}
+h2{font-size:15px;font-weight:600;margin:0}
+h3{font-size:13px;font-weight:600;margin:0;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mute{color:var(--mute)}
+.sm{font-size:12px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-variant-numeric:tabular-nums}
+
+/* KPI Strip */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.kpi:hover{border-color:#94a3b8;background:#fff}
+.kpi .val{font-size:22px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--mute)}
+.kpi-warn{border-color:#fde68a;background:#fffbeb}
+.kpi-warn:hover{border-color:#f59e0b;background:#fffbeb}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:10px 14px;font-weight:500;color:var(--mute);white-space:nowrap}
+.tabs button:hover{color:var(--ink);background:transparent}
+.tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.tab-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11px;background:var(--soft);color:var(--ink);font-weight:600}
+.tabs button.on .tab-badge{background:var(--ink);color:#fff}
+
+/* Filter & Chips */
+.filter-grid{display:grid;grid-template-columns:minmax(220px,1fr) 175px 175px;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chips button{border-radius:99px;padding:5px 13px;flex:none;font-size:13px;border-color:#cbd5e1}
+.chips .on{background:var(--active);border-color:#94a3b8;font-weight:600;color:var(--ink)}
+
+/* Pills & Tags */
+.pill{display:inline-flex;align-items:center;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.unreceived{background:#fef3c7;color:#92400e}
+.partial{background:#dbeafe;color:#1e40af}
+.received{background:#dcfce7;color:#166534}
+.over{background:#ffedd5;color:#9a3412}
+.voided{background:#e2e8f0;color:#475569}
+.tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600;background:var(--soft);color:#334155;white-space:nowrap}
+.tag-warn{background:#fef3c7;color:#92400e}
+.tag-ok{background:#dcfce7;color:#166534}
+.tag-info{background:#dbeafe;color:#1e40af}
+
+/* Progress bar */
+.prog{display:flex;align-items:center;gap:8px;min-width:110px}
+.prog-bar{flex:1;height:6px;background:var(--soft);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;background:#334155}
+.prog-fill.received{background:#16a34a}
+.prog-fill.partial{background:#2563eb}
+.prog-fill.over{background:#ea580c}
+
+/* Table */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:12px;text-align:left;color:var(--mute);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600}
+td{padding:11px 10px;border-bottom:1px solid var(--soft);vertical-align:top}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:#f8fafc}
+
+/* Detail ala Purchase Request */
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pr-split-wrap{display:flex;flex-direction:column;gap:16px;height:calc(100vh - 104px)}
+.pr-split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;min-height:0;flex:1}
+.pr-list{list-style:none;margin:0;padding:8px!important;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.pr-list button{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:10px 12px;background:transparent}
+.pr-list button:hover{background:var(--soft)}
+.pr-list button.on{background:var(--active)}
+.pr-detail-scroll{min-height:0;overflow-y:auto}
+.pr-mobile-detail{display:none}
+.dl-pr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0}
+.dl-pr dt{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.dl-pr dd{margin:0;font-size:14px}
+.summary-inline{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.summary-inline .rowline{display:flex;justify-content:space-between;gap:24px;min-width:260px}
+.summary-inline .total{font-size:15px;font-weight:700;padding-top:4px;border-top:1px solid var(--soft);margin-top:2px}
+details.pr-log{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px;font-size:13px}
+details.pr-log summary{cursor:pointer;font-weight:600;color:var(--mute);list-style:none}
+details.pr-log summary::-webkit-details-marker{display:none}
+
+/* Summary box */
+.summary-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px}
+.summary-line{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.summary-total{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-size:16px;font-weight:700}
+
+/* Banners */
+.banner-void{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-size:13px}
+.banner-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.banner-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:10px 14px;font-size:13px}
+
+/* Form rows */
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.po-item{display:grid;grid-template-columns:105px 115px minmax(160px,2fr) 80px 80px 125px minmax(110px,1fr) 36px;gap:8px;margin-bottom:8px;align-items:start}
+.po-itemhead{margin-bottom:6px;font-size:12px;font-weight:600;color:var(--mute)}
+.fee-row{display:grid;grid-template-columns:minmax(150px,2fr) 150px 145px 36px;gap:8px;margin-bottom:8px;align-items:center}
+.cap{display:none}
+.itemno{display:none}
+.checkline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);font-weight:500;margin:0;cursor:pointer}
+
+/* Audit Timeline */
+.timeline{display:flex;flex-direction:column;gap:10px}
+.log-row{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff;font-size:13px}
+
+/* Actions & Responsive */
+.actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.cards,.fab,.menu,.mob-only{display:none}
+
+/* Modals & Print Sheet */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.dialog{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+.dialog-lg{max-width:820px}
+.print-sheet{border:1px solid var(--line);border-radius:8px;padding:24px;background:#fff;font-size:13px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:40;white-space:nowrap;font-size:13px}
+
+@media(max-width:900px){
+  aside,.who,.desk-only,.pr-split{display:none}
+  .menu,.mob-only,.pr-mobile-detail{display:block}
+  .pr-split-wrap{height:auto}
+  .pr-hide-mob{display:none}
+  main{padding:14px 14px 96px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .filter-grid,.form-grid,.dl-pr,.doc-grid{grid-template-columns:1fr}
+  .summary-inline{align-items:stretch}
+  .summary-inline .rowline{min-width:0}
+  .cards{display:flex;flex-direction:column;gap:10px}
+  .cardbtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;width:100%}
+  input,select,textarea{font-size:16px;padding:10px}
+  .fab{display:inline-flex;position:fixed;right:16px;bottom:18px;border-radius:99px;padding:13px 20px;box-shadow:0 6px 18px rgba(15,23,42,.28);z-index:15}
+  .po-itemhead{display:none}
+  .po-item{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .po-item .cap{display:block}
+  .po-item .wide{grid-column:1/-1}
+  .po-item .del-desk{display:none}
+  .fee-row{grid-template-columns:1fr;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .fee-row .del-desk{display:none}
+  .itemno{display:flex;grid-column:1/-1;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}
+  .actions-sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px;z-index:15}
+  .actions-sticky button{flex:1;padding:11px}
+  .overlay{align-items:flex-end;padding:0}
+  .dialog{border-radius:18px 18px 0 0;max-width:none}
+}
+
+/* Pembungkus pratinjau (bukan bagian aplikasi) */
+.preview{padding:14px;text-align:center;background:#e2e8f0;min-height:100vh}
+.preview-bar{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.preview iframe{display:block;margin:12px auto 0;background:#fff;border:0}
+.preview .web{width:100%;height:calc(100vh - 82px);border-radius:12px;box-shadow:0 8px 30px rgba(15,23,42,.16)}
+.preview .hp{width:402px;max-width:100%;height:min(780px,calc(100vh - 82px));border:10px solid var(--ink);border-radius:42px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<datalist id="skus"></datalist>
+
+<script>
+const root = document.getElementById('root')
+const source = '<!doctype html>' + document.documentElement.outerHTML.replace('<html', '<html data-app')
+
+if (!document.documentElement.hasAttribute('data-app')) {
+  const show = (mode) => {
+    root.innerHTML = `<div class="preview">
+      <div class="preview-bar">
+        <button data-m="web" class="${mode === 'web' ? 'primary' : ''}">Tampilan Web</button>
+        <button data-m="hp" class="${mode === 'hp' ? 'primary' : ''}">Tampilan Handphone</button>
+        <span class="mute sm">Mockup Purchase Order — Procurement Workbench & Document Layout (Tanpa API)</span>
+      </div>
+      <iframe class="${mode}" title="Mockup Purchase Order"></iframe>
+    </div>`
+    root.querySelector('iframe').srcdoc = source
+    root.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => show(b.dataset.m)))
+  }
+  show(innerWidth < 900 ? 'hp' : 'web')
+} else {
+  const SKU = {
+    'BRG-0001': ['Bearing 6204 ZZ', 'pcs'],
+    'OLI-0012': ['Oli Hidrolik ISO 68', 'liter'],
+    'KBL-0107': ['Kabel NYY 3x2.5 mm', 'meter'],
+    'HLM-0005': ['Helm safety proyek', 'pcs'],
+    'SEAL-050': ['Seal hidrolik 50 mm', 'pcs'],
+  }
+  document.getElementById('skus').innerHTML = Object.entries(SKU)
+    .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
+    .join('')
+
+  const VENDORS = ['Unknown Vendor', 'PT Jaya Teknik Mandiri', 'CV Sumber Makmur', 'Shenzhen Precision Co.', 'PT Baja Nusantara']
+  const COMPANIES = ['PT Nefta Rental Utama', 'PT Nefta Manufaktur', 'CV Karya Kantor']
+  const CATEGORIES = ['Rental', 'Manufacture', 'Office']
+  const TYPES = ['Debt', 'Cash', 'Temporary Debt']
+  const PAYMENTS = ['Transfer BCA', 'Transfer Mandiri', 'Cash / Tunai', 'Kartu Kredit Korporat', 'Tempo 30 Hari']
+  const CURRENCIES = ['IDR', 'USD', 'SGD', 'CNY']
+
+  // Antrean PR Approved yang masih punya sisa qty (Tab 2: PR Siap Order)
+  let prQueue = [
+    { prdId: 'PRD-901', prNo: 'PR-0009', prDate: '2026-11-29', origin: 'GRD_first', pic: 'Sari', warehouse: 'Gudang Utama Cikarang', sku: 'OLI-0012', name: 'Oli Hidrolik ISO 68', unit: 'liter', prQty: 60, orderedQty: 0, remarks: 'Barang sudah tiba di gudang, menunggu PO (awaiting_po)' },
+    { prdId: 'PRD-902', prNo: 'PR-0009', prDate: '2026-11-29', origin: 'GRD_first', pic: 'Sari', warehouse: 'Gudang Utama Cikarang', sku: 'SEAL-050', name: 'Seal hidrolik 50 mm', unit: 'pcs', prQty: 6, orderedQty: 0, remarks: 'Barang sudah tiba parsial, menunggu PO' },
+    { prdId: 'PRD-801', prNo: 'PR-0008', prDate: '2026-11-27', origin: 'PO_first', pic: 'Budi', warehouse: 'Workshop Bekasi', sku: 'BRG-0001', name: 'Bearing 6204 ZZ', unit: 'pcs', prQty: 20, orderedQty: 8, remarks: 'Mesin press 2 (sisa 12 pcs)' },
+    { prdId: 'PRD-802', prNo: 'PR-0008', prDate: '2026-11-27', origin: 'PO_first', pic: 'Budi', warehouse: 'Workshop Bekasi', sku: '', name: 'Sarung tangan las kulit', unit: 'pasang', prQty: 12, orderedQty: 0, remarks: 'Tim workshop' },
+    { prdId: 'PRD-1001', prNo: 'PR-0010', prDate: '2026-11-30', origin: 'PO_first', pic: 'Andi', warehouse: 'Gudang Utama Cikarang', sku: 'KBL-0107', name: 'Kabel NYY 3x2.5 mm', unit: 'meter', prQty: 150, orderedQty: 0, remarks: 'Instalasi line 3' },
+  ]
+
+  let orders = [
+    {
+      no: 'PO-0005',
+      date: '2026-11-28',
+      user: 'admin',
+      vendor: 'PT Jaya Teknik Mandiri',
+      company: 'PT Nefta Rental Utama',
+      owner: 'Operasional Rental',
+      purchaseCategory: 'Rental',
+      purchaseType: 'Debt',
+      paymentMethod: 'Tempo 30 Hari',
+      shipTo: 'Gudang Utama Cikarang',
+      currency: 'IDR',
+      exchangeRate: 1,
+      voided: null,
+      items: [
+        { prdId: 'PRD-701', prNo: 'PR-0007', sku: 'BRG-0001', name: 'Bearing 6204 ZZ', unit: 'pcs', qty: 12, receivedQty: 0, unitPrice: 48500, remarks: 'Untuk stok mesin' },
+        { prdId: 'PRD-702', prNo: 'PR-0007', sku: '', name: 'Majun katun putih', unit: 'kg', qty: 15, receivedQty: 0, unitPrice: 22000, remarks: '' },
+      ],
+      fees: [{ category: 'Ongkos Kirim', nominal: 75000, incCogs: true }],
+      grs: [],
+      logs: [
+        { at: '2026-11-28 10:15', by: 'admin', action: 'create', summary: 'PO dibuat dari PR-0007 (2 baris barang)' },
+      ],
+    },
+    {
+      no: 'PO-0004',
+      date: '2026-11-26',
+      user: 'sari',
+      vendor: 'Unknown Vendor',
+      company: 'PT Nefta Manufaktur',
+      owner: 'Divisi Produksi',
+      purchaseCategory: 'Manufacture',
+      purchaseType: 'Cash',
+      paymentMethod: 'Cash / Tunai',
+      shipTo: 'Workshop Bekasi',
+      currency: 'IDR',
+      exchangeRate: 1,
+      voided: null,
+      items: [
+        { prdId: 'PRD-601', prNo: 'PR-0006', sku: 'OLI-0012', name: 'Oli Hidrolik ISO 68', unit: 'liter', qty: 40, receivedQty: 40, unitPrice: 54000, remarks: 'Servis rutin' },
+        { prdId: 'PRD-602', prNo: 'PR-0006', sku: 'SEAL-050', name: 'Seal hidrolik 50 mm', unit: 'pcs', qty: 10, receivedQty: 4, unitPrice: 135000, remarks: 'Sisa 6 pcs menyusul' },
+      ],
+      fees: [{ category: 'Biaya Kurir Instan', nominal: 45000, incCogs: false }],
+      grs: [
+        { grNo: 'GR-0012', date: '2026-11-27', warehouse: 'Workshop Bekasi', by: 'joko', items: 'Oli Hidrolik ISO 68 (40 liter), Seal hidrolik 50 mm (4 pcs)', status: 'po_linked' },
+      ],
+      logs: [
+        { at: '2026-11-26 14:05', by: 'sari', action: 'create', summary: 'PO dibuat dengan vendor sementara Unknown Vendor (alur cepat)' },
+      ],
+    },
+    {
+      no: 'PO-0003',
+      date: '2026-11-22',
+      user: 'dewi',
+      vendor: 'CV Sumber Makmur',
+      company: 'CV Karya Kantor',
+      owner: 'General Affair',
+      purchaseCategory: 'Office',
+      purchaseType: 'Cash',
+      paymentMethod: 'Transfer BCA',
+      shipTo: 'Kantor Pusat Jakarta',
+      currency: 'IDR',
+      exchangeRate: 1,
+      voided: null,
+      items: [
+        { prdId: 'PRD-501', prNo: 'PR-0005', sku: 'HLM-0005', name: 'Helm safety proyek', unit: 'pcs', qty: 15, receivedQty: 15, unitPrice: 68000, remarks: 'Karyawan baru' },
+        { prdId: 'PRD-502', prNo: 'PR-0005', sku: '', name: 'Kertas A4 80 gsm', unit: 'rim', qty: 20, receivedQty: 20, unitPrice: 52000, remarks: '' },
+      ],
+      fees: [],
+      grs: [
+        { grNo: 'GR-0009', date: '2026-11-23', warehouse: 'Kantor Pusat Jakarta', by: 'dewi', items: 'Helm safety proyek (15 pcs), Kertas A4 80 gsm (20 rim)', status: 'po_linked' },
+      ],
+      logs: [
+        { at: '2026-11-22 09:40', by: 'dewi', action: 'create', summary: 'PO dibuat dari PR-0005' },
+        { at: '2026-11-22 15:10', by: 'admin', action: 'correct_price', summary: 'Harga Helm safety proyek: Rp 72.000 → Rp 68.000 (Diskon qty pembelian > 10 pcs)' },
+      ],
+    },
+    {
+      no: 'PO-0002',
+      date: '2026-11-19',
+      user: 'admin',
+      vendor: 'Shenzhen Precision Co.',
+      company: 'PT Nefta Manufaktur',
+      owner: 'Divisi Mesin',
+      purchaseCategory: 'Manufacture',
+      purchaseType: 'Temporary Debt',
+      paymentMethod: 'Transfer Mandiri',
+      shipTo: 'Gudang Utama Cikarang',
+      currency: 'USD',
+      exchangeRate: 15850,
+      voided: null,
+      items: [
+        { prdId: 'PRD-401', prNo: 'PR-0004', sku: '', name: 'Controller Sensor PLC X2', unit: 'unit', qty: 4, receivedQty: 5, unitPrice: 120, remarks: 'Vendor kirim bonus 1 unit' },
+      ],
+      fees: [
+        { category: 'Bea Masuk & Pajak Impor', nominal: 95, incCogs: true },
+        { category: 'Asuransi Pengiriman', nominal: 25, incCogs: false },
+      ],
+      grs: [
+        { grNo: 'GR-0007', date: '2026-11-25', warehouse: 'Gudang Utama Cikarang', by: 'budi', items: 'Controller Sensor PLC X2 (5 unit)', status: 'po_linked' },
+      ],
+      logs: [
+        { at: '2026-11-19 11:20', by: 'admin', action: 'create', summary: 'PO impor USD dibuat dari PR-0004 (kurs 15.850)' },
+      ],
+    },
+    {
+      no: 'PO-0001',
+      date: '2026-11-15',
+      user: 'budi',
+      vendor: 'PT Baja Nusantara',
+      company: 'PT Nefta Rental Utama',
+      owner: 'Operasional Rental',
+      purchaseCategory: 'Rental',
+      purchaseType: 'Debt',
+      paymentMethod: 'Tempo 30 Hari',
+      shipTo: 'Gudang Utama Cikarang',
+      currency: 'IDR',
+      exchangeRate: 1,
+      voided: { by: 'admin', at: '2026-11-16 09:20', reason: 'Salah pilih vendor dan duplikat dengan pengajuan minggu sebelumnya.' },
+      items: [
+        { prdId: 'PRD-301', prNo: 'PR-0003', sku: 'KBL-0107', name: 'Kabel NYY 3x2.5 mm', unit: 'meter', qty: 100, receivedQty: 0, unitPrice: 28000, remarks: '' },
+      ],
+      fees: [],
+      grs: [],
+      logs: [
+        { at: '2026-11-15 16:00', by: 'budi', action: 'create', summary: 'PO dibuat dari PR-0003' },
+        { at: '2026-11-16 09:20', by: 'admin', action: 'void', summary: 'PO di-void: Salah pilih vendor dan duplikat dengan pengajuan minggu sebelumnya.' },
+      ],
+    },
+  ]
+
+  const STATUS_LABEL = { unreceived: 'Unreceived', partial: 'Partial', received: 'Received', over: 'Over', voided: 'Voided' }
+
+  let view = 'list' // list | detail | form
+  let wbTab = 'orders' // orders | queue
+  let detailTab = 'items' // items | gr | logs
+  let selectedNo = 'PO-0005'
+  let filterStatus = 'semua'
+  let filterCat = 'semua'
+  let filterType = 'semua'
+  let queueFilter = 'semua'
+  let search = ''
+  let selectedQueueIds = new Set()
+  let form = null
+  let tried = false
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const fmtDate = (d) => new Date(d + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  const fmtMoney = (n, cur = 'IDR') => {
+    const val = Number(n || 0)
+    if (cur === 'IDR') return 'Rp ' + val.toLocaleString('id-ID', { maximumFractionDigits: 0 })
+    return cur + ' ' + val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+  }
+
+  const itemStatus = (i) => {
+    const r = Number(i.receivedQty || 0), q = Number(i.qty || 0)
+    if (r <= 0) return 'unreceived'
+    if (r < q) return 'partial'
+    if (r === q) return 'received'
+    return 'over'
+  }
+
+  const poStatus = (po) => {
+    if (po.voided) return 'voided'
+    const sts = po.items.map(itemStatus)
+    if (sts.includes('over')) return 'over'
+    if (sts.length && sts.every((s) => s === 'received')) return 'received'
+    if (sts.every((s) => s === 'unreceived')) return 'unreceived'
+    return 'partial'
+  }
+
+  const poProgress = (po) => {
+    const ordered = po.items.reduce((s, i) => s + Number(i.qty || 0), 0)
+    const received = po.items.reduce((s, i) => s + Number(i.receivedQty || 0), 0)
+    const pct = ordered > 0 ? Math.min(100, Math.round((received / ordered) * 100)) : 0
+    return { ordered, received, pct }
+  }
+
+  const poTotals = (po) => {
+    const subItems = po.items.reduce((s, i) => s + Number(i.qty || 0) * Number(i.unitPrice || 0), 0)
+    const subFeesCogs = po.fees.filter((f) => f.incCogs).reduce((s, f) => s + Number(f.nominal || 0), 0)
+    const subFeesNon = po.fees.filter((f) => !f.incCogs).reduce((s, f) => s + Number(f.nominal || 0), 0)
+    const grand = subItems + subFeesCogs + subFeesNon
+    const rate = Number(po.exchangeRate || 1)
+    return { subItems, subFeesCogs, subFeesNon, grand, grandIdr: grand * rate }
+  }
+
+  const pill = (s) => `<span class="pill ${s}">${STATUS_LABEL[s]}</span>`
+
+  const filteredOrders = () => {
+    const q = search.trim().toLowerCase()
+    return orders.filter((po) => {
+      const st = poStatus(po)
+      const okStatus = filterStatus === 'semua' || (filterStatus === 'unknown' ? po.vendor === 'Unknown Vendor' && !po.voided : st === filterStatus)
+      const okCat = filterCat === 'semua' || po.purchaseCategory === filterCat
+      const okType = filterType === 'semua' || po.purchaseType === filterType
+      const hay = [po.no, po.vendor, po.company, po.user, po.shipTo, ...po.items.flatMap((i) => [i.prNo, i.sku, i.name])].join(' ').toLowerCase()
+      return okStatus && okCat && okType && hay.includes(q)
+    })
+  }
+
+  const toast = (msg) => {
+    const el = Object.assign(document.createElement('div'), { className: 'toast', textContent: msg })
+    el.setAttribute('role', 'status')
+    document.body.append(el)
+    setTimeout(() => el.remove(), 2200)
+  }
+
+  const kpiStripHtml = () => {
+    const activeOrders = orders.filter((p) => !p.voided)
+    const totalIdr = activeOrders.reduce((s, p) => s + poTotals(p).grandIdr, 0)
+    const waitingRecv = activeOrders.filter((p) => ['unreceived', 'partial'].includes(poStatus(p))).length
+    const unknownCnt = activeOrders.filter((p) => p.vendor === 'Unknown Vendor').length
+    const readyPr = prQueue.filter((p) => p.prQty - p.orderedQty > 0).length
+    return `
+      <div class="kpis">
+        <button type="button" class="kpi" data-kpi="active">
+          <span class="mute sm">Total PO Aktif</span>
+          <span class="val">${activeOrders.length} PO</span>
+          <span class="sub mono">${fmtMoney(totalIdr, 'IDR')}</span>
+        </button>
+        <button type="button" class="kpi" data-kpi="waiting">
+          <span class="mute sm">Menunggu Penerimaan</span>
+          <span class="val">${waitingRecv} PO</span>
+          <span class="sub">Status Unreceived / Partial</span>
+        </button>
+        <button type="button" class="kpi ${unknownCnt ? 'kpi-warn' : ''}" data-kpi="unknown">
+          <span class="mute sm">Vendor Belum Lengkap</span>
+          <span class="val">${unknownCnt} PO</span>
+          <span class="sub">Tercatat "Unknown Vendor"</span>
+        </button>
+        <button type="button" class="kpi" data-kpi="queue">
+          <span class="mute sm">PR Siap Dibuatkan PO</span>
+          <span class="val">${readyPr} Item</span>
+          <span class="sub">${prQueue.filter((p) => p.origin === 'GRD_first').length} item alur GRD_first</span>
+        </button>
+      </div>
+    `
+  }
+
+  const workbenchListHtml = () => {
+    const rows = filteredOrders()
+    const countOf = (k) => orders.filter((p) => (k === 'semua' ? true : k === 'unknown' ? p.vendor === 'Unknown Vendor' && !p.voided : poStatus(p) === k)).length
+    return `
+      <div class="card stack" style="gap:12px">
+        <div class="filter-grid">
+          <input id="search" aria-label="Cari Purchase Order" placeholder="Cari No. PO, vendor, company, No. PR, atau barang..." value="${esc(search)}">
+          <select id="f-cat-list" aria-label="Filter Purchase Category">
+            <option value="semua" ${filterCat === 'semua' ? 'selected' : ''}>Semua Category</option>
+            ${CATEGORIES.map((c) => `<option value="${c}" ${filterCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+          <select id="f-type-list" aria-label="Filter Purchase Type">
+            <option value="semua" ${filterType === 'semua' ? 'selected' : ''}>Semua Purchase Type</option>
+            ${TYPES.map((t) => `<option value="${t}" ${filterType === t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+        </div>
+        <div class="chips">
+          ${['semua', 'unreceived', 'partial', 'received', 'over', 'voided'].map((s) => `
+            <button type="button" data-filter="${s}" class="${filterStatus === s ? 'on' : ''}">
+              ${s === 'semua' ? 'Semua' : STATUS_LABEL[s]} ${countOf(s)}
+            </button>
+          `).join('')}
+          <button type="button" data-filter="unknown" class="${filterStatus === 'unknown' ? 'on' : ''}">
+            Unknown Vendor ${countOf('unknown')}
+          </button>
+        </div>
+      </div>
+
+      ${!rows.length ? `<div class="card mute">Tidak ada Purchase Order yang cocok dengan filter.</div>` : `
+        <div class="card tablewrap desk-only" style="padding:0">
+          <table>
+            <thead>
+              <tr>
+                <th>No. PO & Tanggal</th>
+                <th>Vendor</th>
+                <th>Company & Category</th>
+                <th>Pembayaran</th>
+                <th>Progress Terima</th>
+                <th class="num">Grand Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((po) => {
+                const st = poStatus(po)
+                const tot = poTotals(po)
+                const prog = poProgress(po)
+                const isForeign = po.currency !== 'IDR'
+                return `<tr class="clickable" data-open="${po.no}">
+                  <td>
+                    <div><b>${esc(po.no)}</b> ${isForeign ? `<span class="tag tag-info">${esc(po.currency)}</span>` : ''}</div>
+                    <div class="mute sm">${fmtDate(po.date)} · ${po.items.length} baris</div>
+                  </td>
+                  <td>
+                    ${po.vendor === 'Unknown Vendor' ? `<span class="tag tag-warn">Unknown Vendor</span>` : `<b>${esc(po.vendor)}</b>`}
+                    <div class="mute sm">Kirim: ${esc(po.shipTo)}</div>
+                  </td>
+                  <td>
+                    <div>${esc(po.company)}</div>
+                    <div class="sm"><span class="tag">${esc(po.purchaseCategory)}</span></div>
+                  </td>
+                  <td>
+                    <div>${esc(po.purchaseType)}</div>
+                    <div class="mute sm">${esc(po.paymentMethod)}</div>
+                  </td>
+                  <td>
+                    ${po.voided ? '<span class="mute sm">—</span>' : `
+                      <div class="prog">
+                        <div class="prog-bar"><div class="prog-fill ${st}" style="width:${prog.pct}%"></div></div>
+                        <span class="mono sm">${prog.pct}%</span>
+                      </div>
+                      <div class="mute sm mono">${prog.received} / ${prog.ordered} qty</div>
+                    `}
+                  </td>
+                  <td class="num">
+                    <div><b>${fmtMoney(tot.grand, po.currency)}</b></div>
+                    ${isForeign ? `<div class="mute sm">${fmtMoney(tot.grandIdr, 'IDR')}</div>` : ''}
+                  </td>
+                  <td>${pill(st)}</td>
+                </tr>`
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cards">
+          ${rows.map((po) => {
+            const st = poStatus(po)
+            const tot = poTotals(po)
+            const prog = poProgress(po)
+            return `<button type="button" class="cardbtn" data-open="${po.no}">
+              <div class="row between">
+                <span><b>${esc(po.no)}</b> <span class="tag">${esc(po.purchaseCategory)}</span></span>
+                ${pill(st)}
+              </div>
+              <div style="margin-top:6px;font-weight:600">${po.vendor === 'Unknown Vendor' ? '<span class="tag tag-warn">Unknown Vendor</span>' : esc(po.vendor)}</div>
+              <div class="mute sm">${esc(po.company)} · ${esc(po.purchaseType)} · ${fmtDate(po.date)}</div>
+              ${!po.voided ? `<div class="prog" style="margin-top:8px"><div class="prog-bar"><div class="prog-fill ${st}" style="width:${prog.pct}%"></div></div><span class="mono sm">${prog.pct}%</span></div>` : ''}
+              <div class="row between sm" style="margin-top:8px">
+                <span class="mute">${po.items.length} barang</span>
+                <b class="mono">${fmtMoney(tot.grand, po.currency)}</b>
+              </div>
+            </button>`
+          }).join('')}
+        </div>
+      `}
+    `
+  }
+
+  const prQueueHtml = () => {
+    const available = prQueue.filter((p) => p.prQty - p.orderedQty > 0 && (queueFilter === 'semua' || p.origin === queueFilter))
+    return `
+      <div class="banner-info">
+        Item di bawah berasal dari <b>Purchase Request Approved</b> yang masih memiliki sisa qty. Prioritaskan item berlabel <b>GRD_first</b> karena barang sudah diterima di gudang dan menunggu pembuatan PO.
+      </div>
+
+      <div class="card row between">
+        <div class="chips">
+          <button type="button" data-qfilter="semua" class="${queueFilter === 'semua' ? 'on' : ''}">Semua (${prQueue.length})</button>
+          <button type="button" data-qfilter="GRD_first" class="${queueFilter === 'GRD_first' ? 'on' : ''}">GRD_first · Awaiting PO (${prQueue.filter((x) => x.origin === 'GRD_first').length})</button>
+          <button type="button" data-qfilter="PO_first" class="${queueFilter === 'PO_first' ? 'on' : ''}">PO_first (${prQueue.filter((x) => x.origin === 'PO_first').length})</button>
+        </div>
+        <button type="button" class="primary" data-act="createFromQueue" ${selectedQueueIds.size === 0 ? 'disabled' : ''}>
+          + Buat PO dari Item Terpilih (${selectedQueueIds.size})
+        </button>
+      </div>
+
+      <div class="card tablewrap desk-only" style="padding:0">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px"></th>
+              <th>No. PR & PIC</th>
+              <th>Alur</th>
+              <th>SKU & Barang</th>
+              <th class="num">Qty PR</th>
+              <th class="num">Sudah PO</th>
+              <th class="num">Sisa Qty</th>
+              <th>Gudang & Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${available.map((p) => {
+              const rem = p.prQty - p.orderedQty
+              const checked = selectedQueueIds.has(p.prdId)
+              return `<tr>
+                <td><input type="checkbox" data-qchk="${p.prdId}" ${checked ? 'checked' : ''}></td>
+                <td><b>${esc(p.prNo)}</b><div class="mute sm">${esc(p.pic)} · ${fmtDate(p.prDate)}</div></td>
+                <td><span class="tag ${p.origin === 'GRD_first' ? 'tag-warn' : ''}">${esc(p.origin)}</span></td>
+                <td><b>${esc(p.name)}</b><div class="mute sm">SKU: ${esc(p.sku) || '—'}</div></td>
+                <td class="num">${p.prQty} ${esc(p.unit)}</td>
+                <td class="num mute">${p.orderedQty} ${esc(p.unit)}</td>
+                <td class="num"><b>${rem} ${esc(p.unit)}</b></td>
+                <td class="sm"><div>${esc(p.warehouse)}</div><div class="mute">${esc(p.remarks)}</div></td>
+              </tr>`
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cards">
+        ${available.map((p) => {
+          const rem = p.prQty - p.orderedQty
+          const checked = selectedQueueIds.has(p.prdId)
+          return `<label class="card" style="display:block;margin:0;cursor:pointer">
+            <div class="row between">
+              <div class="row"><input type="checkbox" data-qchk="${p.prdId}" ${checked ? 'checked' : ''}><b>${esc(p.prNo)}</b></div>
+              <span class="tag ${p.origin === 'GRD_first' ? 'tag-warn' : ''}">${esc(p.origin)}</span>
+            </div>
+            <div style="margin-top:6px;font-weight:600;color:var(--ink)">${esc(p.name)}</div>
+            <div class="mute sm">${esc(p.pic)} · ${esc(p.warehouse)} · Sisa <b>${rem} ${esc(p.unit)}</b></div>
+            <div class="mute sm" style="margin-top:4px">${esc(p.remarks)}</div>
+          </label>`
+        }).join('')}
+      </div>
+    `
+  }
+
+  const workbenchView = () => `
+    <div class="stack">
+      <div class="row between">
+        <div>
+          <h1>Purchase Order</h1>
+          <div class="mute sm">Kelola PO aktif, pantau penerimaan barang, dan buat PO dari antrean PR Approved.</div>
+        </div>
+        <button type="button" class="primary desk-only" data-act="new">+ Buat PO</button>
+      </div>
+
+      ${kpiStripHtml()}
+
+      <div class="tabs">
+        <button type="button" data-wbtab="orders" class="${wbTab === 'orders' ? 'on' : ''}">Daftar Purchase Order <span class="tab-badge">${orders.length}</span></button>
+        <button type="button" data-wbtab="queue" class="${wbTab === 'queue' ? 'on' : ''}">PR Siap Order <span class="tab-badge">${prQueue.length}</span></button>
+      </div>
+
+      ${wbTab === 'orders' ? workbenchListHtml() : prQueueHtml()}
+
+      <button type="button" class="primary fab" data-act="new">+ Buat PO</button>
+    </div>
+  `
+
+  const detailCardHtml = (po, embedded) => {
+    const st = poStatus(po)
+    const tot = poTotals(po)
+    const isForeign = po.currency !== 'IDR'
+
+    return `
+      <div class="stack" style="padding-bottom:${embedded ? '16px' : '76px'}">
+        ${!embedded ? `<div><button type="button" data-act="backList">← Kembali</button></div>` : ''}
+
+        <div class="row">
+          <h1>${esc(po.no)}</h1>
+          ${pill(st)}
+        </div>
+
+        ${po.voided ? `<div class="banner-void">
+          <b>Dokumen ini telah di-Void</b> oleh <b>${esc(po.voided.by)}</b> pada ${esc(po.voided.at)}. Alasan: ${esc(po.voided.reason)}
+        </div>` : ''}
+
+        ${!po.voided && po.vendor === 'Unknown Vendor' ? `<div class="banner-warn">
+          <span>Vendor masih <b>Unknown Vendor</b>. Klik <b>Ubah</b> jika vendor sudah dikonfirmasi.</span>
+        </div>` : ''}
+
+        <dl class="card dl-pr">
+          <div><dt>User</dt><dd>${esc(po.user)}</dd></div>
+          <div><dt>Vendor</dt><dd>${po.vendor === 'Unknown Vendor' ? '<span class="tag tag-warn">Unknown Vendor</span>' : esc(po.vendor)}</dd></div>
+          <div><dt>Company</dt><dd>${esc(po.company)}</dd></div>
+          <div><dt>Owner</dt><dd>${esc(po.owner) || '—'}</dd></div>
+          <div><dt>Tanggal</dt><dd>${fmtDate(po.date)}</dd></div>
+          <div><dt>Category</dt><dd>${esc(po.purchaseCategory)}</dd></div>
+          <div><dt>Pembayaran</dt><dd>${esc(po.purchaseType)} · ${esc(po.paymentMethod)}</dd></div>
+          <div><dt>Ship To</dt><dd>${esc(po.shipTo)}</dd></div>
+          <div><dt>Mata Uang</dt><dd class="mono">${esc(po.currency)}</dd></div>
+          <div><dt>Kurs (IDR)</dt><dd class="mono">${Number(po.exchangeRate).toLocaleString('id-ID')}</dd></div>
+        </dl>
+
+        <div class="card desk-only tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PR Asal</th>
+                <th>SKU</th>
+                <th>Nama Barang</th>
+                <th>Satuan</th>
+                <th class="num">Qty</th>
+                <th class="num">Harga Satuan</th>
+                ${isForeign ? '<th class="num">Nilai IDR/unit</th>' : ''}
+                <th class="num">Subtotal</th>
+                <th>Diterima</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${po.items.map((i) => {
+                const ist = itemStatus(i)
+                const idrUnit = Number(i.unitPrice) * Number(po.exchangeRate || 1)
+                const sub = Number(i.qty) * Number(i.unitPrice)
+                return `<tr>
+                  <td>${esc(i.prNo)}</td>
+                  <td>${esc(i.sku) || '—'}</td>
+                  <td>${esc(i.name)}</td>
+                  <td>${esc(i.unit)}</td>
+                  <td class="num">${i.qty}</td>
+                  <td class="num">${fmtMoney(i.unitPrice, po.currency)}</td>
+                  ${isForeign ? `<td class="num mute">${fmtMoney(idrUnit, 'IDR')}</td>` : ''}
+                  <td class="num">${fmtMoney(sub, po.currency)}</td>
+                  <td><span class="mono sm">${i.receivedQty}/${i.qty}</span> ${pill(ist)}</td>
+                  <td class="mute">${esc(i.remarks) || '—'}</td>
+                </tr>`
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cards">
+          ${po.items.map((i) => {
+            const ist = itemStatus(i)
+            const sub = Number(i.qty) * Number(i.unitPrice)
+            return `<div class="card">
+              <div class="row between"><b>${esc(i.name)}</b><b>${i.qty} ${esc(i.unit)}</b></div>
+              <div class="row between mute sm" style="margin-top:4px">
+                <span>PR: ${esc(i.prNo)} · SKU: ${esc(i.sku) || '—'}</span>
+                <span>Diterima ${i.receivedQty}/${i.qty} · ${pill(ist)}</span>
+              </div>
+              <div class="row between sm" style="margin-top:6px">
+                <span class="mute">${fmtMoney(i.unitPrice, po.currency)} / ${esc(i.unit)}</span>
+                <b>${fmtMoney(sub, po.currency)}</b>
+              </div>
+              ${i.remarks ? `<div class="sm mute" style="margin-top:4px">${esc(i.remarks)}</div>` : ''}
+            </div>`
+          }).join('')}
+        </div>
+
+        <div class="card">
+          ${po.fees.length ? `
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Biaya Lainnya</th><th>COGS</th><th class="num">Nominal</th></tr></thead>
+                <tbody>
+                  ${po.fees.map((f) => `<tr>
+                    <td>${esc(f.category)}</td>
+                    <td>${f.incCogs ? 'Masuk COGS' : 'Non-COGS'}</td>
+                    <td class="num">${fmtMoney(f.nominal, po.currency)}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="mute sm">Tidak ada biaya lainnya.</div>`}
+          <div class="summary-inline">
+            <div class="rowline"><span class="mute">Subtotal Barang</span><span class="mono">${fmtMoney(tot.subItems, po.currency)}</span></div>
+            <div class="rowline"><span class="mute">Biaya Lainnya</span><span class="mono">${fmtMoney(tot.subFeesCogs + tot.subFeesNon, po.currency)}</span></div>
+            <div class="rowline total"><span>Grand Total</span><span class="mono">${fmtMoney(tot.grand, po.currency)}</span></div>
+            ${isForeign ? `<div class="rowline mute sm"><span>Ekuivalen IDR</span><span class="mono">${fmtMoney(tot.grandIdr, 'IDR')}</span></div>` : ''}
+          </div>
+        </div>
+
+        ${po.grs.length ? `
+          <details class="pr-log">
+            <summary>Goods Received Terkait (${po.grs.length}) ▾</summary>
+            <div class="tablewrap" style="margin-top:10px">
+              <table>
+                <thead><tr><th>No. GR</th><th>Tanggal</th><th>Gudang</th><th>Petugas</th><th>Barang</th></tr></thead>
+                <tbody>
+                  ${po.grs.map((g) => `<tr><td><b>${esc(g.grNo)}</b></td><td>${fmtDate(g.date)}</td><td>${esc(g.warehouse)}</td><td>${esc(g.by)}</td><td>${esc(g.items)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        ` : ''}
+
+        <details class="pr-log">
+          <summary>Riwayat Perubahan (${po.logs.length}) ▾</summary>
+          <div class="stack" style="gap:8px;margin-top:10px">
+            ${po.logs.map((l) => `<div><span class="mute mono sm">${esc(l.at)}</span> · <b>${esc(l.by)}</b> — ${esc(l.summary)}</div>`).join('')}
+          </div>
+        </details>
+
+        <div class="actions ${embedded ? '' : 'actions-sticky'}">
+          <button type="button" data-act="printPreview">Preview Cetak</button>
+          ${!po.voided ? `
+            <button type="button" class="danger" data-act="void">Void PO</button>
+            <button type="button" data-act="edit">Ubah</button>
+            <button type="button" class="primary" data-act="correctPrice">Koreksi Harga</button>
+          ` : ''}
+        </div>
+      </div>
+    `
+  }
+
+  const detailView = () => {
+    const rows = filteredOrders()
+    const active = rows.find((r) => r.no === selectedNo) || orders.find((r) => r.no === selectedNo) || rows[0] || orders[0]
+    const countOf = (k) => orders.filter((p) => (k === 'semua' ? true : k === 'unknown' ? p.vendor === 'Unknown Vendor' && !p.voided : poStatus(p) === k)).length
+
+    return `
+      <div class="pr-split-wrap">
+        <div class="row between pr-hide-mob">
+          <div class="row">
+            <h1>Purchase Order</h1>
+            <button type="button" class="smbtn" data-act="backList">← Daftar Tabel</button>
+          </div>
+          <button type="button" class="primary" data-act="new">+ Buat PO</button>
+        </div>
+
+        <div class="card stack pr-hide-mob" style="gap:10px">
+          <input id="search" aria-label="Cari Purchase Order" placeholder="Cari No. PO, vendor, company, No. PR, atau nama barang" value="${esc(search)}">
+          <div class="chips">
+            ${['semua', 'unreceived', 'partial', 'received', 'over', 'voided'].map((s) => `
+              <button type="button" data-filter="${s}" class="${filterStatus === s ? 'on' : ''}">
+                ${s === 'semua' ? 'Semua' : STATUS_LABEL[s]} ${countOf(s)}
+              </button>
+            `).join('')}
+            <button type="button" data-filter="unknown" class="${filterStatus === 'unknown' ? 'on' : ''}">
+              Unknown Vendor ${countOf('unknown')}
+            </button>
+          </div>
+        </div>
+
+        <div class="pr-split">
+          <ul class="card pr-list">
+            ${rows.length ? rows.map((po) => {
+              const st = poStatus(po)
+              const on = po.no === active.no
+              const tot = poTotals(po)
+              return `<li>
+                <button type="button" class="${on ? 'on' : ''}" data-select="${po.no}">
+                  <div class="row between" style="flex-wrap:nowrap">
+                    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(po.no)}</b> · ${esc(po.purchaseCategory)}</span>
+                    ${pill(st)}
+                  </div>
+                  <div class="sm ${on ? '' : 'mute'}" style="margin-top:2px">
+                    ${esc(po.vendor)} · ${fmtDate(po.date)} · ${fmtMoney(tot.grand, po.currency)}
+                  </div>
+                </button>
+              </li>`
+            }).join('') : `<li class="mute sm" style="padding:10px">Tidak ada PO yang cocok.</li>`}
+          </ul>
+          <div class="pr-detail-scroll">${detailCardHtml(active, true)}</div>
+        </div>
+
+        <div class="pr-mobile-detail">${detailCardHtml(active, false)}</div>
+      </div>
+    `
+  }
+
+  const formSummaryHtml = () => {
+    const isForeign = form.currency !== 'IDR'
+    const tot = poTotals(form)
+    return `
+      <div class="rowline"><span class="mute">Subtotal Barang</span><span class="mono">${fmtMoney(tot.subItems, form.currency)}</span></div>
+      <div class="rowline"><span class="mute">Biaya Lainnya</span><span class="mono">${fmtMoney(tot.subFeesCogs + tot.subFeesNon, form.currency)}</span></div>
+      <div class="rowline total"><span>Grand Total</span><span class="mono">${fmtMoney(tot.grand, form.currency)}</span></div>
+      ${isForeign ? `<div class="rowline mute sm"><span>Ekuivalen IDR</span><span class="mono">${fmtMoney(tot.grandIdr, 'IDR')}</span></div>` : ''}
+    `
+  }
+
+  const formView = () => {
+    const isEdit = Boolean(form.no)
+    const isForeign = form.currency !== 'IDR'
+    const invalidTxt = (v) => tried && !String(v || '').trim()
+    const invalidNum = (v) => tried && !(Number(v) > 0)
+
+    return `
+      <div class="stack" style="padding-bottom:76px">
+        <div><button type="button" data-act="backList">← Kembali</button></div>
+        <h1>${isEdit ? 'Ubah ' + esc(form.no) : 'Buat Purchase Order'}</h1>
+
+        <div class="card form-grid">
+          <div>
+            <label for="f-vendor">Vendor *</label>
+            <select id="f-vendor" data-h="vendor">
+              ${VENDORS.map((v) => `<option value="${esc(v)}" ${form.vendor === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="f-company">Company *</label>
+            <select id="f-company" data-h="company">
+              ${COMPANIES.map((c) => `<option value="${esc(c)}" ${form.company === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="f-owner">Owner</label>
+            <input id="f-owner" data-h="owner" value="${esc(form.owner)}" placeholder="Divisi / penanggung jawab">
+          </div>
+          <div>
+            <label for="f-date">Tanggal *</label>
+            <input id="f-date" type="date" data-h="date" value="${esc(form.date)}" class="${invalidTxt(form.date) ? 'bad' : ''}">
+          </div>
+          <div>
+            <label for="f-cat">Category *</label>
+            <select id="f-cat" data-h="purchaseCategory">
+              ${CATEGORIES.map((c) => `<option value="${c}" ${form.purchaseCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="f-type">Purchase Type *</label>
+            <select id="f-type" data-h="purchaseType">
+              ${TYPES.map((t) => `<option value="${t}" ${form.purchaseType === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="f-pay">Metode Pembayaran *</label>
+            <select id="f-pay" data-h="paymentMethod">
+              ${PAYMENTS.map((p) => `<option value="${esc(p)}" ${form.paymentMethod === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="f-ship">Ship To *</label>
+            <input id="f-ship" data-h="shipTo" value="${esc(form.shipTo)}" placeholder="Lokasi pengiriman" class="${invalidTxt(form.shipTo) ? 'bad' : ''}">
+          </div>
+          <div class="row" style="flex-wrap:nowrap">
+            <div style="flex:1">
+              <label for="f-cur">Mata Uang *</label>
+              <select id="f-cur" data-h="currency">
+                ${CURRENCIES.map((c) => `<option value="${c}" ${form.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div style="flex:1">
+              <label for="f-rate">Kurs *</label>
+              <input id="f-rate" type="number" step="any" data-h="exchangeRate" value="${form.exchangeRate}" ${!isForeign ? 'readonly' : ''} class="${invalidNum(form.exchangeRate) ? 'bad' : ''}">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row between" style="margin-bottom:12px">
+            <b>Daftar barang (${form.items.length})</b>
+            <span class="mute sm">Wajib berasal dari PR Approved</span>
+          </div>
+          ${form.items.length ? `
+            <div class="po-item po-itemhead">
+              <span>PR Asal</span><span>SKU</span><span>Nama Barang *</span><span>Satuan *</span><span>Qty *</span><span>Harga (${esc(form.currency)}) *</span><span>Remarks</span><span></span>
+            </div>
+            ${form.items.map((it, i) => `
+              <div class="po-item">
+                <div class="itemno"><span>Barang ${i + 1} · ${esc(it.prNo)}</span><button type="button" class="danger smbtn" data-delitem="${i}">Hapus</button></div>
+                <div class="wide"><label class="cap">PR Asal</label><input value="${esc(it.prNo)}" readonly></div>
+                <div><label class="cap">SKU</label><input list="skus" data-ii="${i}" data-ik="sku" value="${esc(it.sku)}" placeholder="Opsional"></div>
+                <div class="wide"><label class="cap">Nama Barang *</label><input data-ii="${i}" data-ik="name" value="${esc(it.name)}" class="${invalidTxt(it.name) ? 'bad' : ''}"></div>
+                <div><label class="cap">Satuan *</label><input data-ii="${i}" data-ik="unit" value="${esc(it.unit)}" class="${invalidTxt(it.unit) ? 'bad' : ''}"></div>
+                <div><label class="cap">Qty *</label><input type="number" min="0" step="any" data-ii="${i}" data-ik="qty" value="${it.qty}" class="${invalidNum(it.qty) ? 'bad' : ''}"></div>
+                <div><label class="cap">Harga (${esc(form.currency)}) *</label><input type="number" min="0" step="any" data-ii="${i}" data-ik="unitPrice" value="${it.unitPrice}" class="${tried && !(Number(it.unitPrice) >= 0) ? 'bad' : ''}"></div>
+                <div class="wide"><label class="cap">Remarks</label><input data-ii="${i}" data-ik="remarks" value="${esc(it.remarks)}" placeholder="Opsional"></div>
+                <button type="button" class="danger del-desk" data-delitem="${i}" aria-label="Hapus baris ${i + 1}" style="padding:7px 0">✕</button>
+              </div>
+            `).join('')}
+          ` : ''}
+          <button type="button" data-act="pickPr" style="width:100%;border-style:dashed">+ Ambil barang dari PR Approved</button>
+        </div>
+
+        <div class="card">
+          <div class="row between" style="margin-bottom:12px">
+            <b>Biaya lainnya (${form.fees.length})</b>
+            <span class="mute sm">Opsional</span>
+          </div>
+          ${form.fees.map((f, i) => `
+            <div class="fee-row">
+              <div class="itemno"><span>Biaya ${i + 1}</span><button type="button" class="danger smbtn" data-delfee="${i}">Hapus</button></div>
+              <div><label class="cap">Kategori Biaya *</label><input data-fi="${i}" data-fk="category" value="${esc(f.category)}" placeholder="Ongkos Kirim" class="${invalidTxt(f.category) ? 'bad' : ''}"></div>
+              <div><label class="cap">Nominal (${esc(form.currency)}) *</label><input type="number" min="0" step="any" data-fi="${i}" data-fk="nominal" value="${f.nominal}" class="${invalidNum(f.nominal) ? 'bad' : ''}"></div>
+              <label class="checkline"><input type="checkbox" data-fi="${i}" data-fk="incCogs" ${f.incCogs ? 'checked' : ''}> Masuk COGS</label>
+              <button type="button" class="danger del-desk" data-delfee="${i}" aria-label="Hapus biaya ${i + 1}" style="padding:7px 0">✕</button>
+            </div>
+          `).join('')}
+          <button type="button" data-act="addFee" style="width:100%;border-style:dashed">+ Tambah biaya</button>
+          <div id="form-summary" class="summary-inline">${formSummaryHtml()}</div>
+        </div>
+
+        <div class="actions actions-sticky">
+          <button type="button" data-act="backList">Batal</button>
+          <button type="button" class="primary" data-act="save">Simpan PO</button>
+        </div>
+      </div>
+    `
+  }
+
+  const render = () => {
+    let body = ''
+    if (view === 'detail') body = detailView()
+    else if (view === 'form') body = formView()
+    else body = workbenchView()
+
+    root.innerHTML = `
+      <header>
+        <div class="row">
+          <button type="button" class="menu" aria-label="Buka menu">☰</button>
+          <b>Inventory v3.0</b>
+        </div>
+        <div class="who mute sm">Admin · Superadmin</div>
+      </header>
+      <div class="shell">
+        <aside>
+          <div class="nav">Purchase Request</div>
+          <div class="nav on">Purchase Order</div>
+          <div class="nav">Inventory</div>
+          <div class="nav">Maintenance</div>
+        </aside>
+        <main>${body}</main>
+      </div>
+    `
+  }
+
+  const startFormWithItems = (items) => {
+    form = {
+      no: null, date: '2026-12-01', user: 'admin',
+      vendor: VENDORS[1], company: COMPANIES[0], owner: 'Operasional Rental',
+      purchaseCategory: 'Rental', purchaseType: 'Debt', paymentMethod: 'Tempo 30 Hari',
+      shipTo: 'Gudang Utama Cikarang', currency: 'IDR', exchangeRate: 1,
+      voided: null, items, fees: [], grs: [], logs: [],
+    }
+    tried = false
+    view = 'form'
+    render()
+    scrollTo(0, 0)
+  }
+
+  const openPickPrDialog = () => {
+    const existing = new Set(form.items.map((i) => i.prdId))
+    const available = prQueue.filter((p) => p.prQty - p.orderedQty > 0)
+    const o = document.createElement('div')
+    o.className = 'overlay'
+    o.innerHTML = `<div class="dialog dialog-lg" role="dialog" aria-label="Pilih Item PR Approved">
+      <div class="row between" style="margin-bottom:8px"><b>Pilih Item dari PR Approved</b><button type="button" data-x class="smbtn">✕</button></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th></th><th>PR</th><th>Alur</th><th>Barang</th><th class="num">Sisa Qty</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            ${available.map((p) => {
+              const rem = p.prQty - p.orderedQty
+              const used = existing.has(p.prdId)
+              return `<tr>
+                <td><input type="checkbox" value="${p.prdId}" ${used ? 'disabled checked' : ''}></td>
+                <td><b>${esc(p.prNo)}</b><div class="mute sm">${esc(p.pic)}</div></td>
+                <td><span class="tag ${p.origin === 'GRD_first' ? 'tag-warn' : ''}">${esc(p.origin)}</span></td>
+                <td><b>${esc(p.name)}</b><div class="mute sm">SKU: ${esc(p.sku) || '—'}</div></td>
+                <td class="num">${rem} ${esc(p.unit)}</td>
+                <td class="mute sm">${esc(p.remarks)}</td>
+              </tr>`
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="actions" style="margin-top:14px"><button type="button" data-x>Tutup</button><button type="button" class="primary" data-ok>Tambahkan ke PO</button></div>
+    </div>`
+    document.body.append(o)
+    o.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => o.remove()))
+    o.querySelector('[data-ok]').onclick = () => {
+      const picked = [...o.querySelectorAll('input[type=checkbox]:checked:not(:disabled)')].map((c) => c.value)
+      if (!picked.length) return toast('Pilih minimal satu item PR')
+      picked.forEach((id) => {
+        const p = prQueue.find((x) => x.prdId === id)
+        form.items.push({ prdId: p.prdId, prNo: p.prNo, sku: p.sku, name: p.name, unit: p.unit, qty: p.prQty - p.orderedQty, receivedQty: 0, unitPrice: 0, remarks: p.remarks })
+      })
+      o.remove(); render(); toast(`${picked.length} item ditambahkan`)
+    }
+  }
+
+  const openPrintPreview = () => {
+    const po = orders.find((p) => p.no === selectedNo)
+    const tot = poTotals(po)
+    const o = document.createElement('div')
+    o.className = 'overlay'
+    o.innerHTML = `<div class="dialog dialog-lg" role="dialog" aria-label="Preview Surat Purchase Order">
+      <div class="row between" style="margin-bottom:12px">
+        <b>Preview Surat Purchase Order</b>
+        <div class="row"><button type="button" class="primary smbtn" onclick="window.print()">Cetak / Simpan PDF</button><button type="button" data-x class="smbtn">Tutup</button></div>
+      </div>
+      <div class="print-sheet">
+        <div class="row between" style="border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:14px">
+          <div>
+            <div style="font-size:18px;font-weight:700">${esc(po.company)}</div>
+            <div class="mute sm">Divisi ${esc(po.owner || po.purchaseCategory)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:18px;font-weight:700">PURCHASE ORDER</div>
+            <div class="mono">No: <b>${esc(po.no)}</b> · Tgl: ${fmtDate(po.date)}</div>
+          </div>
+        </div>
+        <div class="doc-grid" style="margin-bottom:14px">
+          <div><div class="mute sm">Kepada Vendor:</div><b>${esc(po.vendor)}</b></div>
+          <div><div class="mute sm">Kirim Ke (Ship To):</div><b>${esc(po.shipTo)}</b><div class="sm mute">Pembayaran: ${esc(po.purchaseType)} (${esc(po.paymentMethod)})</div></div>
+        </div>
+        <table>
+          <thead><tr><th>No</th><th>Nama Barang</th><th class="num">Qty</th><th class="num">Harga (${esc(po.currency)})</th><th class="num">Subtotal</th></tr></thead>
+          <tbody>
+            ${po.items.map((i, idx) => `<tr>
+              <td>${idx + 1}</td>
+              <td><b>${esc(i.name)}</b>${i.remarks ? `<div class="mute sm">${esc(i.remarks)}</div>` : ''}</td>
+              <td class="num">${i.qty} ${esc(i.unit)}</td>
+              <td class="num">${fmtMoney(i.unitPrice, po.currency)}</td>
+              <td class="num">${fmtMoney(Number(i.qty) * Number(i.unitPrice), po.currency)}</td>
+            </tr>`).join('')}
+            ${po.fees.map((f) => `<tr><td></td><td colspan="3" class="mute">Biaya: ${esc(f.category)}</td><td class="num">${fmtMoney(f.nominal, po.currency)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="row between" style="margin-top:16px">
+          <div class="mute sm">Dibuat oleh: ${esc(po.user)} · Kategori: ${esc(po.purchaseCategory)}</div>
+          <div style="font-size:16px;font-weight:700" class="mono">Total: ${fmtMoney(tot.grand, po.currency)}</div>
+        </div>
+      </div>
+    </div>`
+    document.body.append(o)
+    o.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => o.remove()))
+  }
+
+  const openVoidDialog = () => {
+    const cur = orders.find((p) => p.no === selectedNo)
+    const o = document.createElement('div')
+    o.className = 'overlay'
+    o.innerHTML = `<div class="dialog" role="dialog" aria-label="Void Purchase Order">
+      <b>Void ${esc(cur.no)}?</b>
+      <p class="mute sm" style="margin:6px 0 12px">Dokumen tidak dihapus. Status berubah menjadi <b>Voided</b> dan tercatat ke Change Log.</p>
+      <label for="void-reason">Alasan Void *</label>
+      <textarea id="void-reason" rows="3" placeholder="Tuliskan alasan void PO"></textarea>
+      <div class="actions" style="margin-top:14px"><button type="button" data-x>Kembali</button><button type="button" class="primary" data-ok>Konfirmasi Void</button></div>
+    </div>`
+    document.body.append(o)
+    o.querySelector('[data-x]').onclick = () => o.remove()
+    o.querySelector('[data-ok]').onclick = () => {
+      const ta = o.querySelector('#void-reason')
+      if (!ta.value.trim()) return ta.classList.add('bad')
+      const reason = ta.value.trim()
+      cur.voided = { by: 'admin', at: '2026-12-01 11:05', reason }
+      cur.logs.unshift({ at: '2026-12-01 11:05', by: 'admin', action: 'void', summary: `PO di-void: ${reason}` })
+      o.remove(); render(); toast(`${cur.no} telah di-void`)
+    }
+  }
+
+  const openCorrectPriceDialog = () => {
+    const cur = orders.find((p) => p.no === selectedNo)
+    const o = document.createElement('div')
+    o.className = 'overlay'
+    o.innerHTML = `<div class="dialog dialog-lg" role="dialog" aria-label="Koreksi Harga PO">
+      <b>Koreksi Harga ${esc(cur.no)}</b>
+      <p class="mute sm" style="margin:4px 0 12px">Izin <code>purchase_order:correct_price</code>. Semua perubahan harga dicatat ke tab Riwayat Perubahan.</p>
+      <div class="tablewrap" style="margin-bottom:12px">
+        <table>
+          <thead><tr><th>Barang</th><th class="num">Harga Lama</th><th style="width:165px">Harga Baru (${esc(cur.currency)})</th></tr></thead>
+          <tbody>
+            ${cur.items.map((it, idx) => `<tr>
+              <td><b>${esc(it.name)}</b><div class="mute sm">${it.qty} ${esc(it.unit)}</div></td>
+              <td class="num mute">${fmtMoney(it.unitPrice, cur.currency)}</td>
+              <td><input type="number" min="0" step="any" data-cp="${idx}" value="${it.unitPrice}"></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <label for="cp-reason">Alasan Koreksi Harga *</label>
+      <textarea id="cp-reason" rows="2" placeholder="Misal: Penyesuaian diskon vendor sesuai invoice"></textarea>
+      <div class="actions" style="margin-top:14px"><button type="button" data-x>Batal</button><button type="button" class="primary" data-ok>Simpan Koreksi Harga</button></div>
+    </div>`
+    document.body.append(o)
+    o.querySelector('[data-x]').onclick = () => o.remove()
+    o.querySelector('[data-ok]').onclick = () => {
+      const reasonEl = o.querySelector('#cp-reason')
+      if (!reasonEl.value.trim()) return reasonEl.classList.add('bad')
+      const reason = reasonEl.value.trim()
+      const changes = []
+      o.querySelectorAll('[data-cp]').forEach((inp) => {
+        const idx = Number(inp.dataset.cp)
+        const nextVal = Number(inp.value)
+        if (nextVal >= 0 && nextVal !== Number(cur.items[idx].unitPrice)) {
+          changes.push(`${cur.items[idx].name}: ${fmtMoney(cur.items[idx].unitPrice, cur.currency)} → ${fmtMoney(nextVal, cur.currency)}`)
+          cur.items[idx].unitPrice = nextVal
+        }
+      })
+      if (changes.length) {
+        cur.logs.unshift({ at: '2026-12-01 11:05', by: 'admin', action: 'correct_price', summary: `${changes.join('; ')} (${reason})` })
+      }
+      o.remove(); render(); toast(changes.length ? 'Harga PO dikoreksi & dicatat di log' : 'Tidak ada harga yang berubah')
+    }
+  }
+
+  root.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act],[data-open],[data-select],[data-wbtab],[data-dtab],[data-filter],[data-qfilter],[data-kpi],[data-delitem],[data-delfee]')
+    if (!t) return
+    const d = t.dataset
+    if (d.select) { selectedNo = d.select; render(); return }
+    if (d.open) { selectedNo = d.open; view = 'detail'; detailTab = 'items'; render(); scrollTo(0, 0); return }
+    if (d.wbtab) { wbTab = d.wbtab; render(); return }
+    if (d.dtab) { detailTab = d.dtab; render(); return }
+    if (d.filter) { filterStatus = d.filter; render(); return }
+    if (d.qfilter) { queueFilter = d.qfilter; render(); return }
+    if (d.kpi) {
+      if (d.kpi === 'active') { wbTab = 'orders'; filterStatus = 'semua' }
+      else if (d.kpi === 'waiting') { wbTab = 'orders'; filterStatus = 'unreceived' }
+      else if (d.kpi === 'unknown') { wbTab = 'orders'; filterStatus = 'unknown' }
+      else if (d.kpi === 'queue') { wbTab = 'queue' }
+      render(); return
+    }
+    if (d.delitem !== undefined) { form.items.splice(Number(d.delitem), 1); render(); return }
+    if (d.delfee !== undefined) { form.fees.splice(Number(d.delfee), 1); render(); return }
+
+    if (d.act === 'backList') { view = 'list'; tried = false; render(); scrollTo(0, 0) }
+    else if (d.act === 'new') startFormWithItems([])
+    else if (d.act === 'createFromQueue') {
+      const items = prQueue
+        .filter((p) => selectedQueueIds.has(p.prdId))
+        .map((p) => ({ prdId: p.prdId, prNo: p.prNo, sku: p.sku, name: p.name, unit: p.unit, qty: p.prQty - p.orderedQty, receivedQty: 0, unitPrice: 0, remarks: p.remarks }))
+      selectedQueueIds.clear()
+      startFormWithItems(items)
+    }
+    else if (d.act === 'edit') { form = structuredClone(orders.find((p) => p.no === selectedNo)); tried = false; view = 'form'; render(); scrollTo(0, 0) }
+    else if (d.act === 'pickPr') openPickPrDialog()
+    else if (d.act === 'addFee') { form.fees.push({ category: '', nominal: '', incCogs: false }); render() }
+    else if (d.act === 'printPreview') openPrintPreview()
+    else if (d.act === 'void') openVoidDialog()
+    else if (d.act === 'correctPrice') openCorrectPriceDialog()
+    else if (d.act === 'save') {
+      const okHeader = form.date && form.shipTo.trim() && Number(form.exchangeRate) > 0
+      const okItems = form.items.length > 0 && form.items.every((i) => i.name.trim() && i.unit.trim() && Number(i.qty) > 0 && Number(i.unitPrice) >= 0)
+      const okFees = form.fees.every((f) => f.category.trim() && Number(f.nominal) > 0)
+      if (!okHeader || !okItems || !okFees) { tried = true; render(); return toast('Lengkapi kolom wajib yang ditandai') }
+
+      if (form.no) {
+        const prev = orders.find((p) => p.no === form.no)
+        if (prev && prev.vendor !== form.vendor) {
+          form.logs.unshift({ at: '2026-12-01 11:05', by: 'admin', action: 'edit', summary: `Vendor diubah: ${prev.vendor} → ${form.vendor}` })
+        }
+        orders[orders.findIndex((p) => p.no === form.no)] = form
+        selectedNo = form.no
+      } else {
+        const nextNo = 'PO-' + String(orders.length + 1).padStart(4, '0')
+        form.logs = [{ at: '2026-12-01 11:05', by: 'admin', action: 'create', summary: `PO dibuat (${form.items.length} barang)` }]
+        orders.unshift({ ...form, no: nextNo })
+        selectedNo = nextNo
+      }
+      view = 'detail'; detailTab = 'items'; render(); scrollTo(0, 0); toast('Purchase Order tersimpan (simulasi)')
+    }
+  })
+
+  root.addEventListener('change', (e) => {
+    const el = e.target
+    if (el.id === 'f-cat-list') { filterCat = el.value; render(); return }
+    if (el.id === 'f-type-list') { filterType = el.value; render(); return }
+    if (el.dataset.qchk) {
+      if (el.checked) selectedQueueIds.add(el.dataset.qchk)
+      else selectedQueueIds.delete(el.dataset.qchk)
+      render()
+    }
+  })
+
+  root.addEventListener('input', (e) => {
+    const el = e.target
+    if (el.id === 'search') {
+      search = el.value
+      const pos = el.selectionStart
+      render()
+      const next = document.getElementById('search')
+      if (next) { next.focus(); next.setSelectionRange(pos, pos) }
+      return
+    }
+    const refreshSummary = () => {
+      const box = document.getElementById('form-summary')
+      if (box) box.innerHTML = formSummaryHtml()
+    }
+    if (el.dataset.h) {
+      form[el.dataset.h] = el.value
+      if (el.dataset.h === 'currency') {
+        form.exchangeRate = el.value === 'IDR' ? 1 : (Number(form.exchangeRate) === 1 ? 15850 : form.exchangeRate)
+        render()
+      } else if (el.dataset.h === 'exchangeRate') refreshSummary()
+      return
+    }
+    if (el.dataset.ii !== undefined) {
+      const idx = Number(el.dataset.ii), k = el.dataset.ik
+      form.items[idx][k] = el.value
+      if (k === 'sku' && SKU[el.value]) { form.items[idx].name = SKU[el.value][0]; form.items[idx].unit = SKU[el.value][1]; render() }
+      else if (k === 'qty' || k === 'unitPrice') refreshSummary()
+      return
+    }
+    if (el.dataset.fi !== undefined) {
+      const idx = Number(el.dataset.fi), k = el.dataset.fk
+      form.fees[idx][k] = el.type === 'checkbox' ? el.checked : el.value
+      if (el.type === 'checkbox' || k === 'nominal') refreshSummary()
+    }
+  })
+
+  render()
+}
+</script>
+</body>
+</html>

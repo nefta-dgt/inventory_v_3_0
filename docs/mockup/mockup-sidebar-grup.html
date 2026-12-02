@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup navigasi: sidebar grup + top bar global</title>
+<style>
+  :root { --blue:#2563eb; --blue-bg:#eff6ff; --line:#e2e8f0; --text:#0f172a; --muted:#64748b; --w:248px; --w-mini:64px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--text); background:#f8fafc; }
+  button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; }
+
+  /* top bar */
+  header { position:sticky; top:0; z-index:30; height:56px; display:flex; align-items:center; gap:14px; padding:0 18px; background:#fff; border-bottom:1px solid var(--line); }
+  .burger { border:1px solid #cbd5e1; border-radius:8px; padding:4px 10px; font-size:18px; line-height:1; }
+  .burger:hover { background:#f1f5f9; }
+  .logo { display:flex; align-items:center; gap:10px; }
+  .logo i { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg,#2563eb,#4f46e5); color:#fff; font:800 12px/1 system-ui; font-style:normal; }
+  .logo b { display:block; font-size:14px; }
+  .logo small { display:block; font-size:11px; color:var(--muted); }
+  .search { flex:1; max-width:420px; margin-left:12px; position:relative; }
+  .search input { width:100%; height:36px; border:1px solid #cbd5e1; border-radius:8px; padding:0 12px 0 34px; font:inherit; background:#f8fafc; }
+  .search input:focus { outline:2px solid #bfdbfe; background:#fff; }
+  .search span { position:absolute; left:11px; top:7px; color:var(--muted); }
+  .spacer { flex:1; }
+  .bell { position:relative; width:36px; height:36px; border-radius:8px; }
+  .bell:hover { background:#f1f5f9; }
+  .bell em { position:absolute; top:3px; right:3px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#ef4444; color:#fff; font:700 10px/16px system-ui; font-style:normal; text-align:center; }
+  .user { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:999px; padding:3px 12px 3px 4px; }
+  .user i { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#eef2ff; color:#4f46e5; font:700 12px/1 system-ui; font-style:normal; }
+  .user div { font-size:12px; line-height:1.2; }
+  .user small { display:block; font-size:11px; color:var(--muted); }
+  .logout { border:1px solid #cbd5e1; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:500; }
+  .logout:hover { background:#f1f5f9; }
+
+  /* layout */
+  .shell { display:flex; min-height:calc(100vh - 56px); }
+  aside { width:var(--w); flex:none; background:#fff; border-right:1px solid var(--line); padding:12px; overflow-y:auto; transition:width .18s; position:sticky; top:56px; height:calc(100vh - 56px); }
+  .label { padding:4px 12px 6px; font:700 11px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; }
+  .item, .group-head { display:flex; align-items:center; gap:10px; width:100%; padding:8px 12px; border-radius:8px; font-weight:500; color:#334155; text-align:left; text-decoration:none; }
+  .item:hover, .group-head:hover { background:#f1f5f9; color:var(--text); }
+  .ico { width:18px; height:18px; flex:none; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .group-head .txt { flex:1; }
+  .chev { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; transition:transform .15s; }
+  .group.open .chev { transform:rotate(90deg); }
+  .group.has-active > .group-head { color:var(--blue); font-weight:600; }
+  .children { display:none; margin:2px 0 6px 21px; padding-left:10px; border-left:1px solid var(--line); }
+  .group.open .children { display:block; }
+  .children .item { padding:6px 10px; font-size:13px; }
+  .item.active { background:var(--blue-bg); color:var(--blue); font-weight:600; }
+  .count { margin-left:auto; border-radius:999px; background:#fee2e2; color:#b91c1c; padding:0 7px; font-size:11px; font-weight:700; }
+
+  /* sidebar dilipat (mode ikon) */
+  body.mini aside { width:var(--w-mini); padding:12px 8px; }
+  body.mini .txt, body.mini .chev, body.mini .label, body.mini .children, body.mini .count { display:none !important; }
+  body.mini .item, body.mini .group-head { justify-content:center; padding:10px 0; }
+  body.mini .group:hover .children { display:block !important; position:fixed; left:var(--w-mini); margin:0; padding:6px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 6px 20px rgba(15,23,42,.1); min-width:190px; transform:translateY(-38px); }
+  body.mini .group:hover .children .item { justify-content:flex-start; padding:6px 10px; }
+  body.mini .group:hover .children .txt { display:inline !important; }
+
+  main { flex:1; min-width:0; padding:24px; }
+  .crumb { color:var(--muted); font-size:12px; margin-bottom:6px; }
+  h1 { margin:0 0 16px; font-size:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; color:var(--muted); }
+  .hint { margin-top:16px; font-size:12px; color:var(--muted); }
+
+  /* layar kecil: sidebar jadi laci */
+  .scrim { display:none; }
+  @media (max-width: 767px) {
+    .logo small, .user div, .search { display:none; }
+    aside { position:fixed; left:0; top:56px; z-index:20; transform:translateX(-100%); transition:transform .18s; width:var(--w) !important; }
+    body.drawer aside { transform:none; }
+    body.drawer .scrim { display:block; position:fixed; inset:56px 0 0 0; background:rgba(15,23,42,.25); z-index:10; }
+    body.mini .txt, body.mini .chev, body.mini .label, body.mini .count { display:revert !important; }
+    body.mini .children { display:none !important; }
+    body.mini .group.open .children { display:block !important; }
+    body.mini .item, body.mini .group-head { justify-content:flex-start; padding:8px 12px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-pr" viewBox="0 0 20 20"><path d="M6 5h10M6 10h10M6 15h10M3 5h.01M3 10h.01M3 15h.01"/></symbol>
+  <symbol id="i-po" viewBox="0 0 20 20"><path d="M6 3.75h8A1.75 1.75 0 0115.75 5.5v10.75a1.75 1.75 0 01-1.75 1.75H6a1.75 1.75 0 01-1.75-1.75V5.5A1.75 1.75 0 016 3.75zM7.5 8h5M7.5 11.5h5M7.5 15h3"/></symbol>
+  <symbol id="i-gr" viewBox="0 0 20 20"><path d="M3 6.5h10v8H3zM13 9h3l1.5 2.5v3H13M6 16a1.2 1.2 0 100-2.4A1.2 1.2 0 006 16zM14.5 16a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z"/></symbol>
+  <symbol id="i-inv" viewBox="0 0 20 20"><path d="M3.5 6.5L10 3l6.5 3.5v7L10 17l-6.5-3.5v-7zM3.5 6.5L10 10m0 0l6.5-3.5M10 10v7"/></symbol>
+  <symbol id="i-mnt" viewBox="0 0 20 20"><path d="M12.5 4.5a3.5 3.5 0 00-4.6 4.6L4 13l3 3 3.9-3.9a3.5 3.5 0 004.6-4.6l-2 2-1.5-1.5 2-2z"/></symbol>
+  <symbol id="i-md" viewBox="0 0 20 20"><path d="M4 5.5C4 4.4 6.7 3.5 10 3.5s6 .9 6 2-2.7 2-6 2-6-.9-6-2zM4 5.5v4.5c0 1.1 2.7 2 6 2s6-.9 6-2V5.5M4 10v4.5c0 1.1 2.7 2 6 2s6-.9 6-2V10"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 14 14"><path d="M5 3l4 4-4 4"/></symbol>
+</svg>
+
+<header>
+  <button class="burger" id="burger" aria-label="Buka/tutup menu">☰</button>
+  <div class="logo"><i>IN</i><div><b>Inventory v3.0</b><small>PT Nefta Pompa Betonindo</small></div></div>
+  <label class="search"><span>⌕</span><input placeholder="Cari PR, PO, GRN, SKU..." aria-label="Pencarian"></label>
+  <div class="spacer"></div>
+  <button class="bell" aria-label="Notifikasi">🔔<em>3</em></button>
+  <div class="user"><i>BO</i><div>Bob<small>admin</small></div></div>
+  <button class="logout">Keluar</button>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+  <aside>
+    <nav aria-label="Menu utama" id="nav">
+      <div class="label">Menu utama</div>
+
+      <div class="group open has-active" data-title="Purchase Request">
+        <button class="group-head"><svg class="ico"><use href="#i-pr"/></svg><span class="txt">Purchase Request</span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <div class="children">
+          <a class="item active" href="#" data-crumb="Purchase Request / List PR"><span class="txt">List PR</span></a>
+          <a class="item" href="#" data-crumb="Purchase Request / Report PR"><span class="txt">Report PR</span></a>
+        </div>
+      </div>
+
+      <div class="group" data-title="Purchase Order">
+        <button class="group-head"><svg class="ico"><use href="#i-po"/></svg><span class="txt">Purchase Order</span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <div class="children">
+          <a class="item" href="#" data-crumb="Purchase Order / Purchase Order List"><span class="txt">Purchase Order List</span></a>
+          <a class="item" href="#" data-crumb="Purchase Order / Vendor"><span class="txt">Vendor</span></a>
+        </div>
+      </div>
+
+      <div class="group" data-title="Goods Received">
+        <button class="group-head"><svg class="ico"><use href="#i-gr"/></svg><span class="txt">Goods Received</span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <div class="children">
+          <a class="item" href="#" data-crumb="Goods Received / Goods Received Notes"><span class="txt">Goods Received Notes</span></a>
+          <a class="item" href="#" data-crumb="Goods Received / Goods Received"><span class="txt">Goods Received</span></a>
+          <a class="item" href="#" data-crumb="Goods Received / GRC Report"><span class="txt">GRC Report</span></a>
+        </div>
+      </div>
+
+      <a class="item" href="#" data-crumb="Inventory" data-title="Inventory"><svg class="ico"><use href="#i-inv"/></svg><span class="txt">Inventory</span></a>
+      <a class="item" href="#" data-crumb="Maintenance" data-title="Maintenance"><svg class="ico"><use href="#i-mnt"/></svg><span class="txt">Maintenance</span></a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="crumb" id="crumb">Purchase Request / List PR</div>
+    <h1 id="title">List PR</h1>
+    <div class="card">Area konten halaman. Mockup ini hanya untuk menunjukkan navigasi.</div>
+    <p class="hint">Coba: klik judul grup untuk buka/tutup, klik ☰ untuk melipat sidebar jadi ikon (arahkan kursor ke ikon untuk melihat sub menu), dan kecilkan lebar jendela (&lt; 768px) untuk melihat laci di layar kecil.</p>
+  </main>
+</div>
+
+<script>
+  const body = document.body;
+  const mobile = () => matchMedia('(max-width: 767px)').matches;
+  document.getElementById('burger').onclick = () => mobile() ? body.classList.toggle('drawer') : body.classList.toggle('mini');
+  document.getElementById('scrim').onclick = () => body.classList.remove('drawer');
+
+  document.querySelectorAll('.group-head').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+
+  document.querySelectorAll('#nav .item').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    document.querySelectorAll('#nav .item.active').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('#nav .group.has-active').forEach(x => x.classList.remove('has-active'));
+    a.classList.add('active');
+    const g = a.closest('.group'); if (g) g.classList.add('has-active', 'open');
+    const crumb = a.dataset.crumb;
+    document.getElementById('crumb').textContent = crumb;
+    document.getElementById('title').textContent = crumb.split(' / ').pop();
+    body.classList.remove('drawer');
+  });
+</script>
+</body>
+</html>
