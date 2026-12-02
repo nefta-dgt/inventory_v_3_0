@@ -53,3 +53,24 @@ Label memakai ejaan persis dari pemilik project ("GRC Report"). Perbedaan "Goods
 - Isi dan desain empat halaman "Coming soon".
 - Badge jumlah tugas di menu, serta grup Master Data/Vendor terpisah (tidak ada di mockup).
 - Apakah ada perubahan pada `system-design.md` / `system-architecture.md` (navigasi); periksa sebelum push.
+
+## Header halaman Purchase Request (List PR)
+
+Mockup: `docs/mockup/mockup-pr-header.html` (usulan B). Masalah: baris judul tampak kosong dan kartu pencarian terpisah memakan tinggi layar.
+
+### Struktur
+- Satu baris toolbar: kiri judul "Purchase Request" dengan subjudul "N permintaan menunggu persetujuan" (N = jumlah PR berstatus Pending), lalu ikon kaca pembesar, lalu tombol "+ Buat Request" di kanan.
+- Pencarian berupa ikon saja (`docs/mockup/mockup-pr-search-popover.html`). Klik ikon membuka popover kecil berisi: Kata kunci bebas (nomor, PIC, SKU, nama barang), PR-id, PIC, SKU, dan rentang tanggal; tombol Reset dan Terapkan. Tutup dengan klik di luar atau Esc.
+- Filter yang diterapkan tampil sebagai tag di bawah chip status (tiap tag bisa dihapus) dan ikon menampilkan badge jumlah filter aktif.
+- Filter berjalan di sisi tampilan atas data PR yang sudah dimuat; tidak ada endpoint baru.
+- Di bawahnya chip filter status (Semua, Pending, Approved, Declined, Cancelled) dengan jumlah dan titik warna status (kuning, hijau, merah, abu-abu).
+- Kartu pencarian terpisah dihapus; daftar PR naik sekitar 90px.
+- Layar kecil: tombol "+ Buat Request" tetap tombol mengambang yang sudah ada; ikon pencarian tetap di baris judul.
+
+### Tidak berubah
+- Isi daftar dan detail PR, serta tombol Batalkan/Ubah/Approve.
+- Tidak ada endpoint atau kunci izin baru.
+
+### Langkah eksekusi (frontend)
+1. Ubah `web/src/pages/purchase-request/RequestList.tsx` sesuai struktur di atas.
+2. Cek di browser (lebar desktop dan layar kecil) dan typecheck `npx tsc -b --noEmit`.

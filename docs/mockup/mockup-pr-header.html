@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup header halaman Purchase Request</title>
+<style>
+  :root { --blue:#334155; --line:#e2e8f0; --text:#0f172a; --muted:#64748b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--text); background:#f1f5f9; }
+  h2 { margin:28px 0 4px; font-size:16px; }
+  .note { margin:0 0 12px; color:var(--muted); font-size:13px; }
+  .frame { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:24px; max-width:1100px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .btn { height:38px; padding:0 16px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; font:inherit; font-weight:500; cursor:pointer; }
+  .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  input.s { height:38px; border:1px solid #cbd5e1; border-radius:8px; padding:0 12px; font:inherit; background:#fff; width:100%; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { height:32px; padding:0 14px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; font:inherit; cursor:pointer; }
+  .chip.on { background:#e2e8f0; border-color:#94a3b8; font-weight:600; }
+  .chip b { font-weight:600; margin-left:2px; }
+  .chip .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .list { margin-top:14px; display:grid; grid-template-columns:320px 1fr; gap:14px; }
+  .row { padding:12px; border-bottom:1px solid #f1f5f9; font-size:13px; }
+  .row.sel { background:#e2e8f0; border-radius:8px; }
+  .row small { color:var(--muted); display:block; }
+  .detail { padding:16px; color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.06em; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
+  .tag.old { background:#fee2e2; color:#b91c1c; }
+  .tag.new { background:#dcfce7; color:#166534; }
+
+  /* A: kondisi sekarang */
+  .a-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .a-head h1 { margin:0; font-size:24px; }
+
+  /* B: rekomendasi 1+2 */
+  .b-head { display:flex; align-items:center; gap:16px; }
+  .b-title h1 { margin:0; font-size:22px; line-height:1.2; }
+  .b-title p { margin:2px 0 0; color:var(--muted); font-size:13px; }
+  .b-title p b { color:#b45309; font-weight:600; }
+  .b-search { flex:1; position:relative; }
+  .b-search input { padding-left:34px; }
+  .b-search span { position:absolute; left:11px; top:9px; color:var(--muted); }
+  .b-filter { margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .b-filter .hint { color:var(--muted); font-size:12px; }
+
+  @media (max-width:760px) {
+    .b-head { flex-wrap:wrap; }
+    .b-search { order:3; flex-basis:100%; }
+    .list { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<h1 style="margin:0 0 4px;font-size:20px">Mockup header Purchase Request</h1>
+<p class="note">Hanya bagian atas halaman (judul, pencarian, filter). Sidebar dan top bar tidak digambar.</p>
+
+<h2><span class="tag old">SEKARANG</span><br>A. Judul + tombol, lalu kartu pencarian terpisah</h2>
+<p class="note">Ruang kosong di tengah baris judul; breadcrumb sudah menyebut halaman yang sama.</p>
+<div class="frame">
+  <div class="a-head"><h1>Purchase Request</h1><button class="btn primary">+ Buat Request</button></div>
+  <div class="card" style="padding:20px">
+    <input class="s" placeholder="Cari nomor, PIC, SKU, atau nama barang" style="height:44px;margin-bottom:14px">
+    <div class="chips">
+      <button class="chip on">Semua 10</button><button class="chip">Pending 4</button><button class="chip">Approved 3</button><button class="chip">Declined 2</button><button class="chip">Cancelled 1</button>
+    </div>
+  </div>
+  <div class="list">
+    <div class="card"><div class="row sel"><b>PR-10 · Gudang Workshop</b><small>Budi · 27 Nov 2026 · 14 barang</small></div><div class="row"><b>PR-9 · Gudang Utama</b><small>Sari · 25 Nov 2026</small></div></div>
+    <div class="card detail">Detail PR-10 ...</div>
+  </div>
+</div>
+
+<h2><span class="tag new">USULAN</span><br>B. Satu baris toolbar + subjudul ringkas (opsi 1 + 2)</h2>
+<p class="note">Judul + subjudul di kiri, pencarian mengisi ruang tengah, tombol di kanan. Chip filter diberi titik warna status. Kartu pencarian dihapus, daftar naik ± 90px.</p>
+<div class="frame">
+  <div class="b-head">
+    <div class="b-title">
+      <h1>Purchase Request</h1>
+      <p><b>4 permintaan</b> menunggu persetujuan</p>
+    </div>
+    <div class="b-search"><span>⌕</span><input class="s" placeholder="Cari nomor, PIC, SKU, atau nama barang"></div>
+    <button class="btn primary">+ Buat Request</button>
+  </div>
+  <div class="b-filter">
+    <div class="chips">
+      <button class="chip on">Semua <b>10</b></button>
+      <button class="chip"><span class="dot" style="background:#f59e0b"></span>Pending <b>4</b></button>
+      <button class="chip"><span class="dot" style="background:#16a34a"></span>Approved <b>3</b></button>
+      <button class="chip"><span class="dot" style="background:#dc2626"></span>Declined <b>2</b></button>
+      <button class="chip"><span class="dot" style="background:#94a3b8"></span>Cancelled <b>1</b></button>
+    </div>
+    <span class="hint">Terbaru di atas</span>
+  </div>
+  <div class="list">
+    <div class="card"><div class="row sel"><b>PR-10 · Gudang Workshop</b><small>Budi · 27 Nov 2026 · 14 barang</small></div><div class="row"><b>PR-9 · Gudang Utama</b><small>Sari · 25 Nov 2026</small></div></div>
+    <div class="card detail">Detail PR-10 ...</div>
+  </div>
+</div>
+
+<h2><span class="tag new">ALTERNATIF</span><br>C. Kartu statistik yang bisa diklik (opsi 3)</h2>
+<p class="note">Menggantikan chip filter. Lebih kaya tetapi memakan tinggi layar.</p>
+<div class="frame">
+  <div class="b-head" style="margin-bottom:14px">
+    <div class="b-title"><h1>Purchase Request</h1></div>
+    <div class="b-search"><span>⌕</span><input class="s" placeholder="Cari nomor, PIC, SKU, atau nama barang"></div>
+    <button class="btn primary">+ Buat Request</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+    <div class="card" style="padding:12px 16px;border-color:#94a3b8;background:#f1f5f9"><small style="color:var(--muted)">Semua</small><div style="font-size:24px;font-weight:700">10</div></div>
+    <div class="card" style="padding:12px 16px"><small style="color:var(--muted)">Pending</small><div style="font-size:24px;font-weight:700;color:#b45309">4</div></div>
+    <div class="card" style="padding:12px 16px"><small style="color:var(--muted)">Approved</small><div style="font-size:24px;font-weight:700;color:#166534">3</div></div>
+    <div class="card" style="padding:12px 16px"><small style="color:var(--muted)">Declined</small><div style="font-size:24px;font-weight:700;color:#b91c1c">2</div></div>
+    <div class="card" style="padding:12px 16px"><small style="color:var(--muted)">Cancelled</small><div style="font-size:24px;font-weight:700;color:#64748b">1</div></div>
+  </div>
+</div>
+</body>
+</html>
