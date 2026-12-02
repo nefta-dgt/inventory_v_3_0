@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
+import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { initialRequests, newItem } from './data'
 import type { PurchaseRequest } from './data'
@@ -72,7 +73,15 @@ export default function PurchaseRequestPage() {
       embedded={embedded}
       onBack={() => go({ name: 'list' })}
       onEdit={() => go({ name: 'edit', no: r.no })}
-      onApprove={() => update(r.no, { status: 'approved' })}
+      onApprove={() => {
+        update(r.no, { status: 'approved' })
+        // Belum tersambung ke API PR sungguhan (data contoh, lihat data.ts), jadi
+        // notifikasi ke pemegang izin PO dikirim lewat endpoint "simulate-pr".
+        api('/notifications/simulate-pr', {
+          method: 'POST',
+          body: { pr_number: r.no, requested_by: r.pic || r.user },
+        }).catch(() => undefined)
+      }}
       onCancelRequest={(reason) => update(r.no, { status: 'cancelled', note: reason })}
     />
   )

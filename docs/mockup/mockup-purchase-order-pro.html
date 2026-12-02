@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase Order — Inventory v3.0 (Professional Mockup)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --subtle: #94a3b8;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --success-ink: #166534;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --warn-ink: #92400e;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --danger-ink: #991b1b;
+    --orange-soft: #ffedd5;
+    --orange-ink: #9a3412;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, .04);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+    --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, .08), 0 8px 10px -6px rgba(15, 23, 42, .04);
+    --shadow-lg: 0 20px 45px -10px rgba(15, 23, 42, .16);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-weight: 500;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all .14s ease;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--surface-2); border-color: #94a3b8; }
+  button:active { transform: translateY(0.5px); }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, .22);
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-soft { background: var(--surface-2); border-color: transparent; color: var(--ink-2); }
+  .btn-soft:hover { background: #e2e8f0; border-color: transparent; }
+  .btn-danger { background: #fff; border-color: #fecaca; color: var(--danger); }
+  .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 7px; }
+  .btn-icon { padding: 7px; width: 34px; height: 34px; }
+
+  input, select, textarea {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    background: var(--surface);
+    font-size: 13.5px;
+    transition: border-color .14s, box-shadow .14s;
+    min-width: 0;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 5px;
+  }
+
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .muted { color: var(--muted); }
+  .sm { font-size: 12px; }
+  .xs { font-size: 11px; }
+
+  /* App Shell */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 58px;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -.01em;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, .28);
+  }
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    display: block;
+    line-height: 1.1;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .search-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 13px;
+    min-width: 220px;
+    justify-content: space-between;
+  }
+  .search-trigger:hover { border-color: var(--border-strong); background: #fff; }
+  .kbd {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--muted);
+    font-family: ui-monospace, monospace;
+  }
+  .notif-btn { position: relative; }
+  .notif-dot {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--danger);
+    border: 1.5px solid #fff;
+  }
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .user-meta { line-height: 1.2; text-align: left; }
+  .user-meta strong { display: block; font-size: 12.5px; font-weight: 600; }
+  .user-meta span { font-size: 11px; color: var(--muted); }
+
+  .shell { display: flex; min-height: calc(100vh - 58px); }
+  .sidebar {
+    width: 236px;
+    flex: none;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .nav-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--subtle);
+    padding: 8px 10px 6px;
+  }
+  .side-link {
+    width: 100%;
+    justify-content: flex-start;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 9px 11px;
+    border-radius: 8px;
+    margin-bottom: 2px;
+    font-weight: 500;
+    gap: 10px;
+  }
+  .side-link:hover { background: var(--surface-2); color: var(--ink); }
+  .side-link.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .side-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .env-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .env-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 20px 28px 40px;
+    max-width: 1440px;
+  }
+
+  /* Module Header & Submenu (Rent Contract style) */
+  .module-head {
+    margin-bottom: 18px;
+  }
+  .module-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .primary-tabs {
+    display: flex;
+    gap: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .primary-tab {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    padding: 8px 4px 10px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .primary-tab:hover { background: transparent; color: var(--ink); }
+  .primary-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  .submenu {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-pill {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    gap: 8px;
+  }
+  .sub-pill:hover { background: var(--surface-2); color: var(--ink); }
+  .sub-pill.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .sub-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .sub-pill.active .sub-count {
+    background: #dbeafe;
+    color: var(--primary);
+  }
+
+  /* Page Header */
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .page-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.015em;
+  }
+  .page-head p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+
+  /* KPI Cards */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-xs);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color .14s, box-shadow .14s;
+  }
+  .kpi.clickable { cursor: pointer; }
+  .kpi.clickable:hover { border-color: var(--primary-border); box-shadow: var(--shadow-sm); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .kpi-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+  .kpi-val { font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+  .kpi-warn { background: #fffbeb; border-color: #fde68a; }
+  .kpi-warn .kpi-icon { background: #fef3c7; color: #b45309; }
+
+  /* Filter Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    border-radius: 99px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .chip:hover { background: var(--surface-2); }
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .search-box {
+    position: relative;
+    width: 300px;
+    max-width: 100%;
+  }
+  .search-box svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--subtle);
+    pointer-events: none;
+  }
+  .search-box input { padding-left: 33px; }
+
+  /* Card & Table */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  .card-pad { padding: 18px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.row-click { cursor: pointer; transition: background .1s; }
+  tbody tr.row-click:hover { background: #f8fafc; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .b-pending { background: var(--warn-soft); color: var(--warn-ink); }
+  .b-approved { background: var(--success-soft); color: var(--success-ink); }
+  .b-declined { background: var(--danger-soft); color: var(--danger-ink); }
+  .b-cancelled, .b-voided { background: #e2e8f0; color: #475569; }
+  .b-unreceived { background: var(--warn-soft); color: var(--warn-ink); }
+  .b-partial { background: #dbeafe; color: #1e40af; }
+  .b-received { background: var(--success-soft); color: var(--success-ink); }
+  .b-over { background: var(--orange-soft); color: var(--orange-ink); }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .tag-indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); }
+  .tag-warn { background: var(--warn-soft); color: var(--warn-ink); }
+
+  /* Progress */
+  .prog-wrap { display: flex; align-items: center; gap: 8px; min-width: 115px; }
+  .prog-track { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; background: var(--primary); }
+  .prog-fill.received { background: var(--success); }
+  .prog-fill.over { background: #ea580c; }
+  .prog-fill.unreceived { background: #cbd5e1; }
+
+  /* Vendor Grid */
+  .vendor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .vendor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition: border-color .14s, box-shadow .14s, transform .14s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vendor-card:hover { border-color: var(--primary-border); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+  .vendor-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 12.5px;
+  }
+
+  /* Drawer / Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .42);
+    backdrop-filter: blur(2px);
+    z-index: 50;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .backdrop.center { align-items: center; justify-content: center; padding: 16px; }
+  .drawer {
+    width: min(680px, 100vw);
+    height: 100%;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    animation: slideIn .18s ease-out;
+  }
+  .modal {
+    width: min(640px, 100%);
+    max-height: 90vh;
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: popIn .15s ease-out;
+  }
+  @keyframes slideIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes popIn { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .drawer-head, .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .drawer-body, .modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .drawer-foot, .modal-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .info-item span { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .info-item strong { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+
+  .totals-box {
+    margin-left: auto;
+    width: 280px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13.5px;
+  }
+  .totals-row { display: flex; justify-content: space-between; color: var(--ink-2); }
+  .totals-row.grand {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    margin-top: 4px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .tl-item { display: flex; gap: 10px; font-size: 13px; }
+  .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-top: 6px; flex: none; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 70;
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-menu-btn { display: none; }
+  @media (max-width: 960px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .main { padding: 16px; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { display: none; position: fixed; top: 58px; bottom: 0; left: 0; z-index: 40; box-shadow: var(--shadow-lg); }
+    .sidebar.open { display: flex; }
+    .mobile-menu-btn { display: inline-flex; }
+    .search-trigger { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn-icon mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+    <div class="brand">
+      <div class="brand-mark">IN</div>
+      <div>
+        Inventory v3.0
+        <span class="brand-sub">PT Nefta Pompa Betonindo</span>
+      </div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="search-trigger" onclick="focusSearch()">
+      <span>Cari PO, PR, atau Vendor...</span>
+      <span class="kbd">Ctrl K</span>
+    </button>
+    <button class="btn-icon notif-btn" onclick="showToast('3 Purchase Request menunggu persetujuan Anda')" title="Notifikasi">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 3a4.5 4.5 0 00-4.5 4.5v2.7c0 .7-.25 1.38-.7 1.92L3.5 13.7h13l-1.3-1.58a3 3 0 01-.7-1.92V7.5A4.5 4.5 0 0010 3zM8.25 16a1.75 1.75 0 003.5 0"/>
+      </svg>
+      <span class="notif-dot"></span>
+    </button>
+    <div class="user-pill">
+      <div class="avatar">AD</div>
+      <div class="user-meta">
+        <strong>Admin Procurement</strong>
+        <span>Purchasing Manager</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="nav-label">Menu Utama</div>
+      <button class="side-link active" onclick="switchTab('po')">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 3.75h8A1.75 1.75 0 0115.75 5.5v10.75a1.75 1.75 0 01-1.75 1.75H6a1.75 1.75 0 01-1.75-1.75V5.5A1.75 1.75 0 016 3.75zM7.5 8h5M7.5 11.5h5M7.5 15h3"/>
+        </svg>
+        Purchase Order
+      </button>
+      <button class="side-link" onclick="showToast('Modul Inventory (stok & mutasi gudang)')">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5L10 3l6.5 3.5v7L10 17l-6.5-3.5v-7zM3.5 6.5L10 10m0 0l6.5-3.5M10 10v7"/>
+        </svg>
+        Inventory
+      </button>
+      <button class="side-link" onclick="showToast('Modul Maintenance (perawatan unit & alat)')">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12.5 4.5a3.5 3.5 0 00-4.6 4.6L4 13l3 3 3.9-3.9a3.5 3.5 0 004.6-4.6l-2 2-1.5-1.5 2-2z"/>
+        </svg>
+        Maintenance
+      </button>
+    </div>
+    <div class="side-footer">
+      <div class="env-badge"><span class="env-dot"></span> Staging · Mockup UI</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Module Header + Submenu (Rent Contract style) -->
+    <div class="module-head">
+      <h1 class="module-title">Procurement &amp; Purchasing</h1>
+      <div class="primary-tabs">
+        <button class="primary-tab active">Purchase Order</button>
+      </div>
+      <nav class="submenu" id="submenu" aria-label="Submenu Purchase Order"></nav>
+    </div>
+
+    <div id="content"></div>
+  </main>
+</div>
+
+<div id="overlay"></div>
+<div id="toast-root"></div>
+
+<script>
+const PR_DATA = [
+  {
+    id: 'PR-0012', date: '2026-12-01', user: 'budi', pic: 'Budi Santoso', dept: 'Workshop & Pompa',
+    warehouse: 'Gudang Pusat Cikupa', status: 'pending',
+    note: 'Kebutuhan overhaul pompa beton unit BP-04 bulan Desember',
+    items: [
+      { sku: 'HYD-204', name: 'Seal Hidrolik Cylinder 120mm', unit: 'pcs', qty: 6, rem: 'Urgent untuk BP-04' },
+      { sku: 'OIL-068', name: 'Oli Hidrolik ISO VG 68', unit: 'liter', qty: 80, rem: 'Drum / jerigen 20L' },
+      { sku: 'FLT-019', name: 'Filter Oli Hidrolik Return', unit: 'pcs', qty: 4, rem: '' },
+    ]
+  },
+  {
+    id: 'PR-0011', date: '2026-11-29', user: 'sari', pic: 'Sari Wulandari', dept: 'Operasional Lapangan',
+    warehouse: 'Gudang Proyek Bekasi', status: 'approved',
+    note: 'Penggantian pipa delivery proyek tol Cibitung',
+    items: [
+      { sku: 'PIP-500', name: 'Delivery Pipe DN125 x 3m (5.5mm)', unit: 'batang', qty: 12, rem: 'Tebal minimal 5.5mm' },
+      { sku: 'CLP-125', name: 'Coupling Clamp DN125 Heavy Duty', unit: 'pcs', qty: 24, rem: 'Termasuk karet seal' },
+    ]
+  },
+  {
+    id: 'PR-0010', date: '2026-11-27', user: 'andi', pic: 'Andi Wijaya', dept: 'Electrical & Panel',
+    warehouse: 'Gudang Pusat Cikupa', status: 'pending',
+    note: 'Stok pengaman panel kontrol PLC',
+    items: [
+      { sku: 'ELC-310', name: 'Proximity Sensor Inductive M18', unit: 'pcs', qty: 8, rem: '24V DC PNP' },
+      { sku: 'ELC-105', name: 'Kontaktor Schneider 32A', unit: 'pcs', qty: 4, rem: 'Coil 220V' },
+    ]
+  },
+  {
+    id: 'PR-0009', date: '2026-11-24', user: 'rina', pic: 'Rina Marlina', dept: 'HSE & Safety',
+    warehouse: 'Gudang Pusat Cikupa', status: 'approved',
+    note: 'APD kru operator baru batch Q4',
+    items: [
+      { sku: 'SAF-001', name: 'Helm Safety Proyek (Putih & Kuning)', unit: 'pcs', qty: 20, rem: 'SNI' },
+      { sku: 'SAF-012', name: 'Sepatu Safety Steel Toe', unit: 'pasang', qty: 15, rem: 'Size 40-44' },
+    ]
+  },
+  {
+    id: 'PR-0008', date: '2026-11-20', user: 'joko', pic: 'Joko Prasetyo', dept: 'Workshop',
+    warehouse: 'Gudang Pusat Cikupa', status: 'declined',
+    note: 'Pengajuan mesin las baru',
+    items: [
+      { sku: 'TLS-090', name: 'Mesin Las Inverter 400A 3-Phase', unit: 'unit', qty: 1, rem: 'Masih ada unit cadangan' },
+    ]
+  }
+];
+
+const PO_DATA = [
+  {
+    id: 'PO-000016', date: '2026-12-01', prNo: 'PR-0011', vendorId: 'VND-001', vendor: 'PT Jaya Teknik Mandiri',
+    requester: 'Sari Wulandari', destination: 'Gudang Proyek Bekasi', category: 'Rental', payment: 'Debt',
+    currency: 'IDR', taxRate: 0.11, remarks: 'Kirim langsung ke lokasi proyek Tol Cibitung STA 14',
+    voided: null,
+    items: [
+      { sku: 'PIP-500', name: 'Delivery Pipe DN125 x 3m (5.5mm)', unit: 'batang', qty: 12, received: 0, price: 1450000 },
+      { sku: 'CLP-125', name: 'Coupling Clamp DN125 Heavy Duty', unit: 'pcs', qty: 24, received: 0, price: 185000 },
+    ],
+    timeline: [
+      { at: '2026-12-01 09:40', by: 'Admin Procurement', text: 'PO diterbitkan dari PR-0011 dan dikirim ke PT Jaya Teknik Mandiri' },
+    ]
+  },
+  {
+    id: 'PO-000015', date: '2026-11-28', prNo: 'PR-0009', vendorId: 'VND-002', vendor: 'CV Sumber Makmur Safety',
+    requester: 'Rina Marlina', destination: 'Gudang Pusat Cikupa', category: 'Office', payment: 'Cash',
+    currency: 'IDR', taxRate: 0.11, remarks: 'Pengiriman bertahap 2 kali',
+    voided: null,
+    items: [
+      { sku: 'SAF-001', name: 'Helm Safety Proyek (Putih & Kuning)', unit: 'pcs', qty: 20, received: 20, price: 85000 },
+      { sku: 'SAF-012', name: 'Sepatu Safety Steel Toe', unit: 'pasang', qty: 15, received: 8, price: 320000 },
+    ],
+    timeline: [
+      { at: '2026-11-30 14:15', by: 'Kepala Gudang', text: 'Penerimaan parsial: 20 Helm Safety & 8 pasang Sepatu Safety' },
+      { at: '2026-11-28 11:05', by: 'Admin Procurement', text: 'PO dibuat dan disetujui' },
+    ]
+  },
+  {
+    id: 'PO-000014', date: '2026-11-25', prNo: '-', vendorId: 'VND-003', vendor: 'Shenzhen Precision Hydraulic Co.',
+    requester: 'Budi Santoso', destination: 'Gudang Pusat Cikupa', category: 'Manufacture', payment: 'Temporary Debt',
+    currency: 'USD', taxRate: 0, remarks: 'Import part pompa Putzmeister BSF 36',
+    voided: null,
+    items: [
+      { sku: 'HYD-880', name: 'Main Hydraulic Pump Piston A4VG125', unit: 'unit', qty: 2, received: 2, price: 1850 },
+      { sku: 'ELC-401', name: 'Controller Sensor PLC X2', unit: 'unit', qty: 4, received: 5, price: 120 },
+    ],
+    timeline: [
+      { at: '2026-11-29 16:30', by: 'Kepala Gudang', text: 'Diterima lengkap (+1 unit bonus sensor dari vendor)' },
+      { at: '2026-11-25 10:20', by: 'Admin Procurement', text: 'PO impor diterbitkan (USD)' },
+    ]
+  },
+  {
+    id: 'PO-000013', date: '2026-11-22', prNo: '-', vendorId: 'UNKNOWN', vendor: 'Unknown Vendor',
+    requester: 'Andi Wijaya', destination: 'Gudang Pusat Cikupa', category: 'Rental', payment: 'Cash',
+    currency: 'IDR', taxRate: 0, remarks: 'Pembelian darurat di lapangan — perlu lengkapi data vendor',
+    voided: null,
+    items: [
+      { sku: 'ELC-099', name: 'Kabel Power NYYHY 4x4mm', unit: 'meter', qty: 50, received: 50, price: 42000 },
+    ],
+    timeline: [
+      { at: '2026-11-22 17:10', by: 'Andi Wijaya', text: 'PO darurat dibuat dengan Unknown Vendor (menunggu update vendor)' },
+    ]
+  },
+  {
+    id: 'PO-000012', date: '2026-11-18', prNo: '-', vendorId: 'VND-004', vendor: 'PT Baja Nusantara',
+    requester: 'Joko Prasetyo', destination: 'Gudang Pusat Cikupa', category: 'Manufacture', payment: 'Debt',
+    currency: 'IDR', taxRate: 0.11, remarks: 'Dibatalkan karena revisi spesifikasi material',
+    voided: { by: 'Admin Procurement', at: '2026-11-19 09:00', reason: 'Revisi ketebalan plat dari 8mm ke 10mm' },
+    items: [
+      { sku: 'STL-008', name: 'Plat Baja SS400 8mm', unit: 'lembar', qty: 10, received: 0, price: 2150000 },
+    ],
+    timeline: [
+      { at: '2026-11-19 09:00', by: 'Admin Procurement', text: 'PO di-void: Revisi ketebalan plat dari 8mm ke 10mm' },
+      { at: '2026-11-18 13:45', by: 'Admin Procurement', text: 'PO diterbitkan' },
+    ]
+  }
+];
+
+const VENDOR_DATA = [
+  { id: 'VND-001', name: 'PT Jaya Teknik Mandiri', type: 'Hydraulic & Piping', contact: 'Hendra Gunawan', phone: '021-5568-9921', email: 'sales@jayateknik.co.id', address: 'Jl. Jababeka Raya Blok F-12, Cikarang', terms: 'NET 30', active: true, npwp: '01.234.567.8-412.000' },
+  { id: 'VND-002', name: 'CV Sumber Makmur Safety', type: 'Safety & General', contact: 'Dewi Lestari', phone: '021-8890-1120', email: 'order@sumbermakmur.id', address: 'Ruko Glodok Plaza Blok B-08, Jakarta Barat', terms: 'COD / Cash', active: true, npwp: '02.876.543.2-015.000' },
+  { id: 'VND-003', name: 'Shenzhen Precision Hydraulic Co.', type: 'Import Sparepart', contact: 'Kevin Zhang', phone: '+86-755-8290-1140', email: 'export@szprecision.cn', address: 'Baoan Industrial Park, Shenzhen, China', terms: 'TT Advance', active: true, npwp: 'Foreign Entity' },
+  { id: 'VND-004', name: 'PT Baja Nusantara', type: 'Steel & Material', contact: 'Rahmat Hidayat', phone: '021-5900-4431', email: 'baja@nusantarasteel.co.id', address: 'Kawasan Industri Millenium, Tangerang', terms: 'NET 14', active: true, npwp: '03.445.112.9-451.000' },
+  { id: 'VND-005', name: 'UD Karya Mandiri Elektro', type: 'Electrical', contact: 'Slamet Riyadi', phone: '021-6230-7781', email: 'udkarya@gmail.com', address: 'LTC Glodok Lt. 1 Blok C-22, Jakarta', terms: 'NET 7', active: false, npwp: '09.112.334.5-002.000' },
+];
+
+const state = {
+  tab: 'po', // 'pr' | 'po' | 'vendor'
+  prFilter: 'all',
+  poFilter: 'all',
+  vendorFilter: 'all',
+  search: '',
+  selectedId: null,
+};
+
+const $ = (id) => document.getElementById(id);
+const fmtDate = (d) => new Date(d + 'T00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+const fmtMoney = (val, cur = 'IDR') =>
+  cur === 'USD'
+    ? '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : 'Rp ' + Number(val).toLocaleString('id-ID');
+
+function poStatus(po) {
+  if (po.voided) return 'voided';
+  const totalQty = po.items.reduce((s, i) => s + i.qty, 0);
+  const recQty = po.items.reduce((s, i) => s + i.received, 0);
+  if (recQty === 0) return 'unreceived';
+  if (po.items.some((i) => i.received > i.qty)) return 'over';
+  if (recQty >= totalQty) return 'received';
+  return 'partial';
+}
+
+function poTotals(po) {
+  const sub = po.items.reduce((s, i) => s + i.qty * i.price, 0);
+  const tax = sub * (po.taxRate || 0);
+  return { sub, tax, grand: sub + tax };
+}
+
+function statusBadge(st) {
+  const map = {
+    pending: ['b-pending', 'Menunggu Approval'],
+    approved: ['b-approved', 'Disetujui'],
+    declined: ['b-declined', 'Ditolak'],
+    cancelled: ['b-cancelled', 'Dibatalkan'],
+    unreceived: ['b-unreceived', 'Belum Diterima'],
+    partial: ['b-partial', 'Diterima Sebagian'],
+    received: ['b-received', 'Diterima Lengkap'],
+    over: ['b-over', 'Over-Received'],
+    voided: ['b-voided', 'Void'],
+  };
+  const [cls, label] = map[st] || ['b-cancelled', st];
+  return `<span class="badge ${cls}"><span class="badge-dot"></span>${label}</span>`;
+}
+
+function showToast(msg) {
+  const root = $('toast-root');
+  root.innerHTML = `<div class="toast"><svg width="16" height="16" viewBox="0 0 20 20" fill="#4ade80"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/></svg><span>${msg}</span></div>`;
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { root.innerHTML = ''; }, 3000);
+}
+
+function toggleSidebar() {
+  $('sidebar').classList.toggle('open');
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  state.search = '';
+  $('sidebar').classList.remove('open');
+  render();
+}
+
+function focusSearch() {
+  const el = document.querySelector('.search-box input');
+  if (el) el.focus();
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    focusSearch();
+  }
+  if (e.key === 'Escape') closeOverlay();
+});
+
+function renderSubmenu() {
+  const pendingPR = PR_DATA.filter((p) => p.status === 'pending').length;
+  const activePO = PO_DATA.filter((p) => !p.voided).length;
+  const activeVendor = VENDOR_DATA.filter((v) => v.active).length;
+
+  const tabs = [
+    {
+      id: 'pr',
+      label: 'Purchase Request List',
+      count: pendingPR ? `${pendingPR} pending` : PR_DATA.length,
+      icon: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M6 5h10M6 10h10M6 15h10M3 5h.01M3 10h.01M3 15h.01"/></svg>`,
+    },
+    {
+      id: 'po',
+      label: 'Purchase Order List',
+      count: activePO,
+      icon: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3.75h6A1.75 1.75 0 0114.75 5.5v10.75a1.75 1.75 0 01-1.75 1.75H7A1.75 1.75 0 015.25 16.25V5.5A1.75 1.75 0 017 3.75zM8 8h4M8 11.5h4M8 15h2.5"/></svg>`,
+    },
+    {
+      id: 'vendor',
+      label: 'Vendor',
+      count: activeVendor,
+      icon: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7a3 3 0 11-6 0 3 3 0 016 0zM4 16a5 5 0 0110 0M16 11a2.5 2.5 0 100-5M17.5 16a3.5 3.5 0 00-2.5-3.35"/></svg>`,
+    },
+  ];
+
+  $('submenu').innerHTML = tabs
+    .map(
+      (t) => `
+      <button class="sub-pill ${state.tab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
+        ${t.icon}
+        <span>${t.label}</span>
+        <span class="sub-count">${t.count}</span>
+      </button>`
+    )
+    .join('');
+}
+
+function renderPR() {
+  const q = state.search.toLowerCase();
+  const rows = PR_DATA.filter((r) => {
+    const okTab = state.prFilter === 'all' || r.status === state.prFilter;
+    const hay = [r.id, r.pic, r.dept, r.warehouse, ...r.items.map((i) => i.name)].join(' ').toLowerCase();
+    return okTab && (!q || hay.includes(q));
+  });
+
+  const pending = PR_DATA.filter((r) => r.status === 'pending').length;
+  const approved = PR_DATA.filter((r) => r.status === 'approved').length;
+  const declined = PR_DATA.filter((r) => r.status === 'declined').length;
+
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div>
+        <h2>Purchase Request List</h2>
+        <p>Kelola pengajuan pembelian barang &amp; sparepart sebelum diterbitkan menjadi PO.</p>
+      </div>
+      <button class="btn-primary" onclick="openNewPR()">+ Buat PR Baru</button>
+    </div>
+
+    <div class="kpis">
+      <button class="kpi clickable" onclick="state.prFilter='all';render()">
+        <div class="kpi-top"><span class="kpi-label">Total Pengajuan</span><span class="kpi-icon">PR</span></div>
+        <div class="kpi-val">${PR_DATA.length}</div>
+        <div class="kpi-sub">Bulan berjalan</div>
+      </button>
+      <button class="kpi clickable kpi-warn" onclick="state.prFilter='pending';render()">
+        <div class="kpi-top"><span class="kpi-label">Menunggu Approval</span><span class="kpi-icon">!</span></div>
+        <div class="kpi-val">${pending}</div>
+        <div class="kpi-sub">Perlu tinjauan manager</div>
+      </button>
+      <button class="kpi clickable" onclick="state.prFilter='approved';render()">
+        <div class="kpi-top"><span class="kpi-label">Siap Jadi PO</span><span class="kpi-icon">✓</span></div>
+        <div class="kpi-val">${approved}</div>
+        <div class="kpi-sub">Sudah disetujui</div>
+      </button>
+      <button class="kpi clickable" onclick="state.prFilter='declined';render()">
+        <div class="kpi-top"><span class="kpi-label">Ditolak</span><span class="kpi-icon">×</span></div>
+        <div class="kpi-val">${declined}</div>
+        <div class="kpi-sub">Tidak diproses lanjut</div>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips">
+        ${[
+          ['all', 'Semua'],
+          ['pending', 'Pending'],
+          ['approved', 'Approved'],
+          ['declined', 'Declined'],
+        ]
+          .map(
+            ([k, lbl]) =>
+              `<button class="chip ${state.prFilter === k ? 'active' : ''}" onclick="state.prFilter='${k}';render()">${lbl}</button>`
+          )
+          .join('')}
+      </div>
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path stroke-linecap="round" d="M13.5 13.5L17 17"/></svg>
+        <input value="${state.search}" oninput="state.search=this.value;render()" placeholder="Cari No. PR, PIC, atau nama barang...">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No. PR</th>
+              <th>Tanggal</th>
+              <th>Pemohon / Dept</th>
+              <th>Gudang Tujuan</th>
+              <th>Ringkasan Barang</th>
+              <th>Status</th>
+              <th class="num">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              rows.length === 0
+                ? `<tr><td colspan="7" style="text-align:center;padding:36px" class="muted">Tidak ada Purchase Request yang cocok.</td></tr>`
+                : rows
+                    .map(
+                      (r) => `
+              <tr class="row-click" onclick="openPRDetail('${r.id}')">
+                <td><span class="mono" style="font-weight:700;color:var(--primary)">${r.id}</span></td>
+                <td class="muted">${fmtDate(r.date)}</td>
+                <td>
+                  <div style="font-weight:600">${r.pic}</div>
+                  <div class="xs muted">${r.dept}</div>
+                </td>
+                <td>${r.warehouse}</td>
+                <td>
+                  <div>${r.items[0].name}${r.items.length > 1 ? ` <span class="tag">+${r.items.length - 1} lainnya</span>` : ''}</div>
+                  <div class="xs muted">${r.items.length} item diminta</div>
+                </td>
+                <td>${statusBadge(r.status)}</td>
+                <td class="num" onclick="event.stopPropagation()">
+                  ${
+                    r.status === 'pending'
+                      ? `<button class="btn-sm btn-primary" onclick="approvePR('${r.id}')">Approve</button>`
+                      : r.status === 'approved'
+                      ? `<button class="btn-sm" onclick="openNewPO('${r.id}')">Buat PO →</button>`
+                      : `<button class="btn-sm btn-soft" onclick="openPRDetail('${r.id}')">Detail</button>`
+                  }
+                </td>
+              </tr>`
+                    )
+                    .join('')
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderPO() {
+  const q = state.search.toLowerCase();
+  const rows = PO_DATA.filter((po) => {
+    const st = poStatus(po);
+    const okFilter =
+      state.poFilter === 'all' ||
+      (state.poFilter === 'unknown' ? po.vendorId === 'UNKNOWN' && !po.voided : st === state.poFilter);
+    const hay = [po.id, po.vendor, po.requester, po.destination, po.prNo, ...po.items.map((i) => i.name)].join(' ').toLowerCase();
+    return okFilter && (!q || hay.includes(q));
+  });
+
+  const totalIdr = PO_DATA.filter((p) => !p.voided && p.currency === 'IDR').reduce((s, p) => s + poTotals(p).grand, 0);
+  const unreceived = PO_DATA.filter((p) => poStatus(p) === 'unreceived').length;
+  const partial = PO_DATA.filter((p) => poStatus(p) === 'partial').length;
+  const unknown = PO_DATA.filter((p) => p.vendorId === 'UNKNOWN' && !p.voided).length;
+
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div>
+        <h2>Purchase Order List</h2>
+        <p>Daftar seluruh pesanan pembelian, status penerimaan gudang, dan dokumen PO.</p>
+      </div>
+      <button class="btn-primary" onclick="openNewPO()">+ Buat PO Baru</button>
+    </div>
+
+    <div class="kpis">
+      <button class="kpi clickable" onclick="state.poFilter='all';render()">
+        <div class="kpi-top"><span class="kpi-label">Nilai PO Aktif (IDR)</span><span class="kpi-icon">Rp</span></div>
+        <div class="kpi-val">${fmtMoney(totalIdr, 'IDR')}</div>
+        <div class="kpi-sub">${PO_DATA.filter((p) => !p.voided).length} pesanan aktif</div>
+      </button>
+      <button class="kpi clickable" onclick="state.poFilter='unreceived';render()">
+        <div class="kpi-top"><span class="kpi-label">Belum Diterima</span><span class="kpi-icon">⏳</span></div>
+        <div class="kpi-val">${unreceived}</div>
+        <div class="kpi-sub">Menunggu pengiriman vendor</div>
+      </button>
+      <button class="kpi clickable" onclick="state.poFilter='partial';render()">
+        <div class="kpi-top"><span class="kpi-label">Diterima Sebagian</span><span class="kpi-icon">◐</span></div>
+        <div class="kpi-val">${partial}</div>
+        <div class="kpi-sub">Masih ada sisa barang</div>
+      </button>
+      <button class="kpi clickable ${unknown ? 'kpi-warn' : ''}" onclick="state.poFilter='unknown';render()">
+        <div class="kpi-top"><span class="kpi-label">Unknown Vendor</span><span class="kpi-icon">!</span></div>
+        <div class="kpi-val">${unknown}</div>
+        <div class="kpi-sub">Perlu lengkapi data vendor</div>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips">
+        ${[
+          ['all', 'Semua'],
+          ['unreceived', 'Belum Diterima'],
+          ['partial', 'Parsial'],
+          ['received', 'Lengkap'],
+          ['over', 'Over-Received'],
+          ['unknown', 'Unknown Vendor'],
+          ['voided', 'Void'],
+        ]
+          .map(
+            ([k, lbl]) =>
+              `<button class="chip ${state.poFilter === k ? 'active' : ''}" onclick="state.poFilter='${k}';render()">${lbl}</button>`
+          )
+          .join('')}
+      </div>
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path stroke-linecap="round" d="M13.5 13.5L17 17"/></svg>
+        <input value="${state.search}" oninput="state.search=this.value;render()" placeholder="Cari No. PO, vendor, pemohon, tujuan...">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No. PO</th>
+              <th>Vendor</th>
+              <th>Pemohon &amp; Tujuan</th>
+              <th>Kategori / Bayar</th>
+              <th>Penerimaan</th>
+              <th>Status</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              rows.length === 0
+                ? `<tr><td colspan="7" style="text-align:center;padding:36px" class="muted">Tidak ada Purchase Order yang cocok.</td></tr>`
+                : rows
+                    .map((po) => {
+                      const st = poStatus(po);
+                      const tot = poTotals(po);
+                      const sumQty = po.items.reduce((s, i) => s + i.qty, 0);
+                      const sumRec = po.items.reduce((s, i) => s + i.received, 0);
+                      const pct = Math.min(100, Math.round((sumRec / sumQty) * 100));
+                      return `
+              <tr class="row-click" onclick="openPODetail('${po.id}')">
+                <td>
+                  <div class="mono" style="font-weight:700;color:var(--primary)">${po.id}</div>
+                  <div class="xs muted">${fmtDate(po.date)}${po.prNo !== '-' ? ` · ${po.prNo}` : ''}</div>
+                </td>
+                <td>
+                  <div style="font-weight:600">${po.vendor}</div>
+                  ${po.vendorId === 'UNKNOWN' ? '<span class="tag tag-warn">Lengkapi Vendor</span>' : `<span class="xs muted">${po.items.length} item barang</span>`}
+                </td>
+                <td>
+                  <div>${po.requester}</div>
+                  <div class="xs muted">${po.destination}</div>
+                </td>
+                <td>
+                  <span class="tag tag-indigo">${po.category}</span>
+                  <span class="tag">${po.payment}</span>
+                </td>
+                <td>
+                  <div class="prog-wrap">
+                    <div class="prog-track"><div class="prog-fill ${st}" style="width:${pct}%"></div></div>
+                    <span class="xs mono muted">${sumRec}/${sumQty}</span>
+                  </div>
+                </td>
+                <td>${statusBadge(st)}</td>
+                <td class="num">
+                  <div style="font-weight:700">${fmtMoney(tot.grand, po.currency)}</div>
+                  <div class="xs muted">${po.taxRate ? 'Incl. PPN 11%' : 'Non-PPN'}</div>
+                </td>
+              </tr>`;
+                    })
+                    .join('')
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderVendor() {
+  const q = state.search.toLowerCase();
+  const rows = VENDOR_DATA.filter((v) => {
+    const okF =
+      state.vendorFilter === 'all' ||
+      (state.vendorFilter === 'active' ? v.active : !v.active);
+    const hay = [v.id, v.name, v.type, v.contact, v.email].join(' ').toLowerCase();
+    return okF && (!q || hay.includes(q));
+  });
+
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div>
+        <h2>Master Vendor</h2>
+        <p>Direktori supplier sparepart, material, safety, dan partner pengadaan.</p>
+      </div>
+      <button class="btn-primary" onclick="openNewVendor()">+ Tambah Vendor</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips">
+        ${[
+          ['all', `Semua (${VENDOR_DATA.length})`],
+          ['active', `Aktif (${VENDOR_DATA.filter((v) => v.active).length})`],
+          ['inactive', `Nonaktif (${VENDOR_DATA.filter((v) => !v.active).length})`],
+        ]
+          .map(
+            ([k, lbl]) =>
+              `<button class="chip ${state.vendorFilter === k ? 'active' : ''}" onclick="state.vendorFilter='${k}';render()">${lbl}</button>`
+          )
+          .join('')}
+      </div>
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path stroke-linecap="round" d="M13.5 13.5L17 17"/></svg>
+        <input value="${state.search}" oninput="state.search=this.value;render()" placeholder="Cari nama vendor, kode, atau kontak...">
+      </div>
+    </div>
+
+    <div class="vendor-grid">
+      ${rows
+        .map((v) => {
+          const poCount = PO_DATA.filter((p) => p.vendorId === v.id && !p.voided).length;
+          return `
+        <div class="vendor-card" onclick="openVendorDetail('${v.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+            <div>
+              <div style="font-weight:700;font-size:15px">${v.name}</div>
+              <div class="xs mono muted">${v.id} · ${v.terms}</div>
+            </div>
+            <span class="tag ${v.active ? 'tag-blue' : ''}">${v.type}</span>
+          </div>
+          <div class="vendor-meta-grid">
+            <div><div class="xs muted">Kontak</div><div style="font-weight:500">${v.contact}</div></div>
+            <div><div class="xs muted">Telepon</div><div class="mono">${v.phone}</div></div>
+            <div><div class="xs muted">Email</div><div style="overflow:hidden;text-overflow:ellipsis">${v.email}</div></div>
+            <div><div class="xs muted">PO Aktif</div><div style="font-weight:600">${poCount} pesanan</div></div>
+          </div>
+        </div>`;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function closeOverlay() {
+  $('overlay').innerHTML = '';
+}
+
+function openPRDetail(id) {
+  const r = PR_DATA.find((x) => x.id === id);
+  if (!r) return;
+  $('overlay').innerHTML = `
+    <div class="backdrop" onclick="if(event.target===this)closeOverlay()">
+      <div class="drawer">
+        <div class="drawer-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <strong class="mono" style="font-size:17px">${r.id}</strong>
+              ${statusBadge(r.status)}
+            </div>
+            <div class="xs muted">Diajukan ${fmtDate(r.date)} oleh ${r.pic}</div>
+          </div>
+          <button class="btn-icon" onclick="closeOverlay()">✕</button>
+        </div>
+        <div class="drawer-body">
+          <div class="info-grid">
+            <div class="info-item"><span>PIC Request</span><strong>${r.pic}</strong></div>
+            <div class="info-item"><span>Departemen</span><strong>${r.dept}</strong></div>
+            <div class="info-item"><span>Gudang Tujuan</span><strong>${r.warehouse}</strong></div>
+            <div class="info-item"><span>Catatan</span><strong>${r.note || '—'}</strong></div>
+          </div>
+          <div>
+            <label style="margin-bottom:8px">Daftar Barang Diminta (${r.items.length})</label>
+            <div class="card">
+              <table>
+                <thead><tr><th>SKU / Nama Barang</th><th class="num">Qty</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  ${r.items
+                    .map(
+                      (i) => `
+                    <tr>
+                      <td><div style="font-weight:600">${i.name}</div><div class="xs mono muted">${i.sku}</div></td>
+                      <td class="num"><strong>${i.qty}</strong> ${i.unit}</td>
+                      <td class="muted">${i.rem || '—'}</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-foot">
+          ${
+            r.status === 'pending'
+              ? `<button class="btn-danger" onclick="declinePR('${r.id}')">Tolak PR</button>
+                 <button class="btn-primary" onclick="approvePR('${r.id}')">Setujui PR</button>`
+              : r.status === 'approved'
+              ? `<button class="btn-primary" onclick="closeOverlay();openNewPO('${r.id}')">Konversi jadi Purchase Order →</button>`
+              : `<button onclick="closeOverlay()">Tutup</button>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function approvePR(id) {
+  const r = PR_DATA.find((x) => x.id === id);
+  if (r) {
+    r.status = 'approved';
+    closeOverlay();
+    render();
+    showToast(`${id} berhasil disetujui`);
+  }
+}
+
+function declinePR(id) {
+  const r = PR_DATA.find((x) => x.id === id);
+  if (r) {
+    r.status = 'declined';
+    closeOverlay();
+    render();
+    showToast(`${id} ditolak`);
+  }
+}
+
+function openPODetail(id) {
+  const po = PO_DATA.find((x) => x.id === id);
+  if (!po) return;
+  const st = poStatus(po);
+  const tot = poTotals(po);
+
+  $('overlay').innerHTML = `
+    <div class="backdrop" onclick="if(event.target===this)closeOverlay()">
+      <div class="drawer">
+        <div class="drawer-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <strong class="mono" style="font-size:17px">${po.id}</strong>
+              ${statusBadge(st)}
+            </div>
+            <div class="xs muted">${fmtDate(po.date)} · ${po.vendor}</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-sm" onclick="window.print()">Cetak</button>
+            <button class="btn-icon" onclick="closeOverlay()">✕</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          ${
+            po.voided
+              ? `<div style="background:var(--danger-soft);color:var(--danger-ink);padding:12px 14px;border-radius:10px;font-size:13px">
+                   <strong>PO Di-void</strong> oleh ${po.voided.by} pada ${po.voided.at}<br>
+                   Alasan: ${po.voided.reason}
+                 </div>`
+              : ''
+          }
+          <div class="info-grid">
+            <div class="info-item"><span>Vendor</span><strong>${po.vendor}</strong></div>
+            <div class="info-item"><span>Pemohon</span><strong>${po.requester}</strong></div>
+            <div class="info-item"><span>Tujuan Pengiriman</span><strong>${po.destination}</strong></div>
+            <div class="info-item"><span>Kategori &amp; Bayar</span><strong>${po.category} · ${po.payment}</strong></div>
+            <div class="info-item"><span>Referensi PR</span><strong>${po.prNo}</strong></div>
+            <div class="info-item"><span>Catatan</span><strong>${po.remarks || '—'}</strong></div>
+          </div>
+
+          <div>
+            <label style="margin-bottom:8px">Rincian Item Pesanan</label>
+            <div class="card">
+              <table>
+                <thead><tr><th>Barang</th><th class="num">Dipesan</th><th class="num">Diterima</th><th class="num">Harga</th><th class="num">Subtotal</th></tr></thead>
+                <tbody>
+                  ${po.items
+                    .map(
+                      (i) => `
+                    <tr>
+                      <td><div style="font-weight:600">${i.name}</div><div class="xs mono muted">${i.sku}</div></td>
+                      <td class="num">${i.qty} ${i.unit}</td>
+                      <td class="num"><strong>${i.received}</strong> ${i.unit}</td>
+                      <td class="num">${fmtMoney(i.price, po.currency)}</td>
+                      <td class="num" style="font-weight:600">${fmtMoney(i.qty * i.price, po.currency)}</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="totals-box">
+            <div class="totals-row"><span>Subtotal</span><span class="mono">${fmtMoney(tot.sub, po.currency)}</span></div>
+            <div class="totals-row"><span>PPN (${Math.round((po.taxRate || 0) * 100)}%)</span><span class="mono">${fmtMoney(tot.tax, po.currency)}</span></div>
+            <div class="totals-row grand"><span>Grand Total</span><span class="mono">${fmtMoney(tot.grand, po.currency)}</span></div>
+          </div>
+
+          <div>
+            <label style="margin-bottom:8px">Riwayat Aktivitas</label>
+            <div class="timeline">
+              ${po.timeline
+                .map(
+                  (t) => `<div class="tl-item"><span class="tl-dot"></span><div><div>${t.text}</div><div class="xs muted">${t.at} · ${t.by}</div></div></div>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+        <div class="drawer-foot">
+          ${
+            !po.voided && st !== 'received' && st !== 'over'
+              ? `<button class="btn-danger" onclick="voidPO('${po.id}')">Void PO</button>
+                 <button class="btn-primary" onclick="receiveAllPO('${po.id}')">Catat Terima Lengkap</button>`
+              : `<button onclick="closeOverlay()">Tutup</button>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function receiveAllPO(id) {
+  const po = PO_DATA.find((x) => x.id === id);
+  if (!po) return;
+  po.items.forEach((i) => { i.received = i.qty; });
+  po.timeline.unshift({ at: 'Baru saja', by: 'Admin Procurement', text: 'Seluruh item barang dicatat telah diterima lengkap di gudang' });
+  openPODetail(id);
+  render();
+  showToast(`Penerimaan ${id} diperbarui`);
+}
+
+function voidPO(id) {
+  const po = PO_DATA.find((x) => x.id === id);
+  if (!po) return;
+  po.voided = { by: 'Admin Procurement', at: 'Baru saja', reason: 'Dibatalkan melalui mockup' };
+  po.timeline.unshift({ at: 'Baru saja', by: 'Admin Procurement', text: 'PO di-void' });
+  openPODetail(id);
+  render();
+  showToast(`${id} berhasil di-void`);
+}
+
+function openVendorDetail(id) {
+  const v = VENDOR_DATA.find((x) => x.id === id);
+  if (!v) return;
+  const pos = PO_DATA.filter((p) => p.vendorId === v.id);
+  $('overlay').innerHTML = `
+    <div class="backdrop" onclick="if(event.target===this)closeOverlay()">
+      <div class="drawer">
+        <div class="drawer-head">
+          <div>
+            <strong style="font-size:17px">${v.name}</strong>
+            <div class="xs mono muted">${v.id} · ${v.type}</div>
+          </div>
+          <button class="btn-icon" onclick="closeOverlay()">✕</button>
+        </div>
+        <div class="drawer-body">
+          <div class="info-grid">
+            <div class="info-item"><span>Kontak Utama</span><strong>${v.contact}</strong></div>
+            <div class="info-item"><span>Telepon</span><strong class="mono">${v.phone}</strong></div>
+            <div class="info-item"><span>Email</span><strong>${v.email}</strong></div>
+            <div class="info-item"><span>Termin Pembayaran</span><strong>${v.terms}</strong></div>
+            <div class="info-item"><span>NPWP</span><strong class="mono">${v.npwp}</strong></div>
+            <div class="info-item"><span>Status</span><strong>${v.active ? 'Aktif' : 'Nonaktif'}</strong></div>
+          </div>
+          <div class="info-item"><span>Alamat</span><strong>${v.address}</strong></div>
+          <div>
+            <label style="margin-bottom:8px">Riwayat PO (${pos.length})</label>
+            <div class="card">
+              <table>
+                <thead><tr><th>No. PO</th><th>Tanggal</th><th>Status</th><th class="num">Total</th></tr></thead>
+                <tbody>
+                  ${
+                    pos.length === 0
+                      ? `<tr><td colspan="4" class="muted" style="text-align:center;padding:20px">Belum ada transaksi PO.</td></tr>`
+                      : pos
+                          .map(
+                            (p) => `<tr class="row-click" onclick="openPODetail('${p.id}')"><td class="mono" style="font-weight:700;color:var(--primary)">${p.id}</td><td>${fmtDate(p.date)}</td><td>${statusBadge(poStatus(p))}</td><td class="num">${fmtMoney(poTotals(p).grand, p.currency)}</td></tr>`
+                          )
+                          .join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <button onclick="closeOverlay()">Tutup</button>
+          <button class="btn-primary" onclick="closeOverlay();openNewPO(null,'${v.id}')">+ Buat PO ke Vendor Ini</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openNewPR() {
+  $('overlay').innerHTML = `
+    <div class="backdrop center" onclick="if(event.target===this)closeOverlay()">
+      <div class="modal">
+        <div class="modal-head"><strong>Buat Purchase Request Baru</strong><button class="btn-icon" onclick="closeOverlay()">✕</button></div>
+        <div class="modal-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><label>PIC Request</label><input id="f-pr-pic" placeholder="Nama pemohon"></div>
+            <div><label>Gudang Tujuan</label><select id="f-pr-wh"><option>Gudang Pusat Cikupa</option><option>Gudang Proyek Bekasi</option></select></div>
+          </div>
+          <div><label>Nama Barang</label><input id="f-pr-item" placeholder="Contoh: Seal Hidrolik 80mm"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><label>Qty</label><input id="f-pr-qty" type="number" value="4"></div>
+            <div><label>Satuan</label><input id="f-pr-unit" value="pcs"></div>
+          </div>
+          <div><label>Catatan</label><textarea id="f-pr-note" rows="2" placeholder="Keperluan atau spesifikasi tambahan"></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button onclick="closeOverlay()">Batal</button>
+          <button class="btn-primary" onclick="saveNewPR()">Simpan PR</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveNewPR() {
+  const pic = $('f-pr-pic').value.trim() || 'Admin Procurement';
+  const item = $('f-pr-item').value.trim() || 'Sparepart Pompa Beton';
+  const qty = Number($('f-pr-qty').value) || 1;
+  const unit = $('f-pr-unit').value.trim() || 'pcs';
+  const id = `PR-${String(PR_DATA.length + 8).padStart(4, '0')}`;
+  PR_DATA.unshift({
+    id, date: '2026-12-02', user: 'admin', pic, dept: 'Operasional',
+    warehouse: $('f-pr-wh').value, status: 'pending', note: $('f-pr-note').value.trim(),
+    items: [{ sku: 'NEW-001', name: item, unit, qty, rem: '' }],
+  });
+  closeOverlay();
+  state.tab = 'pr';
+  render();
+  showToast(`${id} berhasil dibuat`);
+}
+
+function openNewPO(fromPrId = null, presetVendorId = null) {
+  const pr = fromPrId ? PR_DATA.find((x) => x.id === fromPrId) : null;
+  $('overlay').innerHTML = `
+    <div class="backdrop center" onclick="if(event.target===this)closeOverlay()">
+      <div class="modal">
+        <div class="modal-head"><strong>Buat Purchase Order Baru ${pr ? `(dari ${pr.id})` : ''}</strong><button class="btn-icon" onclick="closeOverlay()">✕</button></div>
+        <div class="modal-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label>Vendor</label>
+              <select id="f-po-vendor">
+                ${VENDOR_DATA.filter((v) => v.active).map((v) => `<option value="${v.id}" ${v.id === presetVendorId ? 'selected' : ''}>${v.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label>Gudang / Tujuan</label>
+              <input id="f-po-dest" value="${pr ? pr.warehouse : 'Gudang Pusat Cikupa'}">
+            </div>
+            <div>
+              <label>Kategori</label>
+              <select id="f-po-cat"><option>Rental</option><option>Manufacture</option><option>Office</option></select>
+            </div>
+            <div>
+              <label>Pembayaran</label>
+              <select id="f-po-pay"><option>Debt</option><option>Cash</option><option>Temporary Debt</option></select>
+            </div>
+          </div>
+          <div>
+            <label>Item Barang</label>
+            <input id="f-po-item" value="${pr ? pr.items[0].name : 'Hydraulic Hose SAE 100R2 1/2 inch'}">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><label>Qty</label><input id="f-po-qty" type="number" value="${pr ? pr.items[0].qty : 10}"></div>
+            <div><label>Harga Satuan (IDR)</label><input id="f-po-price" type="number" value="250000"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button onclick="closeOverlay()">Batal</button>
+          <button class="btn-primary" onclick="saveNewPO('${pr ? pr.id : '-'}')">Terbitkan PO</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveNewPO(prNo) {
+  const v = VENDOR_DATA.find((x) => x.id === $('f-po-vendor').value) || VENDOR_DATA[0];
+  const id = `PO-${String(17 + PO_DATA.length - 5).padStart(6, '0')}`;
+  PO_DATA.unshift({
+    id, date: '2026-12-02', prNo, vendorId: v.id, vendor: v.name,
+    requester: 'Admin Procurement', destination: $('f-po-dest').value.trim(),
+    category: $('f-po-cat').value, payment: $('f-po-pay').value,
+    currency: 'IDR', taxRate: 0.11, remarks: prNo !== '-' ? `Dibuat dari ${prNo}` : '', voided: null,
+    items: [{ sku: 'SKU-NEW', name: $('f-po-item').value.trim(), unit: 'pcs', qty: Number($('f-po-qty').value) || 1, received: 0, price: Number($('f-po-price').value) || 0 }],
+    timeline: [{ at: 'Baru saja', by: 'Admin Procurement', text: 'PO diterbitkan' }],
+  });
+  closeOverlay();
+  state.tab = 'po';
+  render();
+  showToast(`${id} berhasil diterbitkan`);
+}
+
+function openNewVendor() {
+  $('overlay').innerHTML = `
+    <div class="backdrop center" onclick="if(event.target===this)closeOverlay()">
+      <div class="modal">
+        <div class="modal-head"><strong>Tambah Vendor Baru</strong><button class="btn-icon" onclick="closeOverlay()">✕</button></div>
+        <div class="modal-body">
+          <div><label>Nama Perusahaan / Vendor</label><input id="f-v-name" placeholder="PT Contoh Supplier"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><label>Kategori</label><input id="f-v-type" value="Hydraulic & Sparepart"></div>
+            <div><label>Termin</label><input id="f-v-terms" value="NET 30"></div>
+            <div><label>Nama Kontak</label><input id="f-v-contact" placeholder="Nama PIC"></div>
+            <div><label>Telepon</label><input id="f-v-phone" placeholder="021-xxxx-xxxx"></div>
+          </div>
+          <div><label>Email</label><input id="f-v-email" placeholder="sales@vendor.co.id"></div>
+        </div>
+        <div class="modal-foot">
+          <button onclick="closeOverlay()">Batal</button>
+          <button class="btn-primary" onclick="saveNewVendor()">Simpan Vendor</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveNewVendor() {
+  const name = $('f-v-name').value.trim();
+  if (!name) return showToast('Nama vendor wajib diisi');
+  const id = `VND-${String(VENDOR_DATA.length + 1).padStart(3, '0')}`;
+  VENDOR_DATA.unshift({
+    id, name, type: $('f-v-type').value.trim(), contact: $('f-v-contact').value.trim() || '-',
+    phone: $('f-v-phone').value.trim() || '-', email: $('f-v-email').value.trim() || '-',
+    address: 'Indonesia', terms: $('f-v-terms').value.trim() || 'NET 30', active: true, npwp: '-',
+  });
+  closeOverlay();
+  state.tab = 'vendor';
+  render();
+  showToast(`Vendor ${name} ditambahkan`);
+}
+
+function render() {
+  renderSubmenu();
+  if (state.tab === 'pr') renderPR();
+  else if (state.tab === 'po') renderPO();
+  else renderVendor();
+}
+
+render();
+</script>
+</body>
+</html>
