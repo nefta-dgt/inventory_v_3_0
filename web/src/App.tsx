@@ -31,8 +31,8 @@ export default function App() {
         }
       >
         <Route index element={<Navigate to={menuLinks[0].path} replace />} />
+        <Route path="/purchase-request" element={<PurchaseRequestPage />} />
         <Route element={<PurchaseOrderLayout />}>
-          <Route path="/purchase-request" element={<PurchaseRequestPage />} />
           <Route path="/purchase-order" element={<PurchaseOrderListPage />} />
           <Route path="/purchase-order/new" element={<PurchaseOrderNewPage />} />
           <Route path="/purchase-order/:po_id" element={<PurchaseOrderDetailPage />} />
