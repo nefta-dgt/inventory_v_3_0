@@ -21,6 +21,9 @@ export interface PurchaseRequest {
   purpose: string // tujuan pengadaan barang
   note: string
   status: Status
+  decidedBy?: string // yang menyetujui, menolak, atau membatalkan
+  decidedAt?: string // YYYY-MM-DD
+  reason?: string // alasan ditolak atau dibatalkan
   items: Item[]
 }
 

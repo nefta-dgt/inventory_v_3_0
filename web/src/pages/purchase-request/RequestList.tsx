@@ -6,13 +6,14 @@ import { btn, card, columnHead, formatDate, input, StatusPill } from './ui'
 
 interface Props {
   requests: PurchaseRequest[]
+  isAdmin: boolean
   selected?: string
   renderDetail?: (r: PurchaseRequest) => ReactNode // hanya desktop
   onOpen: (no: string) => void
   onCreate: () => void
 }
 
-const EMPTY = { q: '', id: '', pic: '', sku: '', from: '', to: '' }
+const EMPTY = { q: '', id: '', pic: '', sku: '', creator: '', from: '', to: '' }
 type Filters = typeof EMPTY
 const FIELDS: { key: keyof Filters; label: string; placeholder?: string; type?: string }[] = [
   { key: 'q', label: 'Kata kunci', placeholder: 'Nomor, PIC, SKU, atau nama barang' },
@@ -23,7 +24,45 @@ const FIELDS: { key: keyof Filters; label: string; placeholder?: string; type?: 
 const DOT: Record<Status, string> = { pending: 'bg-amber-500', approved: 'bg-green-600', declined: 'bg-red-600', cancelled: 'bg-slate-400' }
 const has = (text: string, q: string) => text.toLowerCase().includes(q.trim().toLowerCase())
 
-export default function RequestList({ requests, selected, renderDetail, onOpen, onCreate }: Props) {
+// Pengganti <select>: daftar pilihan bawaan sistem tidak bisa diberi gaya
+function CreatorSelect({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+      <span className="block text-xs font-semibold text-slate-500">Pembuat</span>
+      <button type="button" aria-label="Pembuat" aria-expanded={open} onClick={() => setOpen(!open)} className={`${input} mt-1 flex items-center justify-between gap-2 border-slate-300 text-left`}>
+        <span className="truncate">{value || 'Semua pembuat'}</span>
+        <svg viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 fill-none stroke-slate-500 ${open ? 'rotate-180' : ''}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="absolute inset-x-0 top-full z-10 mt-1 max-h-52 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 text-sm shadow-lg">
+          {['', ...options].map((o) => (
+            <li key={o}>
+              <button
+                type="button"
+                aria-pressed={value === o}
+                // Safari/macOS tidak memfokuskan tombol saat diklik; cegah daftar tertutup sebelum klik terbaca
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onChange(o)
+                  setOpen(false)
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left ${value === o ? 'bg-slate-200 font-medium' : 'hover:bg-slate-100'}`}
+              >
+                <span className="truncate">{o || 'Semua pembuat'}</span>
+                {value === o && <span aria-hidden>✓</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export default function RequestList({ requests, isAdmin, selected, renderDetail, onOpen, onCreate }: Props) {
   const [filters, setFilters] = useState<Filters>(EMPTY) // yang sudah diterapkan
   const [draft, setDraft] = useState<Filters>(EMPTY) // isi popover
   const [open, setOpen] = useState(false)
@@ -46,7 +85,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
     setFilters(next)
     setDraft(next)
   }
-  const tags = [...FIELDS, { key: 'from' as const, label: 'Dari' }, { key: 'to' as const, label: 'Sampai' }].filter((f) => filters[f.key].trim())
+  const tags = [...FIELDS, { key: 'creator' as const, label: 'Pembuat' }, { key: 'from' as const, label: 'Dari' }, { key: 'to' as const, label: 'Sampai' }].filter((f) => filters[f.key].trim())
   const pendingCount = requests.filter((r) => r.status === 'pending').length
 
   const rows = requests.filter(
@@ -56,6 +95,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
       has(r.no, filters.id) &&
       has(r.pic, filters.pic) &&
       (!filters.sku.trim() || r.items.some((i) => has(i.sku, filters.sku))) &&
+      (!filters.creator || r.user === filters.creator) &&
       (!filters.from || r.date >= filters.from) &&
       (!filters.to || r.date <= filters.to),
   )
@@ -70,7 +110,9 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-semibold leading-tight">Purchase Request</h1>
           <p className="text-sm text-slate-500">
-            {pendingCount > 0 ? (
+            {!isAdmin ? (
+              `${pendingCount} request Anda masih pending`
+            ) : pendingCount > 0 ? (
               <>
                 <b className="font-semibold text-amber-700">{pendingCount} permintaan</b> menunggu persetujuan
               </>
@@ -123,6 +165,13 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
                   />
                 </label>
               ))}
+              {isAdmin && (
+                <CreatorSelect
+                  value={draft.creator}
+                  options={[...new Set(requests.map((r) => r.user))].sort()}
+                  onChange={(creator) => setDraft({ ...draft, creator })}
+                />
+              )}
               <div className="grid grid-cols-2 gap-2">
                 {(['from', 'to'] as const).map((k) => (
                   <label key={k} className="block text-xs font-semibold text-slate-500">
@@ -149,7 +198,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
       </div>
 
       <div className="sticky top-14 z-[5] -mx-1 space-y-2 bg-slate-50 px-1 py-1 md:static">
-        <div className={`flex gap-2 overflow-x-auto ${renderDetail ? 'md:hidden' : ''}`}>
+        <div className="flex gap-2 overflow-x-auto">
           {(['semua', 'pending', 'approved', 'declined', 'cancelled'] as const).map((s) => (
             <button
               key={s}

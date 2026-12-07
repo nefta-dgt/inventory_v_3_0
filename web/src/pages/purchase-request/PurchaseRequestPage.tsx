@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { initialRequests, newItem } from './data'
-import type { PurchaseRequest } from './data'
+import type { PurchaseRequest, Status } from './data'
 import RequestDetail from './RequestDetail'
 import RequestForm from './RequestForm'
 import type { Draft } from './RequestForm'
@@ -20,10 +20,16 @@ const watchDesktop = (notify: () => void) => {
 }
 
 export default function PurchaseRequestPage() {
-  const { user } = useAuth()
+  const { user, can } = useAuth()
+  // Admin requester = pemegang izin approve. Penyaringan ini hanya tampilan; pengaman nanti di API.
+  const isAdmin = can('purchase_request:approve')
   const isDesktop = useSyncExternalStore(watchDesktop, () => desktop.matches)
   const [requests, setRequests] = useState(initialRequests)
   const [view, setView] = useState<View>({ name: 'list' })
+
+  const visible = isAdmin ? requests : requests.filter((r) => r.user === user?.username)
+  const decide = (no: string, status: Status, reason?: string) =>
+    update(no, { status, reason, decidedBy: user?.username, decidedAt: today() })
 
   const go = (next: View) => {
     setView(next)
@@ -49,7 +55,7 @@ export default function PurchaseRequestPage() {
     )
   }
 
-  const current = view.name === 'list' ? undefined : requests.find((r) => r.no === view.no)
+  const current = view.name === 'list' ? undefined : visible.find((r) => r.no === view.no)
 
   if (view.name === 'edit' && current) {
     const { no } = current
@@ -71,10 +77,12 @@ export default function PurchaseRequestPage() {
       key={r.no}
       request={r}
       embedded={embedded}
+      isAdmin={isAdmin}
+      isOwner={r.user === user?.username}
       onBack={() => go({ name: 'list' })}
       onEdit={() => go({ name: 'edit', no: r.no })}
       onApprove={() => {
-        update(r.no, { status: 'approved' })
+        decide(r.no, 'approved')
         // Belum tersambung ke API PR sungguhan (data contoh, lihat data.ts), jadi
         // notifikasi ke pemegang izin PO dikirim lewat endpoint "simulate-pr".
         api('/notifications/simulate-pr', {
@@ -82,7 +90,8 @@ export default function PurchaseRequestPage() {
           body: { pr_number: r.no, requested_by: r.pic || r.user },
         }).catch(() => undefined)
       }}
-      onCancelRequest={(reason) => update(r.no, { status: 'cancelled', note: reason })}
+      onDecline={(reason) => decide(r.no, 'declined', reason)}
+      onCancelRequest={(reason) => decide(r.no, 'cancelled', reason)}
     />
   )
 
@@ -91,7 +100,8 @@ export default function PurchaseRequestPage() {
 
   return (
     <RequestList
-      requests={requests}
+      requests={visible}
+      isAdmin={isAdmin}
       selected={current?.no}
       renderDetail={isDesktop ? (r) => detail(r, true) : undefined}
       onOpen={(no) => (isDesktop ? setView({ name: 'detail', no }) : go({ name: 'detail', no }))}

@@ -5,16 +5,31 @@ import { actions, border, btn, card, columnHead, formatDate, input, StatusPill, 
 interface Props {
   request: PurchaseRequest
   embedded?: boolean // tampil di panel kanan daftar (desktop)
+  isAdmin: boolean
+  isOwner: boolean
   onBack: () => void
   onEdit: () => void
   onApprove: () => void
+  onDecline: (reason: string) => void
   onCancelRequest: (reason: string) => void
 }
 
-export default function RequestDetail({ request: r, embedded, onBack, onEdit, onApprove, onCancelRequest }: Props) {
-  const [asking, setAsking] = useState(false)
+export default function RequestDetail({ request: r, embedded, isAdmin, isOwner, onBack, onEdit, onApprove, onDecline, onCancelRequest }: Props) {
+  const [asking, setAsking] = useState<'decline' | 'cancel' | null>(null)
   const [reason, setReason] = useState('')
   const [tried, setTried] = useState(false)
+
+  const pending = r.status === 'pending'
+  const canDecide = isAdmin && pending
+  const canEdit = isOwner && pending
+  // Request approved tetap bisa dibatalkan admin, seperti sebelumnya
+  const canCancel = canEdit || (isAdmin && r.status === 'approved')
+  const verb = asking === 'decline' ? 'Tolak' : 'Batalkan'
+  const open = (kind: 'decline' | 'cancel') => {
+    setReason('')
+    setTried(false)
+    setAsking(kind)
+  }
 
   return (
     <div className={embedded ? `${card} flex min-h-0 flex-1 flex-col overflow-hidden !p-0` : 'flex flex-col gap-4 pb-20 md:pb-0'}>
@@ -33,6 +48,19 @@ export default function RequestDetail({ request: r, embedded, onBack, onEdit, on
           </div>
         ))}
       </dl>
+
+      <div className={`rounded-lg bg-slate-100 px-3 py-2 text-sm ${embedded ? 'mx-4 mt-3' : ''}`}>
+        {pending ? (
+          'Menunggu keputusan admin requester.'
+        ) : (
+          <>
+            {{ approved: 'Disetujui', declined: 'Ditolak', cancelled: 'Dibatalkan' }[r.status as 'approved' | 'declined' | 'cancelled']}
+            {r.decidedBy && ` oleh ${r.decidedBy}`}
+            {r.decidedAt && `, ${formatDate(r.decidedAt)}`}.
+            {r.reason && <div>Alasan: {r.reason}</div>}
+          </>
+        )}
+      </div>
 
       <div className={`hidden md:block ${embedded ? 'min-h-0 flex-1 overflow-auto px-4' : `${card} overflow-x-auto`}`}>
         <table className="w-full text-sm">
@@ -72,25 +100,26 @@ export default function RequestDetail({ request: r, embedded, onBack, onEdit, on
         ))}
       </div>
 
-      {(r.status === 'pending' || r.status === 'approved') && (
+      {(canDecide || canCancel) && (
         <div className={embedded ? 'border-t border-slate-200 px-4 py-3' : undefined}>
-        <div className={actions}>
-          <button type="button" onClick={() => setAsking(true)} className={btn.danger}>Batalkan</button>
-          {r.status === 'pending' && (
-            <>
-              <button type="button" onClick={onEdit} className={btn.plain}>Ubah</button>
-              <button type="button" onClick={onApprove} className={btn.primary}>Approve</button>
-            </>
-          )}
-        </div>
+          <div className={actions}>
+            {canCancel && <button type="button" onClick={() => open('cancel')} className={btn.danger}>Batalkan</button>}
+            {canEdit && <button type="button" onClick={onEdit} className={btn.plain}>Ubah</button>}
+            {canDecide && (
+              <>
+                <button type="button" onClick={() => open('decline')} className={btn.danger}>Tolak</button>
+                <button type="button" onClick={onApprove} className={btn.primary}>Approve</button>
+              </>
+            )}
+          </div>
         </div>
       )}
 
       {asking && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/40 md:items-center md:p-4">
-          <div role="dialog" aria-modal="true" aria-label="Batalkan request" className="w-full rounded-t-2xl bg-white p-5 md:max-w-md md:rounded-2xl">
-            <b>Batalkan {r.no}?</b>
-            <p className="my-2 text-sm text-slate-500">Data tidak dihapus, statusnya menjadi Cancelled.</p>
+          <div role="dialog" aria-modal="true" aria-label={`${verb} request`} className="w-full rounded-t-2xl bg-white p-5 md:max-w-md md:rounded-2xl">
+            <b>{verb} {r.no}?</b>
+            <p className="my-2 text-sm text-slate-500">Data tidak dihapus, statusnya menjadi {asking === 'decline' ? 'Declined' : 'Cancelled'}.</p>
             <label className="text-xs font-semibold text-slate-500">
               Alasan *
               <textarea
@@ -102,17 +131,17 @@ export default function RequestDetail({ request: r, embedded, onBack, onEdit, on
               />
             </label>
             <div className="mt-3 flex justify-end gap-2">
-              <button type="button" onClick={() => setAsking(false)} className={btn.plain}>Kembali</button>
+              <button type="button" onClick={() => setAsking(null)} className={btn.plain}>Kembali</button>
               <button
                 type="button"
                 className={btn.primary}
                 onClick={() => {
                   if (!reason.trim()) return setTried(true)
-                  setAsking(false)
-                  onCancelRequest(reason.trim())
+                  setAsking(null)
+                  ;(asking === 'decline' ? onDecline : onCancelRequest)(reason.trim())
                 }}
               >
-                Batalkan request
+                {verb} request
               </button>
             </div>
           </div>
