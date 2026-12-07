@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { newItem, SKU, WAREHOUSES } from './data'
+import { newItem, SKU, UNITS, WAREHOUSES } from './data'
 import type { Item, PurchaseRequest } from './data'
 import { actions, border, btn, card, input } from './ui'
 
-export type Draft = Pick<PurchaseRequest, 'date' | 'pic' | 'warehouse' | 'note' | 'items'>
+export type Draft = Pick<PurchaseRequest, 'date' | 'pic' | 'warehouse' | 'purpose' | 'note' | 'items'>
 
 interface Props {
   title: string
@@ -13,7 +13,7 @@ interface Props {
   onCancel: () => void
 }
 
-const columns = 'md:grid-cols-[9rem_minmax(10rem,2fr)_6rem_6rem_minmax(8rem,1fr)_2.5rem]'
+const columns = 'md:grid-cols-[9rem_minmax(10rem,2fr)_6rem_6rem_minmax(8rem,1fr)_minmax(8rem,1fr)_2.5rem]'
 
 export default function RequestForm({ title, initial, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState(initial)
@@ -23,7 +23,7 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
     setDraft((d) => ({ ...d, items: d.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }))
   const removeItem = (id: string) => setDraft((d) => ({ ...d, items: d.items.filter((i) => i.id !== id) }))
 
-  const invalid = (i: Item, key: keyof Item) =>
+  const invalid = (i: Item, key: Exclude<keyof Item, 'objects'>) =>
     key === 'name' || key === 'unit' ? !i[key].trim() : key === 'qty' && !(Number(i.qty) > 0)
   const valid =
     !!draft.pic.trim() &&
@@ -37,7 +37,7 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
     else setTried(true)
   }
 
-  const field = (item: Item, index: number, key: Exclude<keyof Item, 'id'>, label: string, extra: object, wide = true) => (
+  const field = (item: Item, index: number, key: Exclude<keyof Item, 'id' | 'objects'>, label: string, extra: object, wide = true) => (
     <label className={`${wide ? 'col-span-2' : ''} md:col-span-1`}>
       <span className="mb-1 block text-xs font-semibold text-slate-500 md:sr-only">{label} <span className="sr-only">baris {index + 1}</span></span>
       <input
@@ -59,7 +59,16 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
       <button type="button" onClick={onCancel} className={btn.plain}>← Kembali</button>
       <h1 className="text-xl font-semibold">{title}</h1>
 
-      <div className={`${card} grid gap-3 md:grid-cols-2 xl:grid-cols-4`}>
+      <div className={`${card} grid gap-3 md:grid-cols-2 xl:grid-cols-5`}>
+        <label className="text-xs font-semibold text-slate-500">
+          Tujuan Pengadaan
+          <input
+            value={draft.purpose}
+            placeholder="Opsional"
+            onChange={(e) => setDraft({ ...draft, purpose: e.target.value })}
+            className={`${input} border-slate-300 mt-1 font-normal text-slate-900`}
+          />
+        </label>
         <label className="text-xs font-semibold text-slate-500">
           PIC Request *
           <input
@@ -111,7 +120,7 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
           <span className="text-slate-500">SKU boleh kosong</span>
         </div>
         <div aria-hidden="true" className={`mb-1 hidden gap-2 text-xs font-semibold text-slate-500 md:grid ${columns}`}>
-          <span>SKU</span><span>Nama Barang *</span><span>Satuan *</span><span>Qty *</span><span>Remarks</span>
+          <span>SKU</span><span>Nama Barang *</span><span>Satuan *</span><span>Qty *</span><span>Object</span><span>Keterangan</span>
         </div>
 
         {draft.items.map((item, n) => (
@@ -126,7 +135,24 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
             {field(item, n, 'name', 'Nama Barang', { placeholder: 'Nama barang' })}
             {field(item, n, 'unit', 'Satuan', { placeholder: 'pcs' }, false)}
             {field(item, n, 'qty', 'Qty', { type: 'number', min: 0, step: 'any', inputMode: 'decimal', placeholder: '0' }, false)}
-            {field(item, n, 'remarks', 'Remarks', { placeholder: 'Opsional' })}
+            <details className="col-span-2 md:col-span-1">
+              <summary className={`${input} cursor-pointer truncate border-slate-300`} aria-label={`Object baris ${n + 1}`}>
+                {item.objects.join(', ') || 'Pilih object'}
+              </summary>
+              <div className="mt-1 space-y-1 rounded-lg border border-slate-200 p-2 text-sm">
+                {UNITS.map((u) => (
+                  <label key={u} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={item.objects.includes(u)}
+                      onChange={(e) => setItem(item.id, { objects: e.target.checked ? [...item.objects, u] : item.objects.filter((o) => o !== u) })}
+                    />
+                    {u}
+                  </label>
+                ))}
+              </div>
+            </details>
+            {field(item, n, 'remarks', 'Keterangan', { placeholder: 'Opsional' })}
             <button
               type="button"
               aria-label={`Hapus baris ${n + 1}`}

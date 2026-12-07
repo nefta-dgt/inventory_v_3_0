@@ -42,7 +42,7 @@ export default function PurchaseRequestPage() {
     return (
       <RequestForm
         title="Buat Purchase Request"
-        initial={{ date: today(), pic: '', warehouse: '', note: '', items: [newItem()] }}
+        initial={{ date: today(), pic: '', warehouse: '', purpose: '', note: '', items: [newItem()] }}
         onSave={save}
         onCancel={() => go({ name: 'list' })}
       />

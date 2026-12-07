@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { STATUS_LABEL } from './data'
 import type { PurchaseRequest, Status } from './data'
-import { btn, card, formatDate, input, StatusPill } from './ui'
+import { btn, card, columnHead, formatDate, input, StatusPill } from './ui'
 
 interface Props {
   requests: PurchaseRequest[]
@@ -52,7 +52,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
   const rows = requests.filter(
     (r) =>
       (filter === 'semua' || r.status === filter) &&
-      has([r.no, r.user, r.pic, r.warehouse, ...r.items.flatMap((i) => [i.sku, i.name, i.remarks])].join(' '), filters.q) &&
+      has([r.no, r.user, r.pic, r.warehouse, r.purpose, ...r.items.flatMap((i) => [i.sku, i.name, i.remarks, ...i.objects])].join(' '), filters.q) &&
       has(r.no, filters.id) &&
       has(r.pic, filters.pic) &&
       (!filters.sku.trim() || r.items.some((i) => has(i.sku, filters.sku))) &&
@@ -149,7 +149,7 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
       </div>
 
       <div className="sticky top-14 z-[5] -mx-1 space-y-2 bg-slate-50 px-1 py-1 md:static">
-        <div className="flex gap-2 overflow-x-auto">
+        <div className={`flex gap-2 overflow-x-auto ${renderDetail ? 'md:hidden' : ''}`}>
           {(['semua', 'pending', 'approved', 'declined', 'cancelled'] as const).map((s) => (
             <button
               key={s}
@@ -184,7 +184,12 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
 
       {renderDetail && active && (
         <div className="grid min-h-0 flex-1 grid-cols-[18rem_minmax(0,1fr)] gap-4 xl:grid-cols-[24rem_minmax(0,1fr)]">
-          <ul className={`${card} space-y-1 overflow-y-auto !p-2`}>
+          <div className={`${card} flex min-h-0 flex-col overflow-hidden !p-0`}>
+          <div className={columnHead}>
+            <span>Purchase Request List</span>
+            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] text-slate-600">{rows.length}</span>
+          </div>
+          <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
             {rows.map((r) => {
               const on = r === active
               return (
@@ -201,15 +206,17 @@ export default function RequestList({ requests, selected, renderDetail, onOpen, 
                       </span>
                       <StatusPill status={r.status} />
                     </span>
-                    <span className={`block ${on ? 'text-slate-600' : 'text-slate-500'}`}>
-                      {r.pic} · {formatDate(r.date)} · {r.items.length} barang
+                    <span className="block truncate">{r.purpose || '—'}</span>
+                    <span className={`block truncate ${on ? 'text-slate-600' : 'text-slate-500'}`}>
+                      {formatDate(r.date)} · {r.pic}
                     </span>
                   </button>
                 </li>
               )
             })}
           </ul>
-          <div className="min-h-0 overflow-y-auto">{renderDetail(active)}</div>
+          </div>
+          <div className="flex min-h-0 flex-col">{renderDetail(active)}</div>
         </div>
       )}
 
