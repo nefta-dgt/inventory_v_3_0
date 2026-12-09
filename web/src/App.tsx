@@ -15,13 +15,13 @@ import VendorListPage from './pages/vendor/VendorListPage'
 
 // Path yang sudah punya halaman sendiri; sisanya memakai PlaceholderPage.
 const handledPaths = [
-  '/purchase-request',
-  '/purchase-request/report',
-  '/purchase-order',
-  '/vendor',
-  '/goods-received',
-  '/goods-received/notes',
-  '/goods-received/report',
+  '/purchasing/purchase-request',
+  '/purchasing/purchase-request/report',
+  '/purchasing/purchase-order',
+  '/purchasing/vendor',
+  '/inventory/goods-received',
+  '/inventory/goods-received/notes',
+  '/inventory/goods-received/report',
 ]
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -43,16 +43,16 @@ export default function App() {
         }
       >
         <Route index element={<Navigate to={menuLinks[0].path} replace />} />
-        <Route path="/purchase-request" element={<PurchaseRequestPage />} />
-        <Route path="/purchase-request/report" element={<ComingSoonPage title="Report PR" />} />
-        <Route path="/goods-received/notes" element={<ComingSoonPage title="Goods Received Notes" />} />
-        <Route path="/goods-received" element={<ComingSoonPage title="Goods Received" />} />
-        <Route path="/goods-received/report" element={<ComingSoonPage title="GRC Report" />} />
+        <Route path="/purchasing/purchase-request" element={<PurchaseRequestPage />} />
+        <Route path="/purchasing/purchase-request/report" element={<ComingSoonPage title="Report PR" />} />
+        <Route path="/inventory/goods-received/notes" element={<ComingSoonPage title="Goods Received Notes" />} />
+        <Route path="/inventory/goods-received" element={<ComingSoonPage title="Goods Received" />} />
+        <Route path="/inventory/goods-received/report" element={<ComingSoonPage title="GRC Report" />} />
         <Route element={<PurchaseOrderLayout />}>
-          <Route path="/purchase-order" element={<PurchaseOrderListPage />} />
-          <Route path="/purchase-order/new" element={<PurchaseOrderNewPage />} />
-          <Route path="/purchase-order/:po_id" element={<PurchaseOrderDetailPage />} />
-          <Route path="/vendor" element={<VendorListPage />} />
+          <Route path="/purchasing/purchase-order" element={<PurchaseOrderListPage />} />
+          <Route path="/purchasing/purchase-order/new" element={<PurchaseOrderNewPage />} />
+          <Route path="/purchasing/purchase-order/:po_id" element={<PurchaseOrderDetailPage />} />
+          <Route path="/purchasing/vendor" element={<VendorListPage />} />
         </Route>
         {menuLinks
           .filter((m) => !handledPaths.includes(m.path))

@@ -61,7 +61,7 @@ const rowClass = (active: boolean) =>
   }`
 
 // Link yang paling cocok dengan path saat ini (path terpanjang), supaya
-// /purchase-order/new tetap menyorot "Purchase Order List".
+// /purchasing/purchase-order/new tetap menyorot "Purchase Order List".
 function findActive(pathname: string): MenuLink | undefined {
   return menuLinks
     .filter((l) => pathname === l.path || pathname.startsWith(l.path + '/'))
