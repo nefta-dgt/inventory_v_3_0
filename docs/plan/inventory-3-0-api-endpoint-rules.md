@@ -7,6 +7,12 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 
 ## 1. Dasar
 - Semua endpoint berawalan `/api`. Body dan respons berformat JSON.
+- Endpoint dipisah per section dengan prefix, dalam satu server dan satu root `/api`. Berlaku.
+  - `/api/purchasing/...`: Purchase Request, Purchase Order, Vendor, dan pengadaan lain. Kode di `api/src/modules/purchasing/`.
+  - `/api/inventory/...`: barang, stok, mutasi, gudang, penerimaan barang. Kode di `api/src/modules/inventory/` (belum ada endpoint).
+  - Umum, tanpa prefix section: health, login, logout, me, notifications. Auth di `api/src/core/`, notifikasi di `api/src/modules/common/`.
+- Modul purchasing dan inventory tidak saling meng-import. Yang dipakai bersama hanya `api/src/core/` (env, db, ids, auth, permissions). Berlaku.
+- Stok hanya boleh diubah lewat modul inventory. Penerimaan barang dari PO dibuat sebagai endpoint inventory yang merujuk `po_id`. Disepakati.
 - API berjalan di port 3100. Web (Vite) di port 5174 meneruskan `/api` ke API (proxy), jadi tidak ada CORS saat development. Berlaku.
 - Pesan untuk pengguna dalam bahasa Indonesia. Berlaku.
 
@@ -20,7 +26,7 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 
 ## 3. Izin (permission)
 - Format kunci `fitur:aksi`, contoh `goods_received:create`. Berlaku.
-- Sumber kebenaran daftar kunci: `api/src/permissions.ts` (objek `PERM`). Endpoint memakai konstanta itu, bukan teks bebas. Berlaku.
+- Sumber kebenaran daftar kunci: `api/src/core/permissions.ts` (objek `PERM`). Endpoint memakai konstanta itu, bukan teks bebas. Berlaku.
 - Setiap endpoint (selain yang publik) mendeklarasikan izin yang dibutuhkan dengan guard `requirePermission(...)`, dipasang setelah `requireAuth`. Berlaku.
 - Jika guard diberi lebih dari satu kunci, user harus punya semuanya. Berlaku.
 - Superadmin punya `*` (semua izin). Saat ini hanya Superadmin yang punya izin; izin per fitur menunggu keputusan. Berlaku.
@@ -87,28 +93,28 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 | POST | `/api/login` | publik | body `{ username, password }`; 400 jika kosong, 401 jika salah |
 | POST | `/api/logout` | publik | menghapus sesi |
 | GET | `/api/me` | login | data user dan daftar izin efektif |
-| GET | `/api/purchase-orders` | `purchase_order:view` | daftar PO + total per PO (join vendor, pegawai, gudang) |
-| GET | `/api/purchase-orders/form-options` | `purchase_order:create` | opsi dropdown form: vendor, pegawai, gudang, SKU aktif |
-| GET | `/api/purchase-orders/:po_id` | `purchase_order:view` | detail PO beserta item dan biaya lain. `po_id` format `PO-000001`, bukan UUID (lihat bagian 4) |
-| POST | `/api/purchase-orders` | `purchase_order:create` | body `{ vendor_id, lines: [...], ... }`; 400 jika tidak valid; membuat header + item + biaya lain dalam satu transaksi, id dibuat dari sequence (`PO-`, `POD-`, `FEE-`) |
+| GET | `/api/purchasing/purchase-orders` | `purchase_order:view` | daftar PO + total per PO (join vendor, pegawai, gudang) |
+| GET | `/api/purchasing/purchase-orders/form-options` | `purchase_order:create` | opsi dropdown form: vendor, pegawai, gudang, SKU aktif |
+| GET | `/api/purchasing/purchase-orders/:po_id` | `purchase_order:view` | detail PO beserta item dan biaya lain. `po_id` format `PO-000001`, bukan UUID (lihat bagian 4) |
+| POST | `/api/purchasing/purchase-orders` | `purchase_order:create` | body `{ vendor_id, lines: [...], ... }`; 400 jika tidak valid; membuat header + item + biaya lain dalam satu transaksi, id dibuat dari sequence (`PO-`, `POD-`, `FEE-`) |
 | GET | `/api/notifications` | login | daftar notifikasi untuk izin yang dimiliki user (maks. 30, terbaru dulu) |
 | POST | `/api/notifications/:id/read` | login | tandai satu notifikasi sudah dibaca |
 | POST | `/api/notifications/read-all` | login | tandai semua notifikasi milik user (sesuai izin) sudah dibaca |
 | POST | `/api/notifications/simulate-pr` | `purchase_request:create` atau `purchase_order:view` | dipanggil saat PR disetujui (tombol Approve di halaman Purchase Request) untuk memberi tahu pemegang izin PO. Masih bernama "simulate" karena PR belum tersambung ke API/database sungguhan (data contoh, lihat `web/src/pages/purchase-request/data.ts`); body `{ pr_number?, requested_by?, po_id? }` |
-| GET | `/api/vendors` | `master_data:view` | daftar vendor aktif, bisa difilter `?q=` (nama/kode/kontak) |
+| GET | `/api/purchasing/vendors` | `master_data:view` | daftar vendor aktif, bisa difilter `?q=` (nama/kode/kontak) |
 
 ## 10. Draft endpoint ke izin (nama rute bisa berubah)
 
 | Endpoint | Izin |
 |---|---|
-| `GET /goods-received` | `goods_received:view` |
-| `POST /goods-received` | `goods_received:create` |
-| `POST /goods-received/:id/link-po` | `goods_received:link_po` |
-| `POST /goods-received/:id/void` | `goods_received:void` |
-| `POST /purchase-requests/:id/approve` | `purchase_request:approve` |
+| `GET /inventory/goods-received` | `goods_received:view` |
+| `POST /inventory/goods-received` | `goods_received:create` |
+| `POST /inventory/goods-received/:id/link-po` | `goods_received:link_po` |
+| `POST /inventory/goods-received/:id/void` | `goods_received:void` |
+| `POST /purchasing/purchase-requests/:id/approve` | `purchase_request:approve` |
 | `POST /valuations` | `valuation:approve` |
 
-Daftar lengkap kunci izin: `api/src/permissions.ts` dan catatan `INVENTORY-v3.0-REVISI-9/13-Plan-izin-akses-inventory.md`.
+Daftar lengkap kunci izin: `api/src/core/permissions.ts` dan catatan `INVENTORY-v3.0-REVISI-9/13-Plan-izin-akses-inventory.md`.
 
 ## Riwayat perubahan
 
@@ -119,3 +125,4 @@ Daftar lengkap kunci izin: `api/src/permissions.ts` dan catatan `INVENTORY-v3.0-
 | 2026-12-01 | Tambah modul Purchase Order (list, detail, form-options, create): `GET /purchase-orders`, `GET /purchase-orders/form-options`, `GET /purchase-orders/:po_id`, `POST /purchase-orders`. Menambahkan pengecualian format id di bagian 4 untuk `purchase_order` (id string lama, bukan UUID) karena tabelnya sudah ada dari sistem sebelumnya. Kunci izin `purchase_order:view`/`purchase_order:create` sudah ada di `api/src/permissions.ts`, tidak ada kunci baru. |
 | 2026-12-01 | Tambah modul Notifikasi (dummy/demo, menunggu modul Purchase Request sungguhan): `GET /notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all`, `POST /notifications/simulate-pr`. Notifikasi ditargetkan lewat kunci izin penerima (`recipient_permission`), bukan `user_id`, karena belum ada penugasan per-user. Tabel baru `inventory.notification` (id format `NOTIF-000001`, lihat pengecualian di bagian 4) dengan FK opsional ke `purchase_order.po_id`. Tidak ada kunci izin baru. |
 | 2026-12-02 | `POST /notifications/simulate-pr` disambungkan ke tombol Approve sungguhan di halaman Purchase Request (menerima `pr_number`/`requested_by` asli), menggantikan tombol demo terpisah yang dihapus. Tambah `GET /vendors` (`master_data:view`, izin lama, bukan kunci baru) untuk menu Vendor baru di sidebar (grup "Purchase Order": Purchase Request, Purchase Order, Vendor). |
+| 2026-12-09 | Endpoint dipisah per section: `/api/purchasing/*` dan `/api/inventory/*` (satu server, satu root `/api`). Path lama `/api/purchase-orders*` dan `/api/vendors` dipindah ke `/api/purchasing/purchase-orders*` dan `/api/purchasing/vendors`; path lama kini 404. Kode API disusun ulang: `core/` (env, db, ids, auth, permissions), `modules/common/` (notifications), `modules/purchasing/`, `modules/inventory/` (router kosong). Auth dan notifications tidak berubah. Tidak ada kunci izin baru. |

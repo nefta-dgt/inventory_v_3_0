@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { pool } from "./db.js";
-import { PERM, requirePermission } from "./permissions.js";
+import { pool } from "../../core/db.js";
+import { PERM, requirePermission } from "../../core/permissions.js";
 
 export const vendorsRouter = Router();
 

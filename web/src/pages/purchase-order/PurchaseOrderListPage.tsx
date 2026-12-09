@@ -38,7 +38,7 @@ export default function PurchaseOrderListPage() {
   const [typeFilter, setTypeFilter] = useState<string>('all')
 
   useEffect(() => {
-    api<PurchaseOrderListItem[]>('/purchase-orders')
+    api<PurchaseOrderListItem[]>('/purchasing/purchase-orders')
       .then(setRows)
       .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat data'))
   }, [])

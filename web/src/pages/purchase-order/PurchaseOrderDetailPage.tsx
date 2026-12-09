@@ -20,7 +20,7 @@ export default function PurchaseOrderDetailPage() {
 
   useEffect(() => {
     if (!po_id) return
-    api<PurchaseOrderDetail>(`/purchase-orders/${po_id}`)
+    api<PurchaseOrderDetail>(`/purchasing/purchase-orders/${po_id}`)
       .then(setPo)
       .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat data'))
   }, [po_id])

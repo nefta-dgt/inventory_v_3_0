@@ -64,7 +64,7 @@ export default function PurchaseOrderNewPage() {
   const [fees, setFees] = useState<FeeRow[]>([])
 
   useEffect(() => {
-    api<FormOptions>('/purchase-orders/form-options')
+    api<FormOptions>('/purchasing/purchase-orders/form-options')
       .then(setOptions)
       .catch((e) => setLoadError(e instanceof Error ? e.message : 'Gagal memuat opsi form'))
   }, [])
@@ -99,7 +99,7 @@ export default function PurchaseOrderNewPage() {
 
     setSubmitting(true)
     try {
-      const po = await api<PurchaseOrderDetail>('/purchase-orders', {
+      const po = await api<PurchaseOrderDetail>('/purchasing/purchase-orders', {
         method: 'POST',
         body: {
           employee_id: employeeId || null,
