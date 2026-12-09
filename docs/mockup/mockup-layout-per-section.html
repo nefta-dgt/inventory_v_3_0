@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: layout per section (Purchasing vs Inventory)</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:#0f172a; background:#f8fafc; }
+  button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; }
+  .ico { width:18px; height:18px; flex:none; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+  .switcher { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:99; display:flex; gap:4px; padding:6px; background:#0f172a; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .switcher span { color:#64748b; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; padding:7px 6px 0 10px; }
+  .switcher button { color:#cbd5e1; padding:6px 12px; border-radius:8px; font-size:13px; }
+  .switcher button.on { background:#fff; color:#0f172a; font-weight:600; }
+  .view { display:none; min-height:100vh; }
+  .view:not(.on) { display:none !important; }
+  .switcher button, .switcher span { white-space:nowrap; }
+  .note { margin:24px 0 0; padding:14px 18px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; font-size:13px; color:#78350f; }
+  .note ul { margin:6px 0 0; padding-left:18px; }
+
+  /* kontrol bersama */
+  .sw { display:inline-flex; align-items:center; gap:8px; border-radius:8px; padding:5px 10px; font-size:13px; font-weight:500; }
+  .dot { width:8px; height:8px; border-radius:50%; }
+  .avatar { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; font:700 12px/1 system-ui; }
+  .bell { position:relative; display:grid; place-items:center; width:34px; height:34px; border-radius:8px; }
+  .bell em { position:absolute; top:3px; right:3px; min-width:15px; height:15px; border-radius:8px; background:#ef4444; color:#fff; font:700 10px/15px system-ui; font-style:normal; text-align:center; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-weight:600; padding:10px 12px; }
+  td { padding:10px 12px; }
+  .pill { display:inline-block; border-radius:999px; padding:2px 9px; font-size:11px; font-weight:600; }
+
+  /* =================== PURCHASING P1: top navigation =================== */
+  .p1 { background:#f8fafc; }
+  .p1 header { background:#fff; border-bottom:1px solid #e2e8f0; }
+  .p1 .bar { max-width:1200px; margin:0 auto; height:56px; display:flex; align-items:center; gap:18px; padding:0 24px; }
+  .p1 .brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+  .p1 .brand i { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; background:#2563eb; color:#fff; font:800 11px/1 system-ui; font-style:normal; }
+  .p1 nav { display:flex; gap:2px; height:100%; margin-left:12px; }
+  .p1 nav a { display:flex; align-items:center; padding:0 14px; color:#475569; font-weight:500; text-decoration:none; border-bottom:2px solid transparent; }
+  .p1 nav a:hover { color:#0f172a; }
+  .p1 nav a.on { color:#2563eb; border-color:#2563eb; font-weight:600; }
+  .p1 .right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .p1 .sw { border:1px solid #cbd5e1; }
+  .p1 .avatar { background:#eff6ff; color:#2563eb; }
+  .p1 .sub { background:#fff; border-bottom:1px solid #e2e8f0; }
+  .p1 .sub .in { max-width:1200px; margin:0 auto; padding:18px 24px; display:flex; align-items:center; gap:16px; }
+  .p1 .sub h1 { margin:0; font-size:20px; }
+  .p1 .sub small { color:#64748b; }
+  .p1 .btn { margin-left:auto; background:#2563eb; color:#fff; border-radius:8px; padding:8px 14px; font-weight:600; }
+  .p1 main { max-width:1200px; margin:0 auto; padding:24px; }
+  .p1 .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .p1 .kpi { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; }
+  .p1 .kpi b { display:block; font-size:22px; }
+  .p1 .kpi span { color:#64748b; font-size:12px; }
+  .p1 .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; }
+  .p1 th { background:#f8fafc; color:#475569; border-bottom:1px solid #e2e8f0; }
+  .p1 td { border-bottom:1px solid #f1f5f9; }
+
+  /* =================== PURCHASING P2: sidebar terang + panel detail =================== */
+  .p2 { display:flex; background:#f1f5f9; }
+  .p2 aside { width:232px; flex:none; background:#fff; border-right:1px solid #e2e8f0; padding:16px 12px; min-height:100vh; display:flex; flex-direction:column; }
+  .p2 .brand { display:flex; align-items:center; gap:10px; padding:0 8px 16px; font-weight:700; }
+  .p2 .brand i { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; background:#2563eb; color:#fff; font:800 11px/1 system-ui; font-style:normal; }
+  .p2 .brand small { display:block; color:#2563eb; font-size:11px; font-weight:600; }
+  .p2 .lbl { padding:12px 10px 6px; font:700 11px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color:#94a3b8; }
+  .p2 .it { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; color:#334155; font-weight:500; }
+  .p2 .it:hover { background:#f1f5f9; }
+  .p2 .it.on { background:#eff6ff; color:#2563eb; font-weight:600; }
+  .p2 .it .n { margin-left:auto; background:#dbeafe; color:#1d4ed8; border-radius:999px; padding:0 7px; font-size:11px; font-weight:700; }
+  .p2 .sw { margin-top:auto; border:1px solid #cbd5e1; justify-content:center; }
+  .p2 .col { flex:1; min-width:0; }
+  .p2 header { height:56px; display:flex; align-items:center; gap:12px; padding:0 22px; background:#fff; border-bottom:1px solid #e2e8f0; }
+  .p2 header .crumb { color:#64748b; }
+  .p2 header .crumb b { color:#0f172a; }
+  .p2 header .right { margin-left:auto; display:flex; gap:10px; align-items:center; }
+  .p2 .avatar { background:#eff6ff; color:#2563eb; }
+  .p2 .split { display:grid; grid-template-columns:1fr 360px; gap:16px; padding:20px 22px; }
+  .p2 .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; }
+  .p2 th { color:#64748b; border-bottom:1px solid #e2e8f0; }
+  .p2 td { border-bottom:1px solid #f1f5f9; }
+  .p2 tr.sel td { background:#eff6ff; }
+  .p2 .detail { padding:18px; }
+  .p2 .detail h3 { margin:0 0 4px; }
+  .p2 .row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #e2e8f0; font-size:13px; }
+  .p2 .row span { color:#64748b; }
+  .p2 .acts { display:flex; gap:8px; margin-top:14px; }
+  .p2 .acts button { flex:1; border-radius:8px; padding:8px; font-weight:600; }
+
+  /* =================== INVENTORY I1: sidebar gelap operasional =================== */
+  .i1 { display:flex; background:#f0fdf4; }
+  .i1 aside { width:240px; flex:none; background:#052e2b; color:#a7f3d0; min-height:100vh; padding:16px 12px; display:flex; flex-direction:column; }
+  .i1 .brand { display:flex; align-items:center; gap:10px; padding:0 8px 18px; color:#fff; font-weight:700; }
+  .i1 .brand i { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; background:#10b981; color:#052e2b; font:800 11px/1 system-ui; font-style:normal; }
+  .i1 .brand small { display:block; color:#6ee7b7; font-size:11px; font-weight:600; }
+  .i1 .lbl { padding:12px 10px 6px; font:700 11px/1 system-ui; letter-spacing:.08em; text-transform:uppercase; color:#34d399; opacity:.7; }
+  .i1 .it { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; color:#d1fae5; font-weight:500; }
+  .i1 .it:hover { background:rgba(255,255,255,.06); }
+  .i1 .it.on { background:#10b981; color:#052e2b; font-weight:700; }
+  .i1 .sw { margin-top:auto; border:1px solid rgba(255,255,255,.18); color:#d1fae5; justify-content:center; }
+  .i1 .col { flex:1; min-width:0; }
+  .i1 header { height:56px; display:flex; align-items:center; gap:12px; padding:0 22px; background:#fff; border-bottom:1px solid #d1fae5; }
+  .i1 .wh { display:flex; align-items:center; gap:8px; border:1px solid #a7f3d0; background:#ecfdf5; color:#047857; border-radius:8px; padding:5px 10px; font-weight:600; font-size:13px; }
+  .i1 .search { flex:1; max-width:380px; height:36px; border:1px solid #cbd5e1; border-radius:8px; padding:0 12px; font:inherit; }
+  .i1 header .right { margin-left:auto; display:flex; gap:10px; align-items:center; }
+  .i1 .avatar { background:#d1fae5; color:#047857; }
+  .i1 main { padding:20px 22px; }
+  .i1 .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .i1 .tile { background:#fff; border:1px solid #d1fae5; border-radius:12px; padding:16px; display:flex; gap:12px; align-items:center; }
+  .i1 .tile .ic { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#ecfdf5; color:#059669; }
+  .i1 .tile b { display:block; font-size:20px; }
+  .i1 .tile span { color:#64748b; font-size:12px; }
+  .i1 .tile.warn .ic { background:#fef3c7; color:#b45309; }
+  .i1 .card { background:#fff; border:1px solid #d1fae5; border-radius:12px; overflow:hidden; }
+  .i1 th { background:#ecfdf5; color:#065f46; }
+  .i1 td { border-bottom:1px solid #f0fdf4; }
+  .i1 .bar { height:6px; border-radius:3px; background:#e2e8f0; overflow:hidden; width:120px; }
+  .i1 .bar i { display:block; height:100%; background:#10b981; }
+  .i1 .bar.low i { background:#f59e0b; }
+
+  /* =================== INVENTORY I2: icon rail + tab bawah (scan friendly) =================== */
+  .i2 { display:flex; background:#0b1220; color:#e2e8f0; }
+  .i2 .rail { width:72px; flex:none; background:#020617; border-right:1px solid #1e293b; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:14px 0; gap:6px; }
+  .i2 .rail i.logo { display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:#10b981; color:#022c22; font:800 12px/1 system-ui; font-style:normal; margin-bottom:12px; }
+  .i2 .rb { display:flex; flex-direction:column; align-items:center; gap:4px; width:60px; padding:8px 0; border-radius:10px; color:#94a3b8; font-size:10px; font-weight:600; }
+  .i2 .rb .ico { width:22px; height:22px; }
+  .i2 .rb:hover { background:#0f172a; color:#e2e8f0; }
+  .i2 .rb.on { background:#064e3b; color:#6ee7b7; }
+  .i2 .rail .rb.sw2 { margin-top:auto; }
+  .i2 .col { flex:1; min-width:0; }
+  .i2 header { height:60px; display:flex; align-items:center; gap:14px; padding:0 24px; border-bottom:1px solid #1e293b; }
+  .i2 header h1 { margin:0; font-size:18px; }
+  .i2 .scan { flex:1; max-width:460px; display:flex; align-items:center; gap:8px; height:40px; border:1px solid #334155; border-radius:10px; padding:0 12px; background:#0f172a; color:#64748b; }
+  .i2 header .right { margin-left:auto; display:flex; gap:10px; align-items:center; }
+  .i2 .avatar { background:#064e3b; color:#6ee7b7; }
+  .i2 .bell:hover { background:#1e293b; }
+  .i2 main { padding:20px 24px; }
+  .i2 .tabs { display:flex; gap:6px; margin-bottom:16px; }
+  .i2 .tabs button { padding:7px 14px; border-radius:999px; border:1px solid #334155; color:#94a3b8; font-size:13px; }
+  .i2 .tabs button.on { background:#10b981; border-color:#10b981; color:#022c22; font-weight:700; }
+  .i2 .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .i2 .box { background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:16px; }
+  .i2 .box .top { display:flex; justify-content:space-between; color:#94a3b8; font-size:12px; }
+  .i2 .box h4 { margin:8px 0 2px; font-size:15px; color:#fff; }
+  .i2 .box .qty { font-size:26px; font-weight:800; color:#6ee7b7; }
+  .i2 .box .qty.low { color:#fbbf24; }
+  .i2 .box small { color:#64748b; }
+  .i2 .note { background:#1c1917; border-color:#78350f; color:#fde68a; }
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <span>Purchasing</span>
+  <button data-v="p1" class="on">P1 · Top nav</button>
+  <button data-v="p2">P2 · Sidebar + detail</button>
+  <span>Inventory</span>
+  <button data-v="i1">I1 · Sidebar gelap</button>
+  <button data-v="i2">I2 · Icon rail gelap</button>
+</div>
+
+<!-- ======================= P1 ======================= -->
+<section class="view p1 on" id="v-p1">
+  <header><div class="bar">
+    <div class="brand"><i>PU</i> Purchasing</div>
+    <nav>
+      <a class="on">Purchase Request</a><a>Purchase Order</a><a>Vendor</a><a>Report</a>
+    </nav>
+    <div class="right">
+      <button class="sw"><span class="dot" style="background:#3b82f6"></span>Ganti bagian ▾</button>
+      <button class="bell">🔔<em>3</em></button>
+      <span class="avatar">SA</span>
+    </div>
+  </div></header>
+  <div class="sub"><div class="in">
+    <div><h1>Purchase Request</h1><small>Permintaan pembelian dari semua divisi</small></div>
+    <button class="btn">+ Buat PR</button>
+  </div></div>
+  <main>
+    <div class="kpis">
+      <div class="kpi"><b>12</b><span>Menunggu approval</span></div>
+      <div class="kpi"><b>5</b><span>Disetujui minggu ini</span></div>
+      <div class="kpi"><b>8</b><span>PO terbuka</span></div>
+      <div class="kpi"><b>Rp 184 jt</b><span>Nilai PO bulan ini</span></div>
+    </div>
+    <div class="card"><table>
+      <tr><th>No. PR</th><th>Pemohon</th><th>Tanggal</th><th>Item</th><th>Status</th></tr>
+      <tr><td>PR-2612-014</td><td>Workshop</td><td>09 Des</td><td>Seal kit hidrolik</td><td><span class="pill" style="background:#fef3c7;color:#92400e">Menunggu</span></td></tr>
+      <tr><td>PR-2612-013</td><td>Operasional</td><td>08 Des</td><td>Pipa delivery 3m</td><td><span class="pill" style="background:#dcfce7;color:#166534">Disetujui</span></td></tr>
+      <tr><td>PR-2612-012</td><td>Workshop</td><td>07 Des</td><td>Oli hidrolik 20L</td><td><span class="pill" style="background:#dbeafe;color:#1e40af">Jadi PO</span></td></tr>
+    </table></div>
+    <div class="note"><b>P1 · Top navigation (gaya kantor/administrasi)</b>
+      <ul><li>Menu di atas sebagai tab; tidak ada sidebar sehingga tabel bisa lebar.</li>
+      <li>Ada baris judul halaman + tombol aksi utama, dan ringkasan angka.</li>
+      <li>Cocok karena menu Purchasing sedikit (4–5 item).</li></ul></div>
+  </main>
+</section>
+
+<!-- ======================= P2 ======================= -->
+<section class="view p2" id="v-p2">
+  <aside>
+    <div class="brand"><i>PU</i><div>Inventory v3.0<small>Purchasing</small></div></div>
+    <div class="lbl">Pengadaan</div>
+    <a class="it on">📝 Purchase Request <span class="n">12</span></a>
+    <a class="it">🛒 Purchase Order <span class="n">8</span></a>
+    <a class="it">🏢 Vendor</a>
+    <div class="lbl">Laporan</div>
+    <a class="it">📊 Report PR</a>
+    <button class="sw"><span class="dot" style="background:#3b82f6"></span>Ganti bagian ▾</button>
+  </aside>
+  <div class="col">
+    <header>
+      <div class="crumb">Purchasing / <b>Purchase Request</b></div>
+      <div class="right"><button class="bell">🔔<em>3</em></button><span class="avatar">SA</span></div>
+    </header>
+    <div class="split">
+      <div class="card"><table>
+        <tr><th>No. PR</th><th>Pemohon</th><th>Item</th><th>Status</th></tr>
+        <tr class="sel"><td>PR-2612-014</td><td>Workshop</td><td>Seal kit hidrolik</td><td><span class="pill" style="background:#fef3c7;color:#92400e">Menunggu</span></td></tr>
+        <tr><td>PR-2612-013</td><td>Operasional</td><td>Pipa delivery 3m</td><td><span class="pill" style="background:#dcfce7;color:#166534">Disetujui</span></td></tr>
+        <tr><td>PR-2612-012</td><td>Workshop</td><td>Oli hidrolik 20L</td><td><span class="pill" style="background:#dbeafe;color:#1e40af">Jadi PO</span></td></tr>
+      </table></div>
+      <div class="card detail">
+        <h3>PR-2612-014</h3><small style="color:#64748b">Dibuat 09 Des oleh Workshop</small>
+        <div class="row"><span>Item</span>Seal kit hidrolik</div>
+        <div class="row"><span>Qty</span>4 set</div>
+        <div class="row"><span>Estimasi</span>Rp 6.400.000</div>
+        <div class="acts"><button style="background:#2563eb;color:#fff">Setujui</button><button style="border:1px solid #cbd5e1">Tolak</button></div>
+      </div>
+    </div>
+    <div style="padding:0 22px 90px"><div class="note"><b>P2 · Sidebar terang + panel detail</b>
+      <ul><li>Mirip layout sekarang, jadi perubahan paling kecil.</li>
+      <li>Daftar dan detail tampil berdampingan, cocok untuk proses approval cepat.</li>
+      <li>Jumlah tugas tampil di menu (badge).</li></ul></div></div>
+  </div>
+</section>
+
+<!-- ======================= I1 ======================= -->
+<section class="view i1" id="v-i1">
+  <aside>
+    <div class="brand"><i>IN</i><div>Inventory v3.0<small>Inventory</small></div></div>
+    <div class="lbl">Penerimaan</div>
+    <a class="it">📥 Goods Received</a>
+    <a class="it">🧾 GR Notes</a>
+    <div class="lbl">Gudang</div>
+    <a class="it on">📦 Stok</a>
+    <a class="it">🔧 Maintenance</a>
+    <div class="lbl">Laporan</div>
+    <a class="it">📊 GRC Report</a>
+    <button class="sw"><span class="dot" style="background:#10b981"></span>Ganti bagian ▾</button>
+  </aside>
+  <div class="col">
+    <header>
+      <span class="wh">🏭 Gudang Utama ▾</span>
+      <input class="search" placeholder="Cari SKU / nama barang…">
+      <div class="right"><button class="bell">🔔<em>2</em></button><span class="avatar">SA</span></div>
+    </header>
+    <main>
+      <div class="tiles">
+        <div class="tile"><span class="ic">📦</span><div><b>1.284</b><span>Total SKU</span></div></div>
+        <div class="tile warn"><span class="ic">⚠️</span><div><b>17</b><span>Stok menipis</span></div></div>
+        <div class="tile"><span class="ic">📥</span><div><b>6</b><span>GR hari ini</span></div></div>
+        <div class="tile"><span class="ic">🔧</span><div><b>3</b><span>Maintenance aktif</span></div></div>
+      </div>
+      <div class="card"><table>
+        <tr><th>SKU</th><th>Nama barang</th><th>Lokasi</th><th>Stok</th><th></th></tr>
+        <tr><td>HYD-SEAL-01</td><td>Seal kit hidrolik</td><td>Rak A-03</td><td>4 set</td><td><div class="bar low"><i style="width:18%"></i></div></td></tr>
+        <tr><td>PIPE-DLV-3M</td><td>Pipa delivery 3m</td><td>Halaman B</td><td>22 btg</td><td><div class="bar"><i style="width:70%"></i></div></td></tr>
+        <tr><td>OIL-HYD-20</td><td>Oli hidrolik 20L</td><td>Rak C-01</td><td>9 pail</td><td><div class="bar"><i style="width:45%"></i></div></td></tr>
+      </table></div>
+      <div class="note"><b>I1 · Sidebar gelap hijau (gaya operasional gudang)</b>
+        <ul><li>Langsung terasa beda dari Purchasing: sidebar gelap, aksen hijau.</li>
+        <li>Pilihan gudang dan pencarian SKU selalu ada di header.</li>
+        <li>Indikator stok berupa bar supaya stok menipis cepat terlihat.</li></ul></div>
+    </main>
+  </div>
+</section>
+
+<!-- ======================= I2 ======================= -->
+<section class="view i2" id="v-i2">
+  <div class="rail">
+    <i class="logo">IN</i>
+    <a class="rb on"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Stok</a>
+    <a class="rb"><svg class="ico" viewBox="0 0 24 24"><path d="M3 8h12v9H3zM15 11h4l2 3v3h-6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>Terima</a>
+    <a class="rb"><svg class="ico" viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 00-5.2 5.2L4 16l4 4 5.3-5.3a4 4 0 005.2-5.2l-2.5 2.5-2-2z"/></svg>Maint.</a>
+    <a class="rb"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Report</a>
+    <a class="rb sw2"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>Ganti</a>
+  </div>
+  <div class="col">
+    <header>
+      <h1>Stok</h1>
+      <div class="scan">▦ Scan barcode atau cari SKU…</div>
+      <div class="right"><button class="bell">🔔<em>2</em></button><span class="avatar">SA</span></div>
+    </header>
+    <main>
+      <div class="tabs"><button class="on">Semua</button><button>Menipis (17)</button><button>Gudang Utama</button><button>Workshop</button></div>
+      <div class="grid">
+        <div class="box"><div class="top"><span>HYD-SEAL-01</span><span>Rak A-03</span></div><h4>Seal kit hidrolik</h4><div class="qty low">4 <small>set</small></div><small>Minimum 10 set</small></div>
+        <div class="box"><div class="top"><span>PIPE-DLV-3M</span><span>Halaman B</span></div><h4>Pipa delivery 3m</h4><div class="qty">22 <small>btg</small></div><small>Minimum 8 btg</small></div>
+        <div class="box"><div class="top"><span>OIL-HYD-20</span><span>Rak C-01</span></div><h4>Oli hidrolik 20L</h4><div class="qty">9 <small>pail</small></div><small>Minimum 4 pail</small></div>
+      </div>
+      <div class="note"><b>I2 · Icon rail gelap + kartu (gaya aplikasi gudang)</b>
+        <ul><li>Seluruh tampilan gelap; menu hanya ikon besar di kiri, ruang konten maksimal.</li>
+        <li>Kolom scan barcode di header, filter berupa tab.</li>
+        <li>Stok tampil sebagai kartu besar — nyaman di tablet gudang, kurang padat di desktop.</li></ul></div>
+    </main>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.switcher button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.switcher button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+  });
+</script>
+</body>
+</html>

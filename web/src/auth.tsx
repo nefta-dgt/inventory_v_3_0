@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { api, ApiError } from './api'
+import { writeChosenSection } from './sections'
 
 export interface User {
   username: string
@@ -35,11 +36,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     await api('/login', { method: 'POST', body: { username, password } })
+    writeChosenSection(null) // setiap login mulai dari halaman pilih bagian
     setUser(await api<User>('/me'))
   }, [])
 
   const logout = useCallback(async () => {
     await api('/logout', { method: 'POST' }).catch(() => undefined)
+    writeChosenSection(null)
     setUser(null)
   }, [])
 

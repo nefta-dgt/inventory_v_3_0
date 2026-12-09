@@ -2,7 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useAuth } from './auth'
 import { menuLinks } from './menu'
-import Layout from './Layout'
+import PurchasingLayout from './layouts/PurchasingLayout'
+import InventoryLayout from './layouts/InventoryLayout'
 import LoginPage from './pages/LoginPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ComingSoonPage from './pages/ComingSoonPage'
@@ -12,6 +13,9 @@ import PurchaseOrderLayout from './pages/purchase-order/PurchaseOrderLayout'
 import PurchaseOrderNewPage from './pages/purchase-order/PurchaseOrderNewPage'
 import PurchaseOrderDetailPage from './pages/purchase-order/PurchaseOrderDetailPage'
 import VendorListPage from './pages/vendor/VendorListPage'
+import PilihBagianPage from './pages/PilihBagianPage'
+import { firstLinkOf, readChosenSection, sectionOfPath, SWITCH_MENU_PERMISSION } from './sections'
+import type { SectionKey } from './sections'
 
 // Path yang sudah punya halaman sendiri; sisanya memakai PlaceholderPage.
 const handledPaths = [
@@ -24,6 +28,13 @@ const handledPaths = [
   '/inventory/goods-received/report',
 ]
 
+// Route placeholder untuk menu yang belum punya halaman sendiri, per bagian.
+function placeholderRoutes(section: SectionKey) {
+  return menuLinks
+    .filter((m) => !handledPaths.includes(m.path) && sectionOfPath(m.path)?.key === section)
+    .map((m) => <Route key={m.path} path={m.path} element={<PlaceholderPage title={m.label} />} />)
+}
+
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) return <p className="p-8 text-slate-500">Memuat...</p>
@@ -31,34 +42,67 @@ function RequireAuth({ children }: { children: ReactNode }) {
   return children
 }
 
+// Arah halaman "/": user dengan izin switch menu ke halaman pilih bagian bila belum memilih
+// di sesi ini; selain itu ke menu pertama yang boleh dibuka.
+function HomeRedirect() {
+  const { can } = useAuth()
+  if (can(SWITCH_MENU_PERMISSION)) {
+    const chosen = readChosenSection()
+    const target = chosen && firstLinkOf(chosen, can)
+    return <Navigate to={target ? target.path : '/menu'} replace />
+  }
+  const first = menuLinks.find((m) => can(m.permission)) ?? menuLinks[0]
+  return <Navigate to={first.path} replace />
+}
+
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route
+        path="/menu"
         element={
           <RequireAuth>
-            <Layout />
+            <PilihBagianPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/"
+        element={
+          <RequireAuth>
+            <HomeRedirect />
+          </RequireAuth>
+        }
+      />
+      <Route
+        element={
+          <RequireAuth>
+            <PurchasingLayout />
           </RequireAuth>
         }
       >
-        <Route index element={<Navigate to={menuLinks[0].path} replace />} />
         <Route path="/purchasing/purchase-request" element={<PurchaseRequestPage />} />
         <Route path="/purchasing/purchase-request/report" element={<ComingSoonPage title="Report PR" />} />
-        <Route path="/inventory/goods-received/notes" element={<ComingSoonPage title="Goods Received Notes" />} />
-        <Route path="/inventory/goods-received" element={<ComingSoonPage title="Goods Received" />} />
-        <Route path="/inventory/goods-received/report" element={<ComingSoonPage title="GRC Report" />} />
         <Route element={<PurchaseOrderLayout />}>
           <Route path="/purchasing/purchase-order" element={<PurchaseOrderListPage />} />
           <Route path="/purchasing/purchase-order/new" element={<PurchaseOrderNewPage />} />
           <Route path="/purchasing/purchase-order/:po_id" element={<PurchaseOrderDetailPage />} />
           <Route path="/purchasing/vendor" element={<VendorListPage />} />
         </Route>
-        {menuLinks
-          .filter((m) => !handledPaths.includes(m.path))
-          .map((m) => (
-            <Route key={m.path} path={m.path} element={<PlaceholderPage title={m.label} />} />
-          ))}
+        {placeholderRoutes('purchasing')}
+      </Route>
+      <Route
+        element={
+          <RequireAuth>
+            <InventoryLayout />
+          </RequireAuth>
+        }
+      >
+        <Route path="/inventory/goods-received/notes" element={<ComingSoonPage title="Goods Received Notes" />} />
+        <Route path="/inventory/goods-received" element={<ComingSoonPage title="Goods Received" />} />
+        <Route path="/inventory/goods-received/report" element={<ComingSoonPage title="GRC Report" />} />
+        {placeholderRoutes('inventory')}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
