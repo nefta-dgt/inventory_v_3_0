@@ -7,6 +7,9 @@ export const btn = {
   plain: `${button} border-slate-300 bg-white hover:bg-slate-100`,
   danger: `${button} border-red-200 bg-white text-red-700 hover:bg-red-50`,
 }
+// Judul kolom: strip abu-abu di puncak kartu
+export const columnHead =
+  'flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500'
 export const card = 'rounded-xl border border-slate-200 bg-white p-4'
 // text-base di handphone mencegah zoom otomatis saat input difokuskan
 export const input =
