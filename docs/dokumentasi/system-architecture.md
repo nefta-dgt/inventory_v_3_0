@@ -1,0 +1,136 @@
+# System Architecture: Inventory v3.0
+
+Dokumen hidup. Perbarui setiap ada perubahan struktur, stack, atau cara modul berhubungan.
+Detail endpoint ada di `docs/plan/inventory-3-0-api-endpoint-rules.md`.
+
+## 1. Gambaran umum
+
+```
+Browser ──► Web (React + Vite, port 5174)
+              │  semua request /api diteruskan (proxy Vite)
+              ▼
+            API (Express 5 + TypeScript, port 3100)
+              │
+              ▼
+            PostgreSQL (skema inventory, hr; access direncanakan)
+```
+
+- Satu server API, satu root `/api`. Section dipisah lewat prefix URL, bukan server terpisah.
+- Project ini terpisah dari project rental (port rental: web 5173, API 3200).
+- Jalankan web dan API sekaligus dari folder root: `npm run dev`.
+
+## 2. Stack
+
+| Bagian | Teknologi |
+|---|---|
+| API | Node.js, Express 5, TypeScript, `pg` (driver PostgreSQL), `zod` (validasi), `express-session`, `bcryptjs` |
+| Web | React 19, React Router 7, Vite 6, Tailwind CSS 4 |
+| Database | PostgreSQL. Konfigurasi lewat file env (default `.env.staging`, contoh di `api/.env.example`) |
+
+## 3. Struktur API (`api/src/`)
+
+```
+index.ts                  titik masuk: menyalakan server, sesi, dan membagi route per section
+core/                     dipakai bersama semua modul
+  env.ts                  membaca konfigurasi dari file env
+  db.ts                   koneksi database (pool)
+  ids.ts                  pembuat id dokumen dari sequence (PO-000001, dst.)
+  auth.ts                 login, logout, me, guard requireAuth
+  permissions.ts          daftar kunci izin (PERM), can(), requirePermission()
+modules/
+  common/
+    notifications.ts      notifikasi (dipakai semua section)
+  purchasing/
+    index.ts              router gabungan section purchasing
+    purchaseOrders.ts     Purchase Order
+    vendors.ts            Vendor
+  inventory/
+    index.ts              router section inventory (belum ada endpoint)
+```
+
+## 4. Section dan prefix URL
+
+| Prefix | Section | Isi saat ini | Rencana |
+|---|---|---|---|
+| `/api` | umum | health, login, logout, me, notifications | |
+| `/api/purchasing` | purchasing | purchase-orders, vendors | purchase-requests |
+| `/api/inventory` | inventory | (kosong) | barang, stok, mutasi, gudang, penerimaan barang (goods-received) |
+
+Alur sebuah request, contoh daftar PO:
+
+```
+Web memanggil api('/purchasing/purchase-orders')     (web/src/api.ts menambah /api)
+  → /api/purchasing/purchase-orders
+  → index.ts: prefix /api/purchasing + requireAuth → purchasingRouter
+  → purchasingRouter: /purchase-orders → purchaseOrders.ts (cek izin, query DB)
+  → respons JSON ke web
+```
+
+## 5. Aturan antar modul
+
+1. Modul `purchasing` dan `inventory` tidak saling meng-import. Yang dipakai bersama hanya `core/`.
+   Kode yang dipakai lebih dari satu section ditaruh di `modules/common/` atau `core/`.
+2. Stok hanya boleh diubah oleh modul inventory. Penerimaan barang dari PO dibuat sebagai
+   endpoint inventory yang merujuk `po_id` (disepakati, belum dibuat).
+3. Endpoint baru ditaruh di modul section-nya dan didaftarkan di `index.ts` modul itu,
+   bukan di `api/src/index.ts`.
+
+## 6. Autentikasi dan izin
+
+- Login memakai tabel `hr.users`, sesi cookie `inventory.sid`. Sesi masih disimpan di memori server
+  (hilang saat server restart); perlu penyimpanan permanen sebelum production.
+- `requireAuth` dipasang di level prefix (`/api/purchasing`, `/api/inventory`, notifications).
+- Izin dicek per endpoint dengan `requirePermission(PERM....)`.
+- Saat ini hanya Superadmin yang punya izin (`*`). Pembacaan izin dari `access.role_permission`
+  dan `access.user_permission` masih menunggu keputusan. Aturan hak akses mengikuti project rental.
+
+## 7. Database
+
+Tabel yang saat ini dipakai API:
+
+| Skema | Tabel | Dipakai oleh |
+|---|---|---|
+| `hr` | `users`, `employee` | auth, form PO (hanya dibaca) |
+| `inventory` | `purchase_order`, `purchase_order_detail`, `purchase_order_other_fee` | purchasing |
+| `inventory` | `vendor`, `warehouse`, `sku` | purchasing (dibaca untuk form dan daftar) |
+| `inventory` | `notification` | common |
+
+Skema `hr` dan `access` dipakai bersama sistem lain; dari inventory hanya dibaca.
+Detail kolom dan relasi: `docs/dokumentasi/erd.md`.
+
+## 8. Struktur web (`web/src/`)
+
+```
+main.tsx, App.tsx         titik masuk dan daftar halaman (route)
+api.ts                    helper fetch; menambahkan /api di depan setiap path
+auth.tsx                  status login
+Layout.tsx, menu.ts       kerangka halaman dan menu sidebar
+NotificationBell.tsx      lonceng notifikasi
+pages/
+  purchase-request/       (frontend saja, data contoh; belum ada endpoint)
+  purchase-order/
+  vendor/
+```
+
+Alamat halaman (yang terlihat di address bar) juga dipisah per section, mengikuti prefix endpoint.
+Sumber daftar alamat: `web/src/menu.ts` dan `web/src/App.tsx`.
+
+| Section | Alamat halaman |
+|---|---|
+| purchasing | `/purchasing/purchase-request`, `/purchasing/purchase-request/report` |
+| purchasing | `/purchasing/purchase-order`, `/purchasing/purchase-order/new`, `/purchasing/purchase-order/:po_id` |
+| purchasing | `/purchasing/vendor` |
+| inventory | `/inventory/goods-received`, `/inventory/goods-received/notes`, `/inventory/goods-received/report` |
+| inventory | `/inventory/stock` |
+| belum ditentukan | `/maintenance` |
+| umum | `/login` |
+
+Catatan: alamat halaman berbeda dengan alamat endpoint. Halaman `/purchasing/purchase-order` memanggil
+endpoint `/api/purchasing/purchase-orders`.
+
+## Riwayat perubahan
+
+| Tanggal | Perubahan |
+|---|---|
+| 2026-12-09 | Dokumen dibuat. Memuat struktur setelah pemisahan endpoint per section (`/api/purchasing`, `/api/inventory`) dan penyusunan ulang `api/src` ke `core/` dan `modules/`. |
+| 2026-12-09 | Alamat halaman web dipisah per section: `/purchasing/...` (purchase-request, purchase-order, vendor) dan `/inventory/...` (goods-received, stock). `/maintenance` belum dipindah karena section-nya belum ditentukan. Alamat lama tidak lagi berlaku (diarahkan ke beranda). |

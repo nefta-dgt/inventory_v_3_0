@@ -3,7 +3,7 @@ import { useAuth } from '../../auth'
 import { purchaseOrderTabs } from '../../menu'
 
 function TabIcon({ path }: { path: string }) {
-  if (path === '/vendor') {
+  if (path === '/purchasing/vendor') {
     return (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4 shrink-0">
         <path

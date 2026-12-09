@@ -2,7 +2,7 @@
 
 Berisi cara memakai fitur yang sudah jadi. Diperbarui setiap kali ada push.
 
-## Purchase Request: List PR (`/purchase-request`)
+## Purchase Request: List PR (`/purchasing/purchase-request`)
 
 Catatan: halaman ini masih memakai data contoh dan belum tersambung ke API. Perubahan hilang saat halaman dimuat ulang.
 

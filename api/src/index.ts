@@ -1,11 +1,11 @@
 import express from "express";
 import session from "express-session";
-import { env } from "./env.js";
-import { pool } from "./db.js";
-import { authRouter, requireAuth, SESSION_COOKIE } from "./auth.js";
-import { purchaseOrdersRouter } from "./purchaseOrders.js";
-import { notificationsRouter } from "./notifications.js";
-import { vendorsRouter } from "./vendors.js";
+import { env } from "./core/env.js";
+import { pool } from "./core/db.js";
+import { authRouter, requireAuth, SESSION_COOKIE } from "./core/auth.js";
+import { notificationsRouter } from "./modules/common/notifications.js";
+import { purchasingRouter } from "./modules/purchasing/index.js";
+import { inventoryRouter } from "./modules/inventory/index.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -26,10 +26,13 @@ app.get("/api/health", async (_req, res) => {
   res.json({ ok: true });
 });
 
+// Umum
 app.use("/api", authRouter);
-app.use("/api", requireAuth, purchaseOrdersRouter);
 app.use("/api", requireAuth, notificationsRouter);
-app.use("/api", requireAuth, vendorsRouter);
+
+// Section dipisah per prefix agar tidak bercampur
+app.use("/api/purchasing", requireAuth, purchasingRouter);
+app.use("/api/inventory", requireAuth, inventoryRouter);
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Endpoint tidak ditemukan" }));
 

@@ -57,7 +57,7 @@ export default function NotificationBell() {
       setItems((rows) => rows.map((r) => (r.notification_id === n.notification_id ? { ...r, is_read: true } : r)))
       api(`/notifications/${n.notification_id}/read`, { method: 'POST' }).catch(() => undefined)
     }
-    if (n.related_po_id) navigate(`/purchase-order/${n.related_po_id}`)
+    if (n.related_po_id) navigate(`/purchasing/purchase-order/${n.related_po_id}`)
   }
 
   async function markAllRead() {

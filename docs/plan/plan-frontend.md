@@ -15,14 +15,14 @@ Menggantikan rencana "top bar berisi menu" sebelumnya. Alasan: modul akan terus 
 
 | Grup | Sub menu | Route | Izin (menu tampil) |
 |---|---|---|---|
-| Purchase Request | List PR | `/purchase-request` | `purchase_request:view` |
-| | Report PR | `/purchase-request/report` | `purchase_request:view` |
-| Purchase Order | Purchase Order List | `/purchase-order` | `purchase_order:view` |
-| | Vendor | `/vendor` | `master_data:view` |
-| Goods Received | Goods Received Notes | `/goods-received/notes` | `goods_received:view` |
-| | Goods Received | `/goods-received` | `goods_received:view` |
-| | GRC Report | `/goods-received/report` | `goods_received:view` |
-| Inventory (tunggal) | - | `/inventory` | `stock:view` |
+| Purchase Request | List PR | `/purchasing/purchase-request` | `purchase_request:view` |
+| | Report PR | `/purchasing/purchase-request/report` | `purchase_request:view` |
+| Purchase Order | Purchase Order List | `/purchasing/purchase-order` | `purchase_order:view` |
+| | Vendor | `/purchasing/vendor` | `master_data:view` |
+| Goods Received | Goods Received Notes | `/inventory/goods-received/notes` | `goods_received:view` |
+| | Goods Received | `/inventory/goods-received` | `goods_received:view` |
+| | GRC Report | `/inventory/goods-received/report` | `goods_received:view` |
+| Inventory (tunggal) | - | `/inventory/stock` | `stock:view` |
 | Maintenance (tunggal) | - | `/maintenance` | `expenses_maintenance:view` |
 
 Label memakai ejaan persis dari pemilik project ("GRC Report"). Perbedaan "Goods Received Notes" dengan "Goods Received" belum dijelaskan; bahas sebelum mengisi halamannya.

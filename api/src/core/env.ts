@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Default: .env.staging di folder inventory_v_3_0. ENV_FILE relatif dihitung dari folder itu.
-const root = fileURLToPath(new URL("../../", import.meta.url));
+const root = fileURLToPath(new URL("../../../", import.meta.url));
 const envFile = resolve(root, process.env.ENV_FILE ?? ".env.staging");
 const loaded = config({ path: envFile, quiet: true });
 // Di production variabel biasanya datang dari environment server, bukan file.

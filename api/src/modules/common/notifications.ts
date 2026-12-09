@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
-import { pool } from "./db.js";
-import { generateId } from "./ids.js";
-import { PERM, can, effectivePermissions } from "./permissions.js";
+import { pool } from "../../core/db.js";
+import { generateId } from "../../core/ids.js";
+import { PERM, can, effectivePermissions } from "../../core/permissions.js";
 
 export const notificationsRouter = Router();
 

@@ -64,7 +64,7 @@ export default function PurchaseOrderNewPage() {
   const [fees, setFees] = useState<FeeRow[]>([])
 
   useEffect(() => {
-    api<FormOptions>('/purchase-orders/form-options')
+    api<FormOptions>('/purchasing/purchase-orders/form-options')
       .then(setOptions)
       .catch((e) => setLoadError(e instanceof Error ? e.message : 'Gagal memuat opsi form'))
   }, [])
@@ -99,7 +99,7 @@ export default function PurchaseOrderNewPage() {
 
     setSubmitting(true)
     try {
-      const po = await api<PurchaseOrderDetail>('/purchase-orders', {
+      const po = await api<PurchaseOrderDetail>('/purchasing/purchase-orders', {
         method: 'POST',
         body: {
           employee_id: employeeId || null,
@@ -125,7 +125,7 @@ export default function PurchaseOrderNewPage() {
             .map((f) => ({ category: f.category, nominal: Number(f.nominal) || 0, inc_cogs: f.inc_cogs })),
         },
       })
-      navigate(`/purchase-order/${po.po_id}`)
+      navigate(`/purchasing/purchase-order/${po.po_id}`)
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Gagal menyimpan purchase order')
     } finally {
@@ -419,7 +419,7 @@ export default function PurchaseOrderNewPage() {
         </button>
         <button
           type="button"
-          onClick={() => navigate('/purchase-order')}
+          onClick={() => navigate('/purchasing/purchase-order')}
           className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           Batal

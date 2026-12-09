@@ -20,7 +20,7 @@ export default function PurchaseOrderDetailPage() {
 
   useEffect(() => {
     if (!po_id) return
-    api<PurchaseOrderDetail>(`/purchase-orders/${po_id}`)
+    api<PurchaseOrderDetail>(`/purchasing/purchase-orders/${po_id}`)
       .then(setPo)
       .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat data'))
   }, [po_id])
@@ -35,7 +35,7 @@ export default function PurchaseOrderDetailPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link to="/purchase-order" className="text-sm font-medium text-slate-500 hover:text-indigo-600">
+          <Link to="/purchasing/purchase-order" className="text-sm font-medium text-slate-500 hover:text-indigo-600">
             &larr; Kembali ke daftar
           </Link>
           <h1 className="mt-1 font-mono text-lg font-semibold text-slate-900">{po.po_id}</h1>

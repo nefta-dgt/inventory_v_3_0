@@ -19,16 +19,16 @@ export function isMenuGroup(entry: MenuEntry): entry is MenuGroup {
 
 // Tab di dalam halaman Purchase Order (dipakai PurchaseOrderLayout).
 export const purchaseOrderTabs: MenuLink[] = [
-  { label: 'Purchase Order List', path: '/purchase-order', permission: 'purchase_order:view' },
-  { label: 'Vendor', path: '/vendor', permission: 'master_data:view' },
+  { label: 'Purchase Order List', path: '/purchasing/purchase-order', permission: 'purchase_order:view' },
+  { label: 'Vendor', path: '/purchasing/vendor', permission: 'master_data:view' },
 ]
 
 export const menu: MenuEntry[] = [
   {
     label: 'Purchase Request',
     children: [
-      { label: 'List PR', path: '/purchase-request', permission: 'purchase_request:view' },
-      { label: 'Report PR', path: '/purchase-request/report', permission: 'purchase_request:view' },
+      { label: 'List PR', path: '/purchasing/purchase-request', permission: 'purchase_request:view' },
+      { label: 'Report PR', path: '/purchasing/purchase-request/report', permission: 'purchase_request:view' },
     ],
   },
   {
@@ -38,12 +38,12 @@ export const menu: MenuEntry[] = [
   {
     label: 'Goods Received',
     children: [
-      { label: 'Goods Received Notes', path: '/goods-received/notes', permission: 'goods_received:view' },
-      { label: 'Goods Received', path: '/goods-received', permission: 'goods_received:view' },
-      { label: 'GRC Report', path: '/goods-received/report', permission: 'goods_received:view' },
+      { label: 'Goods Received Notes', path: '/inventory/goods-received/notes', permission: 'goods_received:view' },
+      { label: 'Goods Received', path: '/inventory/goods-received', permission: 'goods_received:view' },
+      { label: 'GRC Report', path: '/inventory/goods-received/report', permission: 'goods_received:view' },
     ],
   },
-  { label: 'Inventory', path: '/inventory', permission: 'stock:view' },
+  { label: 'Inventory', path: '/inventory/stock', permission: 'stock:view' },
   { label: 'Maintenance', path: '/maintenance', permission: 'expenses_maintenance:view' },
 ]
 

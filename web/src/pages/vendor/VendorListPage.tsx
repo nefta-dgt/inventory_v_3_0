@@ -60,7 +60,7 @@ export default function VendorListPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
 
   useEffect(() => {
-    api<Vendor[]>('/vendors')
+    api<Vendor[]>('/purchasing/vendors')
       .then(setVendors)
       .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat data'))
   }, [])
