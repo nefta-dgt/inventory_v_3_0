@@ -1,134 +1,23 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from './auth'
-import { isMenuGroup, menu, menuLinks } from './menu'
-import type { MenuGroup, MenuLink } from './menu'
-import NotificationBell from './NotificationBell'
+import { useAuth } from '../auth'
+import { isMenuGroup } from '../menu'
+import type { MenuGroup, MenuLink } from '../menu'
+import NotificationBell from '../NotificationBell'
+import { menuForSection, sectionOfPath, sections, SWITCH_MENU_PERMISSION } from '../sections'
+import { findActive, Group, readMini, rowClass, SectionSwitcher, SidebarIcon, writeMini } from './shared'
 
-const STORAGE_KEY = 'sidebar-mini'
+// Layout bagian Purchasing: dipakai semua halaman /purchasing/*.
+// File ini sengaja terpisah dari layout bagian lain supaya tampilannya bisa diubah sendiri.
+const SECTION = 'purchasing' as const
 
-function readMini(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+// Menu bagian ini saja. Grup dipangkas ke link milik bagian ini.
+const sectionMenu = menuForSection(SECTION).map((e) =>
+  isMenuGroup(e) ? { ...e, children: e.children.filter((l) => sectionOfPath(l.path)?.key === SECTION) } : e,
+)
+const sectionLinks: MenuLink[] = sectionMenu.flatMap((e) => (isMenuGroup(e) ? e.children : [e]))
 
-function writeMini(v: boolean) {
-  try {
-    localStorage.setItem(STORAGE_KEY, v ? '1' : '0')
-  } catch {
-    // abaikan: hanya kenyamanan
-  }
-}
-
-const icon = 'h-[18px] w-[18px] shrink-0'
-const svgProps = {
-  viewBox: '0 0 20 20',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.7,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  className: icon,
-}
-
-function SidebarIcon({ label }: { label: string }) {
-  const d: Record<string, string> = {
-    'Purchase Request':
-      'M6 3.75h8A1.75 1.75 0 0115.75 5.5v10.75a1.75 1.75 0 01-1.75 1.75H6a1.75 1.75 0 01-1.75-1.75V5.5A1.75 1.75 0 016 3.75zM7.5 8h5M7.5 11.5h5M7.5 15h3',
-    'Purchase Order':
-      'M3 4h2l1.6 8.2a1 1 0 001 .8h7a1 1 0 001-.76L17 7H6M8 16.5a.75.75 0 100-1.5.75.75 0 000 1.5zM14 16.5a.75.75 0 100-1.5.75.75 0 000 1.5z',
-    'Goods Received':
-      'M3 6.5h10v8H3zM13 9h3l1.5 2.5v3H13M6 16a1.2 1.2 0 100-2.4A1.2 1.2 0 006 16zM14.5 16a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z',
-    Inventory: 'M3.5 6.5L10 3l6.5 3.5v7L10 17l-6.5-3.5v-7zM3.5 6.5L10 10m0 0l6.5-3.5M10 10v7',
-    Maintenance:
-      'M12.5 4.5a3.5 3.5 0 00-4.6 4.6L4 13l3 3 3.9-3.9a3.5 3.5 0 004.6-4.6l-2 2-1.5-1.5 2-2z',
-  }
-  return (
-    <svg {...svgProps} aria-hidden="true">
-      <path d={d[label] ?? d.Maintenance} />
-    </svg>
-  )
-}
-
-const rowClass = (active: boolean) =>
-  `flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition ${
-    active
-      ? 'bg-blue-50 font-semibold text-blue-600'
-      : 'font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-  }`
-
-// Link yang paling cocok dengan path saat ini (path terpanjang), supaya
-// /purchasing/purchase-order/new tetap menyorot "Purchase Order List".
-function findActive(pathname: string): MenuLink | undefined {
-  return menuLinks
-    .filter((l) => pathname === l.path || pathname.startsWith(l.path + '/'))
-    .sort((a, b) => b.path.length - a.path.length)[0]
-}
-
-function Group({
-  group,
-  active,
-  mini,
-  open,
-  onToggle,
-  closeMobile,
-}: {
-  group: MenuGroup
-  active: MenuLink | undefined
-  mini: boolean
-  open: boolean
-  onToggle: () => void
-  closeMobile: () => void
-}) {
-  const hasActive = group.children.some((c) => c === active)
-  return (
-    <div className="group relative">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className={`${rowClass(false)} ${hasActive ? '!text-blue-600 font-semibold' : ''} ${mini ? 'md:justify-center md:px-0' : ''}`}
-      >
-        <SidebarIcon label={group.label} />
-        <span className={`flex-1 ${mini ? 'md:hidden' : ''}`}>{group.label}</span>
-        <svg
-          viewBox="0 0 14 14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-90' : ''} ${mini ? 'md:hidden' : ''}`}
-          aria-hidden="true"
-        >
-          <path d="M5 3l4 4-4 4" />
-        </svg>
-      </button>
-
-      <div
-        className={`${open ? 'block' : 'hidden'} ml-[21px] mt-0.5 space-y-0.5 border-l border-slate-200 pl-2.5 ${
-          mini
-            ? 'md:absolute md:left-full md:top-0 md:z-40 md:ml-0 md:hidden md:min-w-48 md:rounded-xl md:border md:bg-white md:p-1.5 md:shadow-lg md:group-hover:block'
-            : ''
-        }`}
-      >
-        {group.children.map((l) => (
-          <NavLink
-            key={l.path}
-            to={l.path}
-            onClick={closeMobile}
-            className={() => `${rowClass(l === active)} !py-1.5 !text-[13px]`}
-          >
-            {l.label}
-          </NavLink>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-export default function Layout() {
+export default function PurchasingLayout() {
   const { user, logout, can } = useAuth()
   const { pathname } = useLocation()
   const [drawer, setDrawer] = useState(false)
@@ -136,8 +25,11 @@ export default function Layout() {
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const closeMobile = () => setDrawer(false)
 
-  const active = findActive(pathname)
-  const activeGroup = menu.find((e): e is MenuGroup => isMenuGroup(e) && e.children.some((c) => c === active))
+  const canSwitch = can(SWITCH_MENU_PERMISSION)
+  const section = sections.find((s) => s.key === SECTION)
+
+  const active = findActive(sectionLinks, pathname)
+  const activeGroup = sectionMenu.find((e): e is MenuGroup => isMenuGroup(e) && e.children.some((c) => c === active))
   const crumb = active ? (activeGroup ? `${activeGroup.label} / ${active.label}` : active.label) : ''
 
   const toggleMini = () =>
@@ -161,6 +53,8 @@ export default function Layout() {
         >
           ☰
         </button>
+
+        {canSwitch && <SectionSwitcher current={section} />}
 
         {crumb && (
           <nav aria-label="Breadcrumb" className="hidden min-w-0 truncate text-sm text-slate-500 md:block">
@@ -209,7 +103,7 @@ export default function Layout() {
             >
               Menu Utama
             </div>
-            {menu.map((entry) => {
+            {sectionMenu.map((entry) => {
               if (isMenuGroup(entry)) {
                 const children = entry.children.filter((l) => can(l.permission))
                 if (children.length === 0) return null
