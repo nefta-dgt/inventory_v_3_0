@@ -83,6 +83,9 @@ Web memanggil api('/purchasing/purchase-orders')     (web/src/api.ts menambah /a
 - Izin dicek per endpoint dengan `requirePermission(PERM....)`.
 - Saat ini hanya Superadmin yang punya izin (`*`). Pembacaan izin dari `access.role_permission`
   dan `access.user_permission` masih menunggu keputusan. Aturan hak akses mengikuti project rental.
+- Izin `inventory:switch_menu` membuka halaman pilih bagian (`/menu`) dan tombol Ganti bagian.
+  Saat ini baru dicek di web (`web/src/sections.ts`); belum ada di `PERM` API karena belum ada
+  endpoint yang memakainya.
 
 ## 7. Database
 
@@ -104,13 +107,30 @@ Detail kolom dan relasi: `docs/dokumentasi/erd.md`.
 main.tsx, App.tsx         titik masuk dan daftar halaman (route)
 api.ts                    helper fetch; menambahkan /api di depan setiap path
 auth.tsx                  status login
-Layout.tsx, menu.ts       kerangka halaman dan menu sidebar
+menu.ts                   daftar menu dan izinnya
+sections.ts               daftar bagian (purchasing, inventory), izin switch menu, bagian aktif per sesi
+layouts/
+  PurchasingLayout.tsx    kerangka halaman /purchasing/* (sidebar terang)
+  InventoryLayout.tsx     kerangka halaman /inventory/* dan /maintenance (icon rail gelap)
+  shared.tsx              komponen bersama kedua layout (tombol Ganti bagian, ikon, grup menu)
 NotificationBell.tsx      lonceng notifikasi
+assets/                   gambar (latar halaman pilih bagian)
 pages/
+  PilihBagianPage.tsx     halaman /menu
   purchase-request/       (frontend saja, data contoh; belum ada endpoint)
   purchase-order/
   vendor/
 ```
+
+Setiap section punya layout sendiri sehingga tampilannya bisa berbeda total. Sidebar hanya
+menampilkan menu section yang sedang dibuka. Bagian milik suatu alamat ditentukan oleh awalan path
+di `sections.ts` (`/maintenance` dimasukkan ke inventory).
+
+Alur masuk:
+- User dengan izin `inventory:switch_menu`: setelah login diarahkan ke `/menu` untuk memilih bagian.
+  Pilihan disimpan selama sesi browser (sessionStorage) dan dihapus saat login/logout, jadi setiap
+  login memilih lagi. Pindah bagian lewat tombol Ganti bagian di header.
+- User lain: langsung ke menu pertama yang boleh dibuka, tanpa halaman pilih bagian.
 
 Alamat halaman (yang terlihat di address bar) juga dipisah per section, mengikuti prefix endpoint.
 Sumber daftar alamat: `web/src/menu.ts` dan `web/src/App.tsx`.
@@ -122,8 +142,8 @@ Sumber daftar alamat: `web/src/menu.ts` dan `web/src/App.tsx`.
 | purchasing | `/purchasing/vendor` |
 | inventory | `/inventory/goods-received`, `/inventory/goods-received/notes`, `/inventory/goods-received/report` |
 | inventory | `/inventory/stock` |
-| belum ditentukan | `/maintenance` |
-| umum | `/login` |
+| inventory (layout) | `/maintenance` (alamat belum dipindah ke `/inventory/...`) |
+| umum | `/login`, `/menu` (pilih bagian) |
 
 Catatan: alamat halaman berbeda dengan alamat endpoint. Halaman `/purchasing/purchase-order` memanggil
 endpoint `/api/purchasing/purchase-orders`.
@@ -134,3 +154,4 @@ endpoint `/api/purchasing/purchase-orders`.
 |---|---|
 | 2026-12-09 | Dokumen dibuat. Memuat struktur setelah pemisahan endpoint per section (`/api/purchasing`, `/api/inventory`) dan penyusunan ulang `api/src` ke `core/` dan `modules/`. |
 | 2026-12-09 | Alamat halaman web dipisah per section: `/purchasing/...` (purchase-request, purchase-order, vendor) dan `/inventory/...` (goods-received, stock). `/maintenance` belum dipindah karena section-nya belum ditentukan. Alamat lama tidak lagi berlaku (diarahkan ke beranda). |
+| 2026-12-09 | Halaman pilih bagian `/menu` dan tombol Ganti bagian (izin `inventory:switch_menu`). `Layout.tsx` dipecah menjadi `layouts/PurchasingLayout.tsx` dan `layouts/InventoryLayout.tsx`; layout Inventory memakai gaya icon rail gelap. `/maintenance` ikut layout Inventory. |

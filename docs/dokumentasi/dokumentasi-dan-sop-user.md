@@ -2,6 +2,26 @@
 
 Berisi cara memakai fitur yang sudah jadi. Diperbarui setiap kali ada push.
 
+## Pilih bagian (`/menu`) dan Ganti bagian
+
+Hanya untuk user dengan izin `inventory:switch_menu` (Superadmin otomatis punya).
+
+1. Setelah login, halaman pilih bagian terbuka dengan kartu Purchasing dan Inventory.
+   Kartu hanya muncul untuk bagian yang punya menu yang boleh Anda buka.
+2. Klik kartu untuk masuk. Sidebar hanya berisi menu bagian itu.
+3. Untuk pindah, klik tombol Ganti bagian di header, lalu pilih bagian lain atau
+   "Kembali ke halaman pilih bagian".
+4. Memuat ulang halaman tidak mengembalikan Anda ke halaman pilih bagian. Setelah logout dan login
+   lagi, halaman pilih bagian muncul lagi.
+
+User tanpa izin ini langsung masuk ke menu pertama yang boleh dibuka dan tidak melihat tombol Ganti bagian.
+
+### Tampilan per bagian
+- Purchasing: sidebar terang di kiri, seperti sebelumnya.
+- Inventory: tampilan gelap dengan rail ikon di kiri (Terima, Stok, Maint.). Klik Terima untuk membuka
+  pilihan Goods Received Notes, Goods Received, dan GRC Report. Arahkan kursor ke lingkaran inisial di
+  bawah rail untuk melihat akun dan tombol Keluar.
+
 ## Purchase Request: List PR (`/purchasing/purchase-request`)
 
 Catatan: halaman ini masih memakai data contoh dan belum tersambung ke API. Perubahan hilang saat halaman dimuat ulang.
