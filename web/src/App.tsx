@@ -13,6 +13,8 @@ import PurchaseOrderLayout from './pages/purchase-order/PurchaseOrderLayout'
 import PurchaseOrderNewPage from './pages/purchase-order/PurchaseOrderNewPage'
 import PurchaseOrderDetailPage from './pages/purchase-order/PurchaseOrderDetailPage'
 import VendorListPage from './pages/vendor/VendorListPage'
+import SkuListPage from './pages/sku/SkuListPage'
+import StockLayout from './pages/sku/StockLayout'
 import PilihBagianPage from './pages/PilihBagianPage'
 import { firstLinkOf, readChosenSection, sectionOfPath, SWITCH_MENU_PERMISSION } from './sections'
 import type { SectionKey } from './sections'
@@ -23,6 +25,7 @@ const handledPaths = [
   '/purchasing/purchase-request/report',
   '/purchasing/purchase-order',
   '/purchasing/vendor',
+  '/inventory/stock',
   '/inventory/goods-received',
   '/inventory/goods-received/notes',
   '/inventory/goods-received/report',
@@ -99,6 +102,11 @@ export default function App() {
           </RequireAuth>
         }
       >
+        <Route element={<StockLayout />}>
+          <Route path="/inventory/stock" element={<SkuListPage />} />
+          <Route path="/inventory/stock/levels" element={<ComingSoonPage title="Stock" />} />
+          <Route path="/inventory/stock/opname" element={<ComingSoonPage title="Stockopname" />} />
+        </Route>
         <Route path="/inventory/goods-received/notes" element={<ComingSoonPage title="Goods Received Notes" />} />
         <Route path="/inventory/goods-received" element={<ComingSoonPage title="Goods Received" />} />
         <Route path="/inventory/goods-received/report" element={<ComingSoonPage title="GRC Report" />} />
