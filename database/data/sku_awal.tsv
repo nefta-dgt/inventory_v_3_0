@@ -1,0 +1,670 @@
+ELK-LTP-001	Laptop
+ELK-PRN-001	Printer
+ELK-MON-001	Monitor
+ELK-KAL-001	Kalkulator
+ELK-AC-001	AC
+ELK-DSP-001	Dispenser
+FUR-MEJ-001	Meja
+FUR-MEJ-002	Meja
+FUR-KRS-001	Kursi
+FUR-KRS-002	Kursi
+FUR-KRS-003	Kursi
+FUR-KRS-004	Kursi
+ELK-MON-002	Monitor
+ELK-MON-003	Monitor
+ELK-DVR-001	DVR
+ELK-PWS-001	Power Supply
+ELK-CCTV-001	CCTV 1
+ELK-CCTV-002	CCTV 2
+ELK-CCTV-003	CCTV 3
+ELK-CCTV-004	CCTV 4
+ELK-CCTV-005	CCTV 5
+ELK-CCTV-006	CCTV 6
+ELK-CCTV-007	CCTV 7
+FUR-PPNT-001	Papan Tulis
+ELK-CCTV-008	CCTV 8
+ELK-SNY-001	Sanyo
+ELK-SNY-002	Sanyo
+ELK-SNY-003	Sanyo
+ELK-DSC-001	Dash Cam
+ELK-DSC-002	Dash Cam
+ELK-DSC-003	Dash Cam
+ELK-DSC-004	Dash Cam
+MSN-KMP-001	Kompresor
+PRL-OKS-001	O2
+PRL-OKS-002	O2
+PRL-OKS-003	O2
+PRL-OKS-004	O2
+PRL-OKS-005	O2
+PRL-LPG-001	LPG
+PRL-LPG-002	LPG
+PRL-CO2-001	Co2
+PRL-CO2-002	Co2
+PRL-CO2-003	Co2
+PRL-CO2-004	Co2
+PRL-CO2-005	Co2
+PRL-CO2-006	Co2
+PRL-CO2-007	Co2
+PRL-CO2-008	Co2
+PRL-CO2-009	Co2
+PRL-CO2-010	Co2
+MSN-ARX-001	Armix
+MSN-ARX-002	Armix
+MSN-ARX-003	Armix
+FUR-LMR-001	Lemari
+PRL-STB-001	Stang Blender
+PRL-STB-002	Stang Blender
+PRL-STB-003	Stang Blender
+FUR-LKR-001	Loker
+ELK-BLW-001	Blower
+ELK-BLW-002	Blower
+FUR-RAK-001	Rak Pipa
+FUR-RAK-002	Rak Pipa
+FUR-RAK-003	Rak Pipa
+FUR-RAK-004	Rak Pipa
+PRL-TOR-001	Toren
+PRL-TOR-002	Toren
+PRL-TOR-003	Toren
+PRL-TOR-004	Toren
+PRL-TOR-005	Toren
+PRL-TKS-001	Tanki Solar
+PRL-TKS-002	Tanki Solar
+PRL-TKS-003	Tanki Solar
+MSN-TMB-001	Mesin Timbangan
+FUR-PPNT-002	Papan Tulis
+PRL-LTR-001	Literan
+PRL-LTR-002	Literan
+PRL-LTR-003	Literan
+PRL-LTR-004	Literan
+PRL-APR-001	Apar
+ELK-LMP-001	Lampu Tembak
+ELK-LMP-002	Lampu Tembak
+ELK-LMP-003	Lampu Tembak
+ELK-LMP-004	Lampu Tembak
+ELK-LMP-005	Lampu Tembak
+ELK-LMP-006	Lampu Tembak
+ELK-LMP-007	Lampu Tembak
+ELK-LMP-008	Lampu Tembak
+PRL-CNT-001	Container 6 Fit
+PRL-CNT-002	Container 20 Fit
+PRL-CON-001	Cone
+PRL-APR-002	Apar
+PRL-APR-003	Apar Kecil
+ELK-SNY-004	Sanyo
+ELK-SNY-005	Sanyo
+ELK-KLS-001	Kulkas
+ELK-KLS-002	Kulkas
+FUR-MEJ-003	Meja
+FUR-MEJ-004	Meja Kecil Panjang
+ELK-MSC-001	Mesin Cuci
+MSN-JHT-001	Mesin Jahit
+PRL-GBA-001	Gerobak Angkong
+PRL-GBA-002	Gerobak Angkong
+PRL-GBA-003	Gerobak Angkong
+MSN-BBP-001	Mesin Bobok Pipa
+MSN-BBP-002	Mesin Bobok Pipa
+PRL-CNT-003	Container
+ELK-MSC-002	Mesin Cuci
+ELK-MSC-003	Mesin Cuci 1 Tabung
+ELK-TRF-001	Trafo
+MSN-STP-001	Stamper/Plate Compactor
+MSN-STP-002	Stamper/Plate Compactor
+MSN-STP-003	Stamper/Plate Compactor
+MSN-PTL-001	Power Trowel
+MSN-PTL-002	Power Trowel
+MSN-PTL-003	Power Trowel
+MSN-PTL-004	Power Trowel
+MSN-MLN-001	Molen
+MSN-MLN-002	Molen
+MSN-CTB-001	Cutting Beton
+MSN-VBR-001	Vibrator
+MSN-VBR-002	Vibrator
+MSN-VBR-003	Vibrator
+MSN-VBR-004	Vibrator
+PRL-PPA-001	Pipa Air
+MSN-CRB-001	Coring Beton
+MSN-STK-001	Stamper Kuda
+MSN-STK-002	Stamper Kuda (Serang0
+PRL-GPM-001	Gunting Plat Manual
+MSN-KMP-002	Kompresor
+MSN-KMP-003	Kompresor
+PRL-TOR-006	Toren
+PRL-TOR-007	Toren
+ELK-CCTV-009	CCTV
+ELK-CCTV-010	CCTV
+ELK-CCTV-011	CCTV
+ELK-LMP-009	Lampu Tembak
+ELK-LMP-010	Lampu Tembak
+ELK-LMP-011	Lampu Tembak
+ELK-LMP-012	Lampu Tembak
+ELK-LMP-013	Lampu Tembak
+ELK-LMP-014	Lampu Tembak
+ELK-LMP-015	Lampu Tembak
+ELK-LMP-016	Lampu Tembak
+ELK-LMP-017	Lampu Tembak
+ELK-LMP-018	Lampu Kecil
+ELK-LMP-019	Lampu Kecil
+ELK-PNL-001	Panel Temporer
+ELK-PNL-002	Panel Temporer
+FUR-ETL-001	Etalase
+MSN-GNS-001	Genset
+MSN-GNS-002	Genset
+MSN-GNS-003	Genset
+FUR-MEJ-005	Meja Kaca Bundar
+FUR-RAK-005	Rak
+FUR-RAK-006	Rak
+FUR-RAK-007	Rak
+FUR-RAK-008	Rak
+FUR-RAK-009	Rak
+FUR-RAK-010	Rak
+FUR-RAK-011	Rak
+FUR-RAK-012	Rak
+FUR-RAK-013	Rak
+FUR-RAK-014	Rak
+FUR-RAK-015	Rak
+FUR-RAK-016	Rak
+FUR-RAK-017	Rak
+FUR-RAK-018	Rak
+FUR-RAK-019	Rak
+PRL-TOR-008	Toren
+ELK-CCTV-012	CCTV
+PRL-CON-002	Cone
+PRL-CON-003	Cone
+ELK-CCTV-013	CCTV
+ELK-PNL-003	Panel Besar/Panel Power
+ELK-ACL-001	Air Cooler
+MSN-BND-001	Bending
+MSN-PWP-001-	Power Pack
+ELK-SNT-001	Senter
+ELK-CCR-001	Mesin Absen Check Roll
+FUR-MEJ-006	Meja Kecil Penjaga
+ELK-PRN-002	Printer
+ELK-PRN-003	Printer
+ELK-PRN-004	Printer
+ELK-CCR-002	Mesin Absen Check Roll
+FUR-MEJ-007	Meja
+FUR-MEJ-008	Meja
+FUR-MEJ-009	Meja Kecil
+ELK-STB-001	Stabilizer
+ELK-SPK-001	Speaker Mini
+FUR-MEJ-010	Meja
+FUR-KRS-005	Kursi
+FUR-KRS-006	Kursi
+FUR-KRS-007	Kursi
+FUR-KRS-008	Kursi 2 Seat
+FUR-LKR-002	Loker
+FUR-LCI-001	Laci
+ELK-MDM-001	Modem
+ELK-MON-004	Monitor
+ELK-KYB-001	Keyboard
+ELK-CPU-001	CPU
+ELK-TLK-001	Telfon Kantor
+FUR-LMR-002	Lemari Laci
+FUR-LMR-003	Lemari
+FUR-MEJ-011	Meja
+FUR-MEJ-012	Meja
+FUR-MEJ-013	Meja
+FUR-MEJ-014	Meja
+PRL-PMK-001	Pembolong Kertas
+ELK-LTP-002	Laptop
+FUR-KRS-009	Kursi
+FUR-KRS-010	Kursi
+FUR-KRS-011	Kursi
+FUR-KRS-012	Kursi
+FUR-KRS-013	Kursi
+ELK-CPU-002	CPU
+FUR-KRS-014	Kursi
+MSN-BOR-001	1 Set Mesin Bor
+MSN-BOR-002	Bor Drill
+MSN-IMP-001	Impact
+MSN-GRD-001	Gerinda
+ELK-CCR-003	Check Roll
+PRL-PRM-001	Prisma
+ELK-TTS-001	1 Set Total Station/Peralatan Survey
+ELK-FNR-001	Mesin Absen Finger
+PRL-KCB-001	Kaca Pembesar
+ELK-AC-002	AC
+ELK-AC-003	AC
+PRL-TRM-001	Termos
+ELK-LMP-020	Lampu Hias Vertikal
+ELK-DSP-002	Dispenser Mini
+FUR-KRS-015	Kursi
+FUR-KRS-016	Kursi
+FUR-KRS-017	Kursi
+FUR-KRS-018	Kursi
+FUR-KRS-019	Kursi
+FUR-KRS-020	Kursi
+FUR-KRS-021	Kursi
+FUR-KRS-022	Kursi
+FUR-MEJ-015	Meja
+ELK-DSP-003	Dispenser
+ELK-TV-001	TV
+ELK-PRN-005	Printer
+ELK-MDM-002	Modem
+ELK-AC-004	AC
+PRL-TRD-001	Tripod
+PRL-TRD-002	Tripod
+FUR-RAK-020	Rak
+FUR-MEJ-016	Meja
+FUR-KRS-023	Kursi Kecil
+ELK-SST-001	Sound System
+ELK-HTG-001	Heat Gun
+ELK-FDR-001	Filament Dryer
+ELK-AC-005	AC
+ELK-LTP-003	Laptop
+ELK-CCTV-014	CCTV
+ELK-CCTV-015	CCTV
+ELK-FKT-001	Filament Konektor
+ELK-LMR-001	Laminating Roll
+FUR-RAK-021	Rak Buku
+FUR-RAK-022	Rak Buku
+FUR-RAK-023	Rak Buku
+ELK-AC-006	AC
+FUR-KRS-024	Kursi
+FUR-KRS-025	Kursi
+FUR-KRS-026	Kursi
+FUR-KRS-027	Kursi Tamu
+FUR-KRS-028	Kursi Tamu
+FUR-KRS-029	Kursi Tamu
+FUR-KRS-030	Kursi Tamu
+FUR-MEJ-017	Meja Tamu
+FUR-MEJ-018	Meja
+FUR-MEJ-019	Meja
+FUR-KRS-031	Kursi
+FUR-KRS-032	Kursi
+FUR-KRS-033	Kursi
+FUR-KRS-034	Kursi
+FUR-KRS-035	Kursi
+FUR-KRS-036	Kursi
+FUR-KRS-037	Kursi
+FUR-KRS-038	Kursi
+FUR-KRS-039	Kursi
+ELK-CCTV-016	CCTV
+FUR-PPNT-003	Papan Tulis
+ELK-PRN-006	Printer
+ELK-AC-007	AC
+ELK-SYG-001	Synology
+ELK-MDM-003	Modem
+FUR-RAK-024	Rak Dokumen
+FUR-RAK-025	Rak Dokumen
+FUR-RAK-026	Rak Dokumen
+FUR-LCI-002	Laci
+FUR-LCI-003	Laci
+ELK-DSP-004	Dispenser
+FUR-MEJ-020	Meja
+ELK-LTP-004	Laptop
+ELK-LTP-005	Laptop
+ELK-LTP-006	Laptop
+ELK-LTP-007	Laptop
+ELK-LTP-008	Laptop
+ELK-LTP-009	Laptop
+ELK-LTP-010	Laptop
+ELK-LTP-011	Laptop
+ELK-MON-005	Monitor
+ELK-KYB-002	Keyboard
+ELK-TV-002	TV
+FUR-KRS-040	Kursi
+FUR-KRS-041	Kursi
+FUR-KRS-042	Kursi
+FUR-KRS-043	Kursi
+FUR-KRS-044	Kursi
+FUR-KRS-045	Kursi
+FUR-KRS-046	Kursi
+ELK-KPS-001	Kipas Angin
+PRL-TMB-001	Timbangan
+PRL-CRP-001	Crane Portaibel
+PRL-CRP-002	Crane Portaibel
+ELK-TOA-001	Toa Kecil
+ELK-TOA-002	Toa Kecil
+ELK-TOA-003	Toa Kecil
+ELK-TOA-004	Toa Kecil
+PRL-TGG-001	Tangga
+PRL-CHB-001	Chain Block
+PRL-CHB-002	Chain Block
+PRL-CHB-003	Chain Block
+PRL-RVB-001	River Block
+PRL-TOR-009	Toren
+ELK-SNY-006	Sanyo
+ELK-SNY-007	Sanyo
+ELK-PMS-001	Pompa Submersible
+MSN-KMP-004	Kompresor Elektrik
+PRL-TRL-001	Troli
+PRL-TRL-002	Troli
+PRL-TRL-003	Troli
+PRL-TRL-004	Troli
+PRL-TRL-005	Troli
+PRL-TRL-006	Troli
+PRL-TRL-007	Troli
+PRL-TRL-008	Troli Tinggi
+ELK-LMP-021	Lampu Tembak
+ELK-LMP-022	Lampu Tembak
+ELK-LMP-023	Lampu Tembak
+ELK-LMP-024	Lampu Tembak
+ELK-LMP-025	Lampu Tembak
+ELK-LMP-026	Lampu Tembak
+ELK-LMP-027	Lampu Tembak
+ELK-LMP-028	Lampu Tembak
+ELK-LMP-029	Lampu Tembak
+ELK-LMP-030	Lampu Tembak
+MSN-KMP-005	Kompresor Kecil
+PRL-STB-004	Stang Blender
+PRL-STB-005	Stang Blender
+FUR-MEJ-021	Meja
+FUR-MEJ-022	Meja
+FUR-MEJ-023	Meja
+FUR-KRS-047	Kursi
+FUR-KRS-048	Kursi
+FUR-LKR-003	Loker
+FUR-LKR-004	Loker
+ELK-AC-008	AC
+FUR-LMR-004	Lemari
+FUR-PPNT-004	Papan Tulis
+ELK-ACLR-001	Air Cooler
+FUR-KRS-049	Kursi
+FUR-RAK-027	Rak
+FUR-RAK-028	Rak
+FUR-RAK-029	Rak
+FUR-MEJ-024	Meja
+FUR-MEJ-025	Meja
+FUR-KRS-050	Kursi
+FUR-KRS-051	Kursi
+ELK-TOA-005	Toa Set
+FUR-RAK-030	Rak Kunci
+FUR-RAK-031	Rak Kunci
+ELK-KPS-002	Kipas
+FUR-CNB-001	Container Box
+	Box Biru Kecil (62)
+FUR-RAK-032	Rak Box Kecil
+FUR-RAK-033	Rak Box Kecil
+FUR-RAK-034	Rak Box Kecil
+FUR-RAK-035	Rak Box Kecil
+ELK-KLS-003	Kulkas
+FUR-RAK-036	Rak Majun
+FUR-RAK-037	Rak
+FUR-RAK-038	Rak
+FUR-RAK-039	Rak
+FUR-RAK-040	Rak
+FUR-RAK-041	Rak
+FUR-RAK-042	Rak
+FUR-RAK-043	Rak
+FUR-RAK-044	Rak
+FUR-RAK-045	Rak
+FUR-TRL-001	Troli
+FUR-CNB-002	Container Box
+FUR-KRS-052	Kursi
+FUR-KRS-053	Kursi
+FUR-KRS-054	Kursi
+FUR-KRS-055	Kursi
+FUR-KRS-056	Kursi
+FUR-KRS-057	Kursi
+FUR-KRS-058	Kursi
+FUR-KRS-059	Kursi
+FUR-MEJ-026	Meja
+FUR-MEJ-027	Meja
+FUR-MEJ-028	Meja
+FUR-MEJ-029	Meja
+FUR-MEJ-030	Meja
+ELK-LTP-012	Laptop
+ELK-LTP-013	Laptop
+ELK-LTP-014	Laptop
+ELK-LTP-015	Laptop
+ELK-MON-006	Monitor
+ELK-KYB-003	Keyboard
+ELK-KYB-004	Keyboard
+ELK-CPU-003	CPU
+ELK-HT-001	HT
+ELK-HT-002	HT
+ELK-HT-003	HT
+ELK-HT-004	HT
+ELK-HT-005	HT
+ELK-HT-006	HT
+ELK-PRN-007	Printer
+ELK-RTR-001	Router
+ELK-AC-009	AC
+ELK-AC-010	AC
+ELK-AC-011	AC
+PRL-TGG-002	Tangga
+FUR-LCI-004	Laci
+FUR-LCI-005	Laci
+FUR-LCI-006	Laci
+ELK-DSP-005	Dispenser
+FUR-PPNT-005	Papan Tulis
+FUR-PPNT-006	Papan Tulis
+PRL-TMB-002	Timbangan
+FUR-RAK-046	Rak Jaring
+FUR-RAK-047	Rak Jaring
+PRL-APR-004	Apar
+PRL-P3K-001	Kotak P3K
+	Box Biru Kecil Gudang (507)
+FUR-RAK-048	Rak
+FUR-CNB-003	Container Box
+ELK-AC-012	AC
+FUR-KRS-060	Kursi
+FUR-KRS-061	Kursi
+FUR-KRS-062	Kursi
+FUR-KRS-063	Kursi
+FUR-MEJ-031	Meja
+FUR-RAK-049	Rak
+FUR-RAK-050	Rak
+	Box Biru Kecil (321)
+ELK-FNR-002	Finger Print
+ELK-CCR-004	Check Roll
+PRL-TPA-001	Tempat Absen
+PRL-P3K-002	Kotak P3K
+ELK-DSP-006	Dispenser
+ELK-WTH-001	Water Heater
+ELK-WTH-002	Water Heater
+FUR-LMR-005	Lemari
+FUR-LMR-006	Lemari
+FUR-LMR-007	Lemari
+FUR-LMR-008	Lemari
+ELK-CLN-001	Cleaner
+FUR-KRS-064	Kursi
+FUR-KRS-065	Kursi
+FUR-KRS-066	Kursi
+FUR-KRS-067	Kursi
+FUR-KRS-068	Kursi
+FUR-KRS-069	Kursi
+FUR-MEJ-032	Meja
+FUR-MEJ-033	Meja
+ELK-PRN-008	Printer
+ELK-AC-013	AC
+FUR-RAK-051	Rak Dokumen
+FUR-RAK-052	Rak Dokumen
+ELK-KYB-005	Keyboard
+ELK-MON-007	Monitor
+ELK-CPU-004	CPU
+PRL-PMK-002	Pembolong Kertas
+ELK-MDM-004	Modem
+ELK-LTP-016	Laptop
+ELK-KAL-002	Kalkulator
+ELK-CCTV-017	CCTV
+FUR-LCI-007	Laci
+FUR-LCI-008	Laci
+FUR-RAK-053	Rak Besar
+ELK-SHR-001	Shrader
+ELK-TV-003	TV
+FUR-MEJ-034	Meja
+FUR-MEJ-035	Meja
+FUR-KRS-070	Kursi
+FUR-KRS-071	Kursi
+FUR-KRS-072	Kursi
+FUR-KRS-073	Kursi
+FUR-KRS-074	Kursi
+FUR-KRS-075	Kursi
+FUR-KRS-076	Kursi
+FUR-KRS-077	Kursi
+ELK-PRN-009	Printer
+ELK-KAL-003	Kalkulator
+PRL-PMK-003	Pembolong Kertas
+PRL-PMK-004	Pembolong Kertas
+ELK-LTP-017	Laptop Sujadi
+ELK-LTP-018	Laptop Erna
+ELK-LTP-019	Laptop Yusuf
+FUR-RAK-054	Rak Dokumen
+FUR-LCI-009	Laci
+ELK-KYB-006	Keyboard
+ELK-MON-008	Monitor
+ELK-CPU-005	CPU
+FUR-PPNT-007	Papan Tulis
+FUR-RAK-055	Rak
+FUR-MEJ-036	Meja
+FUR-MEJ-037	Meja
+FUR-KRS-078	Kursi
+FUR-KRS-079	Kursi
+FUR-KRS-080	Kursi
+FUR-KRS-081	Kursi
+FUR-KRS-082	Kursi
+FUR-KRS-083	Kursi
+FUR-KRS-084	Kursi
+FUR-KRS-085	Kursi
+FUR-KRS-086	Kursi
+FUR-KRS-087	Kursi
+ELK-AC-014	AC
+ELK-PRN-010	Printer
+ELK-LMP-031	Lampu Belajar
+FUR-LCI-010	Laci
+FUR-LMR-009	Lemari
+FUR-RAK-056	Rak Dokumen
+ELK-AC-015	AC
+FUR-MEJ-038	Meja
+FUR-LMR-010	Lemari
+FUR-KRS-088	Kursi
+FUR-KRS-089	Kursi
+FUR-KRS-090	Kursi
+FUR-KRS-091	Kursi
+FUR-MEJ-039	Meja Kecil
+FUR-MEJ-040	Meja Kecil
+FUR-SOF-001 	Sofa 3 Seat
+FUR-GTB-001	Gantungan Baju
+ELK-WTH-003	Water Heater
+ELK-AC-016	AC
+ELK-PRN-011	Printer
+ELK-MON-009	Monitor
+ELK-KYB-007	Keyboard
+ELK-CPU-006	CPU
+ELK-LTP-020	Laptop
+ELK-SPK-002	Speaker Mini
+FUR-MEJ-041	Meja
+FUR-KRS-092	Kursi
+FUR-KRS-093	Kursi
+FUR-LMR-011	Lemari
+FUR-LMR-012	Lemari
+FUR-LMR-013	Lemari
+FUR-BRK-001	Brankas
+FUR-LKR-005	Loker
+ELK-UPS-001	UPS
+PRL-PMK-005	Pembolong Kertas
+ELK-USBH-001	USB hub
+FUR-LMR-014	Lemari
+FUR-LMR-015	Lemari
+FUR-LMR-016	Lemari
+PRL-PMK-006	Pembolong Kertas
+ELK-TLK-002	Telfon Kantor
+ELK-AC-017	AC
+ELK-RTR-002	Router
+ELK-MDM-005	Modem
+ELK-STC-001	Switch wifi
+ELK-PRN-012	Printer
+FUR-KRS-094	Kursi
+ELK-SCN-001	Scanner
+FUR-MEJ-042	Meja
+ELK-LTP-021	Laptop
+FUR-RAK-057	Rak dokumen
+ELK-HRD-001	Hard Disk
+ELK-HRD-002	Hard Disk
+ELK-LTP-022	Laptop
+ELK-SHR-002	Shrader
+FUR-KRS-095	Kursi
+FUR-KRS-096	Kursi
+FUR-KRS-097	Kursi
+FUR-KRS-098	Kursi
+FUR-KRS-099	Kursi
+ELK-STB-002	Stabilizer (Mba eka)
+ELK-UPS-002	UPS (Mba Eka)
+ELK-PRN-013	Printer Label
+ELK-KYB-008	Keyboard
+ELK-TV-004	Smart TV
+ELK-CPU-007	CPU
+ELK-DVR-002	DVR
+FUR-RAK-058	Rak Dokumen
+FUR-LCI-011	Laci
+PRL-PMK-007	Pemotong Kertas
+PRL-SPB-001	Straples Besar
+PRL-PMK-007	Pembolong Kertas Besar
+FUR-LCI-012	Laci
+FUR-LMR-017	Lemari
+ELK-LTP-023	Laptop
+ELK-MON-010	Monitor
+ELK-KYB-009	Keyboard
+ELK-CPU-008	CPU
+ELK-STB-003	Stabilizer
+ELK-PRN-014	Printer
+ELK-AC-018	AC
+FUR-RAK-059	Rak Dokumen
+FUR-MEJ-043	Meja
+FUR-KRS-100	Kursi
+FUR-KRS-101	Kursi
+ELK-HPK-001	HP Kantor
+PRL-PMK-008	Pembolong Kertas
+FUR-KRS-102	Kursi
+ELK-LTP-024	Laptop
+FUR-MEJ-044	Meja
+FUR-KRS-103	Kursi
+FUR-KRS-104	Kursi
+ELK-PRN-015	Printer
+ELK-LTP-025	Laptop
+PRL-DLB-001	Dispenser Lakban
+ELK-PRN-016	Printer
+FUR-MEJ-045	Meja
+FUR-KRS-105	Kursi
+FUR-KRS-106	Kursi
+ELK-MON-011	Monitor
+ELK-KYB-010	Keyboard
+ELK-CPU-009	CPU
+ELK-STB-004	Stabilizer
+FUR-RAK-060	Rak Dokumen
+FUR-LCI-013	Laci
+ELK-LTP-026	Laptop
+FUR-KRS-107	Kursi
+FUR-KRS-108	Kursi
+FUR-KRS-109	Kursi
+ELK-LTP-027	Laptop
+ELK-HPK-002	Hp Kantor
+FUR-RAK-061	Rak Dokumen
+ELK-AWF-001	Adaptor Wifi
+ELK-AWF-001	Adaptor Wifi
+ELK-DSP-007	Dispenser
+ELK-STC-002	Switch
+ELK-STL-001	Starlink
+ELK-MON-012	Monitor
+ELK-KYB-011	Keyboard
+ELK-CPU-010	CPU
+ELK-UPS-003	UPS
+ELK-SCN-002	Scanner
+ELK-FNR-003	FingerPrint
+ELK-KLS-004	Kulkas
+FUR-MEJ-046	Meja
+FUR-KRS-110	kursi
+PRL-P3K-003	Kotak P3K
+ELK-MCW-001	Microwafe
+FUR-KRS-111	Kursi
+FUR-KRS-112	Kursi
+FUR-KRS-113	Kursi
+PRL-AFY-001	Air Fryer
+FUR-KCS-001	Kitchen Set
+ELK-CFM-001	Coffee Maker
+ELK-PCL-001	Panci Listrik
+ELK-HPK-003	HP Kantor
+ELK-HPK-004	HP Kantor
+FUR-LMR-018	Lemari
+ELK-DSP-008	Dispenser
+PRL-CNT-004	Container Putih
+PRL-CNT-005	Container Biru
+ELK-AC-019	AC
+ELK-AC-020	AC
+ELK-AC-021	AC
+PRL-CNT-006	Container 20 Fit
+PRL-TOR-010	Toren
+PRL-TOR-011	Toren
+ELK-SNY-008	Sanyo
