@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Initial Balance dengan top bar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/1.45 system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+  button, input { font: inherit; color: inherit; }
+  button { background: #fff; cursor: pointer; }
+  header { position: sticky; top: 0; z-index: 3; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+  .pill { border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; font-weight: 600; font-size: 12px; }
+  .brand { margin-left: auto; font-weight: 700; }
+  .user { position: relative; }
+  .user summary { list-style: none; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; background: #fffbeb; color: #b45309; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .user div { position: absolute; right: 0; top: 44px; width: 200px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 8px 24px #0f172a1f; display: grid; gap: 8px; }
+  .user button { border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px; }
+  /* Top bar submenu: menempel di bawah header saat di-scroll */
+  .tabs { position: sticky; top: 56px; z-index: 2; display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; }
+  .tabs button { flex: 1; border: 0; border-bottom: 3px solid transparent; min-height: 48px; color: #64748b; font-weight: 600; }
+  .tabs button.on { color: #b45309; border-bottom-color: #f59e0b; }
+  main { max-width: 672px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  h1 { font-size: 20px; }
+  .muted { color: #64748b; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; display: grid; gap: 14px; }
+  .card h2 { font-size: 15px; display: flex; gap: 10px; align-items: center; }
+  .step { width: 24px; height: 24px; border-radius: 50%; background: #f59e0b; color: #fff; display: grid; place-items: center; font-size: 12px; }
+  label { font-weight: 500; display: grid; gap: 6px; }
+  input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; background: #fff; }
+  .two { display: grid; gap: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { border: 1px solid #cbd5e1; border-radius: 99px; padding: 4px 12px; }
+  .chips button.on { background: #f59e0b; border-color: #f59e0b; color: #fff; font-weight: 600; }
+  .qty { display: flex; gap: 6px; }
+  .qty button { border: 1px solid #cbd5e1; border-radius: 8px; width: 44px; }
+  .qty input { text-align: center; }
+  .photo { width: 80px; height: 80px; border: 2px dashed #cbd5e1; border-radius: 8px; display: grid; place-items: center; color: #64748b; font-size: 12px; }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .actions button { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 18px; }
+  .actions .save { background: #f59e0b; border-color: #f59e0b; color: #fff; font-weight: 600; }
+  .row { display: flex; justify-content: space-between; gap: 10px; }
+  [hidden] { display: none !important; }
+  .long { display: none; }
+  @media (min-width: 768px) {
+    .two { grid-template-columns: 1fr 1fr; }
+    .tabs { padding: 0 16px; }
+    .tabs button { flex: 0 0 auto; padding: 0 20px; }
+    .short { display: none; }
+    .long { display: inline; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="pill">● Assets ▾</span>
+  <span class="brand">Inventory v3.0</span>
+  <details class="user">
+    <summary aria-label="Menu akun">NA</summary>
+    <div><strong>Nama Pengguna</strong><span class="muted">role</span><button>Keluar</button></div>
+  </details>
+</header>
+<div>
+  <div>
+    <nav class="tabs">
+      <button class="on" data-tab="form"><span class="short">Form</span><span class="long">Form Initial Balance</span></button>
+      <button data-tab="history">Riwayat</button>
+      <button data-tab="sku">SKU Aset</button>
+      <button data-tab="opname"><span class="short">Opname</span><span class="long">Stock Opname Aset</span></button>
+    </nav>
+
+    <main id="form">
+      <div>
+        <h1>Form Initial Balance</h1>
+        <p class="muted">Mendaftarkan aset yang sudah ada sebelum sistem dipakai.</p>
+      </div>
+      <section class="card">
+        <h2><span class="step">1</span>SKU Baru</h2>
+        <label>SKU <span class="muted">—</span></label>
+        <div class="two">
+          <label>Kategori I<input></label>
+          <label>Kategori II<input></label>
+        </div>
+        <label>Nama Barang<input placeholder="cth. Laptop Lenovo ThinkPad E14"></label>
+        <label>Unit</label>
+        <div class="chips">
+          <button class="on">unit</button><button>pcs</button><button>set</button><button>pasang</button>
+          <button>meter</button><button>batang</button><button>liter</button><button>rim</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2><span class="step">2</span>Stock Opname</h2>
+        <div class="two">
+          <label>Tanggal<input type="date"></label>
+          <label>Qty<span class="qty"><button>−</button><input type="number" value="1"><button>＋</button></span></label>
+        </div>
+        <label>Kondisi</label>
+        <div class="chips">
+          <button class="on">Baik</button><button>Rusak Ringan</button><button>Rusak Berat</button><button>Hilang</button>
+        </div>
+        <label>Lokasi<input></label>
+        <label>PIC<input></label>
+        <label>Foto (0/5)</label>
+        <div class="photo">＋ Foto</div>
+      </section>
+      <div class="actions"><button>Reset</button><button class="save">Simpan</button></div>
+    </main>
+
+    <main id="history" hidden>
+      <h1>Riwayat Initial Balance</h1>
+      <p class="muted">Isi halaman Riwayat tidak diubah. Ini hanya contoh untuk mencoba perpindahan tab.</p>
+      <section class="card"><div class="row"><strong>ELK-LTP-001</strong><span class="muted">1 Des 2026</span></div>Laptop Lenovo ThinkPad E14</section>
+      <section class="card"><div class="row"><strong>ELK-PRN-001</strong><span class="muted">2 Des 2026</span></div>Printer</section>
+    </main>
+
+    <main id="sku" hidden><h1>SKU Aset</h1><p class="muted">Isi halaman ini tidak diubah.</p></main>
+    <main id="opname" hidden><h1>Stock Opname Aset</h1><p class="muted">Isi halaman ini tidak diubah.</p></main>
+  </div>
+</div>
+<script>
+  const tabs = document.querySelectorAll('.tabs button')
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    tabs.forEach((t) => t.classList.toggle('on', t === b))
+    document.querySelectorAll('main').forEach((m) => (m.hidden = m.id !== b.dataset.tab))
+    window.scrollTo(0, 0)
+  }))
+</script>
+</body>
+</html>

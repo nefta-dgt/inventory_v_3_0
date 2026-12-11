@@ -26,6 +26,13 @@ function SectionIcon({ section }: { section: Section }) {
         <circle cx="18" cy="20" r="1.4" />
       </svg>
     )
+  if (section.key === 'assets')
+    return (
+      <svg {...iconProps}>
+        <rect x="3" y="4" width="18" height="12" rx="1.5" />
+        <path d="M8 20h8M12 16v4" />
+      </svg>
+    )
   return (
     <svg {...iconProps}>
       <path d="M3 7l9-4 9 4v10l-9 4-9-4z" />
@@ -93,7 +100,7 @@ export default function PilihBagianPage() {
             <b className="text-white">Ganti bagian</b>.
           </p>
 
-          <div className="mt-9 grid gap-5 text-left sm:grid-cols-2">
+          <div className="mt-9 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-3">
             {available.map(({ section, target }) => (
               <button
                 key={section.key}
