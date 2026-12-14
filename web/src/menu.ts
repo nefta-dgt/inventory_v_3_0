@@ -45,6 +45,16 @@ export const menu: MenuEntry[] = [
   },
   { label: 'Inventory', path: '/inventory/stock', permission: 'stock:view' },
   { label: 'Maintenance', path: '/maintenance', permission: 'expenses_maintenance:view' },
+  // Section assets. Kunci izin asset:* belum ada di PERM API (ditambahkan saat tahap backend).
+  {
+    label: 'Initial Balance',
+    children: [
+      { label: 'Form Initial Balance', path: '/assets/initial-balance', permission: 'asset:create' },
+      { label: 'Riwayat', path: '/assets/initial-balance/history', permission: 'asset:view' },
+    ],
+  },
+  { label: 'SKU Aset', path: '/assets/sku', permission: 'asset:view' },
+  { label: 'Stock Opname Aset', path: '/assets/stock-opname', permission: 'asset:view' },
 ]
 
 // Semua link (diratakan), dipakai App.tsx untuk membuat Route dan untuk redirect index.

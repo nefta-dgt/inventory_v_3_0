@@ -4,6 +4,11 @@ import { useAuth } from './auth'
 import { menuLinks } from './menu'
 import PurchasingLayout from './layouts/PurchasingLayout'
 import InventoryLayout from './layouts/InventoryLayout'
+import AssetsLayout from './layouts/AssetsLayout'
+import InitialBalanceFormPage from './pages/assets/InitialBalanceFormPage'
+import InitialBalanceHistoryPage from './pages/assets/InitialBalanceHistoryPage'
+import SkuAssetListPage from './pages/assets/SkuAssetListPage'
+import StockOpnamePage from './pages/assets/StockOpnamePage'
 import LoginPage from './pages/LoginPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ComingSoonPage from './pages/ComingSoonPage'
@@ -29,6 +34,10 @@ const handledPaths = [
   '/inventory/goods-received',
   '/inventory/goods-received/notes',
   '/inventory/goods-received/report',
+  '/assets/initial-balance',
+  '/assets/initial-balance/history',
+  '/assets/sku',
+  '/assets/stock-opname',
 ]
 
 // Route placeholder untuk menu yang belum punya halaman sendiri, per bagian.
@@ -111,6 +120,18 @@ export default function App() {
         <Route path="/inventory/goods-received" element={<ComingSoonPage title="Goods Received" />} />
         <Route path="/inventory/goods-received/report" element={<ComingSoonPage title="GRC Report" />} />
         {placeholderRoutes('inventory')}
+      </Route>
+      <Route
+        element={
+          <RequireAuth>
+            <AssetsLayout />
+          </RequireAuth>
+        }
+      >
+        <Route path="/assets/initial-balance" element={<InitialBalanceFormPage />} />
+        <Route path="/assets/initial-balance/history" element={<InitialBalanceHistoryPage />} />
+        <Route path="/assets/sku" element={<SkuAssetListPage />} />
+        <Route path="/assets/stock-opname" element={<StockOpnamePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

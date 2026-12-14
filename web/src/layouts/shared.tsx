@@ -149,6 +149,9 @@ export function SidebarIcon({ label }: { label: string }) {
     'Goods Received':
       'M3 6.5h10v8H3zM13 9h3l1.5 2.5v3H13M6 16a1.2 1.2 0 100-2.4A1.2 1.2 0 006 16zM14.5 16a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z',
     Inventory: 'M3.5 6.5L10 3l6.5 3.5v7L10 17l-6.5-3.5v-7zM3.5 6.5L10 10m0 0l6.5-3.5M10 10v7',
+    'Initial Balance': 'M5 3.75h7l3 3v9.5a1 1 0 01-1 1H5a1 1 0 01-1-1V4.75a1 1 0 011-1zM7 10h6M7 13h6M10 7.5v5',
+    'SKU Aset': 'M4 4.5h5.5l6.5 6.5-5 5-6.5-6.5V4.5zM7 7.5h.01',
+    'Stock Opname Aset': 'M5.5 4h9a1 1 0 011 1v11a1 1 0 01-1 1h-9a1 1 0 01-1-1V5a1 1 0 011-1zM7.5 8l1 1 2-2M7.5 12.5l1 1 2-2M12 8.5h1.5M12 13h1.5',
     Maintenance:
       'M12.5 4.5a3.5 3.5 0 00-4.6 4.6L4 13l3 3 3.9-3.9a3.5 3.5 0 004.6-4.6l-2 2-1.5-1.5 2-2z',
   }

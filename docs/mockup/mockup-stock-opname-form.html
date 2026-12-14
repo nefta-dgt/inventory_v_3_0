@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Initial Stock Assets</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#f8fafc}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  h1{font-size:20px;margin:0}
+  .sub{color:#64748b;font-size:13px;margin:2px 0 0}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:12px}
+  .btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 14px;font-weight:500}
+  .btn.pri{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:600}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .btn.link{border:0;background:none;color:#2563eb;font-weight:600;padding:0;white-space:nowrap}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px}
+  .filters{display:flex;gap:8px;padding:12px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+  .filters input,.filters select{border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;background:#fff}
+  .filters input{flex:1;min-width:220px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-weight:600;padding:10px 12px;color:#475569;background:#f8fafc;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+  tbody tr:hover td{background:#f8fafc}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;color:#b45309}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;border:1px solid transparent}
+  .c-baru{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+  .c-baik{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+  .c-ringan{background:#fffbeb;color:#b45309;border-color:#fde68a}
+  .c-berat{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+  .c-hilang{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+  .muted{color:#94a3b8}
+
+  /* ===== modal ===== */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:start center;z-index:60;padding:16px;overflow-y:auto}
+  .modal{width:600px;max-width:100%;padding:16px 18px 14px}
+  .modal h3{margin:0 0 2px;font-size:16px}
+  .modal .sub{margin-bottom:10px;font-size:12px}
+  .section{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .section h4{margin:0 0 8px;font-size:12px;display:flex;align-items:center;gap:7px;color:#334155}
+  .step{width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;flex:0 0 auto}
+  .f{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+  .f:last-child{margin-bottom:0}
+  .f label{font-size:12px;font-weight:600;color:#475569}
+  .f label .opt{font-weight:400;color:#94a3b8}
+  .f small{color:#94a3b8;font-size:11px}
+  .f input,.f select,.f textarea{border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;background:#fff;width:100%}
+  .f textarea{resize:vertical;min-height:50px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .row3.qty-row{grid-template-columns:1fr 1fr 90px}
+  .idprev{background:#f1f5f9;border-radius:8px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+  .idprev .tag{font-family:system-ui;font-weight:600;font-size:10px;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:1px 7px}
+
+  .sku-row{display:flex;gap:10px;align-items:flex-end}
+  .sku-row .f{flex:1;margin-bottom:0}
+  .sku-chosen{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:8px;padding:8px 10px}
+  .sku-chosen .name{font-weight:600;color:#047857}
+  .sku-chosen button{border:0;background:none;color:#047857;font-size:12px;font-weight:600}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:5px 13px;font-size:13px}
+  .chips button.on{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:600}
+  .chips button.c-baru.on{background:#2563eb;border-color:#2563eb}
+  .chips button.c-berat.on{background:#e11d48;border-color:#e11d48}
+  .chips button.c-hilang.on{background:#475569;border-color:#475569}
+
+  .photo-row{display:flex;gap:8px;flex-wrap:wrap}
+  .photo-row .add{width:64px;height:64px;border:2px dashed #cbd5e1;border-radius:8px;display:grid;place-items:center;color:#94a3b8;font-size:11px;text-align:center;background:#fff}
+
+  .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+  .actions button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px 18px;font-weight:500}
+  .actions .save{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:600}
+  .hide{display:none!important}
+
+  .note{margin:24px 0 0;padding:14px 18px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:13px;color:#78350f}
+  .note ul{margin:6px 0 0;padding-left:18px}
+
+  @media (max-width:640px){
+    .wrap{padding:14px}
+    .overlay{padding:0;align-items:stretch}
+    .modal{width:100%;max-width:100%;border-radius:0;min-height:100%;padding:14px 14px 12px}
+    .row2,.row3,.row3.qty-row{grid-template-columns:1fr}
+    .sku-row{flex-direction:column;align-items:stretch}
+    .sku-row .btn.link{align-self:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <div><h1>Initial Stock Assets</h1><p class="sub">Assets · Initial Stock</p></div>
+    <button class="btn pri" onclick="document.getElementById('ov-opname').classList.remove('hide')">+ Initial Stock</button>
+  </div>
+  <div class="card">
+    <div class="filters">
+      <input placeholder="Cari SKU / barang / lokasi / PIC...">
+      <select><option>Semua tanggal SO</option></select>
+      <select><option>Semua kondisi</option></select>
+    </div>
+    <table>
+      <thead><tr><th>Tanggal SO</th><th>SKU ID</th><th>Barang</th><th>Qty</th><th>Kondisi</th><th>Status</th><th>Lokasi</th><th>PIC</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1 Des 2026</td><td class="mono">ELK-LTP-001</td><td>Laptop Lenovo ThinkPad E14</td><td>1 unit</td><td><span class="pill c-baik">Baik</span></td><td>Digunakan</td><td>Kantor Pusat</td><td>Rian</td><td><button class="btn sm">Ubah</button></td></tr>
+        <tr><td>28 Nov 2026</td><td class="mono">ELK-PRN-002</td><td>Printer EPSON L3210</td><td>1 unit</td><td><span class="pill c-ringan">Rusak Ringan</span></td><td>Tidak digunakan</td><td>Gudang</td><td class="muted">—</td><td><button class="btn sm">Ubah</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== modal utama: Stock Opname ===== -->
+<div class="overlay hide" id="ov-opname" onclick="if(event.target===this)this.classList.add('hide')">
+  <div class="card modal">
+    <h3>Initial Stock</h3>
+    <p class="sub">Catat initial stock aset. Pilih SKU yang sudah ada, atau tambahkan SKU baru.</p>
+
+    <div class="section">
+      <h4><span class="step">1</span>SKU</h4>
+
+      <div id="sku-empty">
+        <div class="sku-row">
+          <div class="f">
+            <label>SKU</label>
+            <input id="sku-input" list="sku-list" placeholder="Ketik ID SKU atau nama barang...">
+            <datalist id="sku-list">
+              <option value="ELK-LTP-001 · Laptop Lenovo ThinkPad E14">
+              <option value="ELK-PRN-002 · Printer EPSON L3210">
+            </datalist>
+          </div>
+          <button type="button" class="btn link" onclick="document.getElementById('ov-sku').classList.remove('hide')">+ Tambahkan SKU baru</button>
+        </div>
+      </div>
+
+      <div id="sku-chosen" class="sku-chosen hide">
+        <div>
+          <div class="name" id="sku-chosen-name">ELK-LTP-002 · Laptop Lenovo ThinkPad E14</div>
+          <div class="muted" style="font-size:12px">SKU baru, belum pernah di-opname.</div>
+        </div>
+        <button type="button" onclick="clearSku()">Ganti</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h4><span class="step">2</span>Initial Stock</h4>
+      <div class="row3 qty-row">
+        <div class="f"><label>Date</label><input type="date" value="2026-12-13"></div>
+        <div class="f"><label>Assets Location / Warehouse</label><input placeholder="cth. Kantor Pusat Lt. 2"></div>
+        <div class="f"><label>QTY</label><input type="number" min="1" value="1"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h4><span class="step">3</span>Assets Movement</h4>
+      <div class="f">
+        <label>Assets Availability</label>
+        <div class="chips">
+          <button class="av-use on" onclick="availability(this,'use')">In Use</button>
+          <button onclick="availability(this,'available')">Available</button>
+          <button onclick="availability(this,'maintenance')">Maintenance</button>
+          <button onclick="availability(this,'disposed')">Disposed</button>
+        </div>
+      </div>
+
+      <div id="f-assigned">
+        <div class="f">
+          <label>Assigned To</label>
+          <input placeholder="Nama karyawan yang memakai aset ini">
+        </div>
+        <div class="f">
+          <label>Condition</label>
+          <div class="chips">
+            <button class="c-baik on" onclick="chip(this)">Baik</button>
+            <button class="c-ringan" onclick="chip(this)">Rusak Ringan</button>
+            <button class="c-berat" onclick="chip(this)">Rusak Berat</button>
+            <button class="c-hilang" onclick="chip(this)">Hilang</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row3 qty-row">
+        <div class="f" style="grid-column:1 / 3">
+          <label>Picture <span class="opt">(opsional, 0/5)</span></label>
+          <div class="photo-row">
+            <div class="add">＋<br>Foto</div>
+          </div>
+        </div>
+        <div class="f">
+          <label>QTY</label>
+          <input type="number" min="1" value="1">
+        </div>
+      </div>
+
+      <div class="f">
+        <label>Remarks <span class="opt">(opsional)</span></label>
+        <textarea placeholder="Catatan tambahan..."></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button onclick="document.getElementById('ov-opname').classList.add('hide')">Batal</button>
+      <button class="save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== modal khusus: Tambah SKU baru ===== -->
+<div class="overlay hide" id="ov-sku" onclick="if(event.target===this)this.classList.add('hide')">
+  <div class="card modal" style="width:520px">
+    <h3>SKU Baru</h3>
+    <p class="sub">Simpan untuk kembali ke form Stock Opname dengan SKU ini terisi otomatis.</p>
+    <div class="section" style="margin-bottom:0">
+      <div class="f">
+        <label>SKU <span class="opt">(otomatis)</span></label>
+        <div class="idprev">ELK-LTP-002 <span class="tag">auto</span></div>
+        <small>Format: KategoriI-KategoriII-nomor urut, mengikuti SKU yang sudah ada.</small>
+      </div>
+      <div class="row2">
+        <div class="f"><label>Kategori I</label><input id="sku-k1" placeholder="cth. Elektronik"></div>
+        <div class="f"><label>Kategori II</label><input placeholder="cth. Laptop"></div>
+      </div>
+      <div class="f"><label>Nama Barang</label><input id="sku-nama" placeholder="cth. Laptop Lenovo ThinkPad E14"></div>
+      <div class="row3">
+        <div class="f"><label>Unit</label>
+          <select><option>unit</option><option>pcs</option><option>set</option><option>pasang</option><option>meter</option><option>batang</option><option>liter</option><option>rim</option></select>
+        </div>
+        <div class="f"><label>Merek <span class="opt">(opsional)</span></label><input placeholder="cth. Lenovo"></div>
+        <div class="f"><label>SN Number <span class="opt">(opsional)</span></label><input placeholder="cth. PF4XXXXX"></div>
+      </div>
+      <div class="row2">
+        <div class="f"><label>Tahun Pembelian <span class="opt">(opsional)</span></label><input placeholder="cth. 2024" inputmode="numeric" maxlength="4"></div>
+        <div class="f"><label>Keterangan <span class="opt">(opsional)</span></label><input placeholder="cth. Hibah dari kantor lama"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="document.getElementById('ov-sku').classList.add('hide')">Batal</button>
+      <button class="save" onclick="saveSku()">Simpan &amp; pakai SKU ini</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" style="padding-top:0"><div class="note"><b>Catatan / perlu diputuskan</b><ul>
+  <li>Section <b>Stock Opname</b> sudah dihapus. Form sekarang 3 bagian: <b>SKU</b>, <b>Initial Stock</b> (Date, Assets Location/Warehouse, QTY default 1), dan <b>Assets Movement</b> (Assets Availability; jika "In Use" dipilih → muncul Assigned To + Condition; lalu Picture, QTY default 1, Remarks).</li>
+  <li>Section Assets Movement dirombak jadi satu alur vertikal (bukan 2 kolom lagi) supaya tidak timpang saat chip Condition/Availability membungkus ke baris kedua.</li>
+  <li><b>Remarks (opsional)</b> baru ditambahkan di akhir section Assets Movement.</li>
+  <li><b>Picture</b>, <b>QTY kedua</b>, dan <b>Remarks</b> sekarang ada di section Assets Movement (selalu tampil, tidak tergantung pilihan availability) — perlu dikonfirmasi apakah ketiganya memang berlaku untuk semua status availability, atau seharusnya hanya muncul untuk kondisi tertentu (mis. hanya saat "In Use").</li>
+  <li><b>QTY masih muncul 2x</b> (Initial Stock &amp; Assets Movement), keduanya default 1 — perlu dikonfirmasi apakah dua qty ini memang mencatat hal berbeda (qty awal vs qty movement), atau salah satu harus dihapus.</li>
+  <li><b>Condition</b> di Assets Movement (hanya saat "In Use") kini satu-satunya input kondisi di form ini, menggantikan "Assets Condition" yang dulu ada di section Stock Opname.</li>
+  <li><b>PIC</b> masih belum ada field-nya di form ini — perlu dikonfirmasi apakah tetap perlu dicatat di tempat lain (mis. otomatis dari user yang login).</li>
+  <li>Assets Availability masih mengikuti opsi lama (In Use, Available, Maintenance, Disposed) — perlu dicek ulang terhadap nilai sebenarnya di <code>assets.assets_status</code> enum.</li>
+  <li>Layout dibuat lebih ramping (padding &amp; jarak antar field dikecilkan) dan responsif: di layar ≤640px modal tampil full-screen dan semua grid 2–3 kolom menjadi 1 kolom.</li>
+</ul></div></div>
+
+<script>
+function chip(el){
+  el.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'))
+  el.classList.add('on')
+}
+function availability(el,mode){
+  el.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'))
+  el.classList.add('on')
+  document.getElementById('f-assigned').classList.toggle('hide', mode!=='use')
+}
+function clearSku(){
+  document.getElementById('sku-chosen').classList.add('hide')
+  document.getElementById('sku-empty').classList.remove('hide')
+  document.getElementById('sku-input').value=''
+}
+function saveSku(){
+  const nama = document.getElementById('sku-nama').value.trim() || 'Laptop Lenovo ThinkPad E14'
+  document.getElementById('sku-chosen-name').textContent = 'ELK-LTP-002 · ' + nama
+  document.getElementById('sku-empty').classList.add('hide')
+  document.getElementById('sku-chosen').classList.remove('hide')
+  document.getElementById('ov-sku').classList.add('hide')
+}
+</script>
+</body>
+</html>

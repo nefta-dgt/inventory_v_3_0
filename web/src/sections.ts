@@ -7,7 +7,7 @@ import type { MenuEntry, MenuLink } from './menu'
 // Kunci ini juga perlu ditambahkan ke PERM di API saat tahap backend.
 export const SWITCH_MENU_PERMISSION = 'inventory:switch_menu'
 
-export type SectionKey = 'purchasing' | 'inventory'
+export type SectionKey = 'purchasing' | 'inventory' | 'assets'
 
 export interface Section {
   key: SectionKey
@@ -33,6 +33,13 @@ export const sections: Section[] = [
     description: 'Goods Received, stok, dan maintenance.',
     prefixes: ['/inventory', '/maintenance'],
     color: '#10b981',
+  },
+  {
+    key: 'assets',
+    label: 'Assets',
+    description: 'SKU aset, Initial Balance, dan Stock Opname aset.',
+    prefixes: ['/assets'],
+    color: '#f59e0b',
   },
 ]
 

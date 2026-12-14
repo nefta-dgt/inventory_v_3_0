@@ -44,6 +44,7 @@ export const PERM = {
     void: "expenses_maintenance:void",
   },
   stock: { view: "stock:view" },
+  asset: { create: "asset:create", view: "asset:view", edit: "asset:edit" },
   masterData: { view: "master_data:view", manage: "master_data:manage" },
   auditLog: { view: "audit_log:view" },
 } as const;

@@ -6,6 +6,7 @@ import { authRouter, requireAuth, SESSION_COOKIE } from "./core/auth.js";
 import { notificationsRouter } from "./modules/common/notifications.js";
 import { purchasingRouter } from "./modules/purchasing/index.js";
 import { inventoryRouter } from "./modules/inventory/index.js";
+import { assetsRouter } from "./modules/assets/index.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -33,6 +34,7 @@ app.use("/api", requireAuth, notificationsRouter);
 // Section dipisah per prefix agar tidak bercampur
 app.use("/api/purchasing", requireAuth, purchasingRouter);
 app.use("/api/inventory", requireAuth, inventoryRouter);
+app.use("/api/assets", requireAuth, assetsRouter);
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Endpoint tidak ditemukan" }));
 
