@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { CONDITIONS, conditionClass, fmtDate, fmtTs, saveOpname, useAssets } from './data'
+import { CONDITIONS, conditionClass, errorText, fmtDate, fmtTs, saveOpname, useAssets } from './data'
 import type { Condition, StockOpname } from './data'
 import { Field, inputClass } from './InitialBalanceFormPage'
 import Modal from './Modal'
 
-// Stock opname aset (referensi: branch inventory-assets). Frontend saja, data contoh.
-type FormRow = Omit<StockOpname, 'id' | 'created_at' | 'sumber'> & { id?: number }
+// Stock opname aset (referensi: branch inventory-assets).
+type FormRow = Omit<StockOpname, 'id' | 'timestamp' | 'user_id' | 'sumber'> & { id?: number }
 
 const emptyRow = (): FormRow => ({
   sku_id: '',
@@ -24,6 +24,8 @@ export default function StockOpnamePage() {
   const [cond, setCond] = useState('')
   const [soDate, setSoDate] = useState('')
   const [form, setForm] = useState<FormRow | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
 
   const skuOf = (id: string) => db.sku.find((s) => s.sku_id === id)
   const dates = [...new Set(db.opname.map((r) => r.so_date))].sort().reverse()
@@ -50,11 +52,19 @@ export default function StockOpnamePage() {
         : f,
     )
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!form || !form.sku_id || !form.so_date || !form.location.trim() || !form.pic.trim()) return
-    saveOpname({ ...form, qty: Number(form.qty) })
-    setForm(null)
+    if (saving || !form || !Number.isInteger(form.qty) || form.qty < 0 || !form.sku_id || !form.so_date || !form.location.trim() || !form.pic.trim()) return
+    setSaving(true)
+    setFailed(null)
+    try {
+      await saveOpname({ ...form, qty: Number(form.qty) })
+      setForm(null)
+    } catch (err) {
+      setFailed(errorText(err))
+    } finally {
+      setSaving(false)
+    }
   }
   const set = <K extends keyof FormRow>(k: K, v: FormRow[K]) => setForm((f) => (f ? { ...f, [k]: v } : f))
 
@@ -66,11 +76,13 @@ export default function StockOpnamePage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Stock Opname Aset</h1>
-          <p className="mt-1 text-sm text-slate-500">Data contoh, belum tersambung ke API.</p>
         </div>
         <button
           type="button"
-          onClick={() => setForm(emptyRow())}
+          onClick={() => {
+            setForm(emptyRow())
+            setFailed(null)
+          }}
           className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600"
         >
           + Stock Opname
@@ -138,11 +150,14 @@ export default function StockOpnamePage() {
                   <td className="px-4 py-2.5 text-xs text-slate-500">
                     {r.sumber === 'initial_balance' ? 'Initial Balance' : 'Manual'}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">{fmtTs(r.created_at)}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">{fmtTs(r.timestamp)}</td>
                   <td className="px-4 py-2.5 text-right">
                     <button
                       type="button"
-                      onClick={() => setForm({ ...r })}
+                      onClick={() => {
+                        setForm({ ...r })
+                        setFailed(null)
+                      }}
                       className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100"
                     >
                       Ubah
@@ -195,11 +210,12 @@ export default function StockOpnamePage() {
             </Field>
           </div>
           <Field label="Lokasi" id="location">
-            <input id="location" required className={inputClass()} value={form.location} onChange={(e) => set('location', e.target.value)} />
+            <input id="location" required maxLength={150} className={inputClass()} value={form.location} onChange={(e) => set('location', e.target.value)} />
           </Field>
           <Field label="PIC" id="pic">
-            <input id="pic" required className={inputClass()} value={form.pic} onChange={(e) => set('pic', e.target.value)} />
+            <input id="pic" required maxLength={100} className={inputClass()} value={form.pic} onChange={(e) => set('pic', e.target.value)} />
           </Field>
+          {failed && <p role="alert" className="text-sm text-rose-600">{failed}</p>}
         </Modal>
       )}
     </div>

@@ -15,9 +15,10 @@ interface Props {
   invalid?: boolean
   placeholder?: string
   newLabel?: string
+  maxLength?: number
 }
 
-export default function Combobox({ id, value, onChange, options, invalid, placeholder, newLabel = 'Tambah baru' }: Props) {
+export default function Combobox({ id, value, onChange, options, invalid, placeholder, newLabel = 'Tambah baru', maxLength }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -78,6 +79,7 @@ export default function Combobox({ id, value, onChange, options, invalid, placeh
         name={id}
         value={value}
         placeholder={placeholder}
+        maxLength={maxLength}
         autoComplete="off"
         role="combobox"
         aria-expanded={open}

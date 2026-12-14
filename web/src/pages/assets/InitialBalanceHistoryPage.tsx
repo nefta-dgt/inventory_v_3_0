@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { conditionClass, fmtDate, fmtTs, useAssets } from './data'
 
-// Riwayat Form Initial Balance (referensi: branch inventory-assets). Frontend saja, data contoh.
+// Riwayat Form Initial Balance (referensi: branch inventory-assets).
 export default function InitialBalanceHistoryPage() {
   const db = useAssets()
   const [q, setQ] = useState('')
@@ -13,10 +13,13 @@ export default function InitialBalanceHistoryPage() {
     return a?.sub.find((s) => s.kode === k2)?.nama ?? k2
   }
 
-  const rows = db.opname
-    .filter((o) => o.sumber === 'initial_balance')
-    .map((o) => ({ ...o, sku: db.sku.find((s) => s.sku_id === o.sku_id) }))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+  // Baris dari initial_assets; kondisi dan foto dari stock opname awalnya.
+  const rows = db.initial
+    .map((i) => {
+      const so = db.opname.find((o) => o.sku_id === i.sku_id && o.sumber === 'initial_balance')
+      return { ...i, condition: so?.condition, foto: so?.foto ?? [], sku: db.sku.find((s) => s.sku_id === i.sku_id) }
+    })
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
   const t = q.trim().toLowerCase()
   const filtered = rows.filter((r) =>
     [r.sku_id, r.sku?.item_name, r.location, r.pic, r.condition, namaKat(r.sku?.kategori_1 ?? '')]
@@ -30,7 +33,6 @@ export default function InitialBalanceHistoryPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Riwayat Initial Balance</h1>
-          <p className="mt-1 text-sm text-slate-500">Data contoh, belum tersambung ke API.</p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <input
@@ -57,7 +59,7 @@ export default function InitialBalanceHistoryPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {filtered.map((r) => (
-              <tr key={r.id} className="hover:bg-slate-50">
+              <tr key={r.sku_id} className="hover:bg-slate-50">
                 <td className="px-4 py-2.5 font-mono font-semibold text-amber-700">{r.sku_id}</td>
                 <td className="px-4 py-2.5 text-slate-900">{r.sku?.item_name ?? '-'}</td>
                 <td className="px-4 py-2.5">
@@ -67,11 +69,15 @@ export default function InitialBalanceHistoryPage() {
                   {r.qty} {r.sku?.unit}
                 </td>
                 <td className="px-4 py-2.5">
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${conditionClass[r.condition]}`}>
-                    {r.condition}
-                  </span>
+                  {r.condition ? (
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${conditionClass[r.condition]}`}>
+                      {r.condition}
+                    </span>
+                  ) : (
+                    '-'
+                  )}
                 </td>
-                <td className="px-4 py-2.5">{fmtDate(r.so_date)}</td>
+                <td className="px-4 py-2.5">{fmtDate(r.date)}</td>
                 <td className="px-4 py-2.5">{r.location}</td>
                 <td className="px-4 py-2.5">{r.pic}</td>
                 <td className="px-4 py-2.5">
@@ -87,7 +93,7 @@ export default function InitialBalanceHistoryPage() {
                     </div>
                   )}
                 </td>
-                <td className="px-4 py-2.5 text-slate-500">{fmtTs(r.created_at)}</td>
+                <td className="px-4 py-2.5 text-slate-500">{fmtTs(r.timestamp)}</td>
               </tr>
             ))}
             {filtered.length === 0 && (

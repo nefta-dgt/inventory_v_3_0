@@ -1,28 +1,38 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { fmtTs, saveSku, useAssets } from './data'
+import { errorText, fmtTs, saveSku, useAssets } from './data'
 import type { SkuAsset } from './data'
 import { Field, inputClass } from './InitialBalanceFormPage'
 import Modal from './Modal'
 
 // Daftar SKU aset (referensi: branch inventory-assets). SKU baru dibuat lewat Form Initial Balance.
-// Frontend saja, data contoh.
 export default function SkuAssetListPage() {
   const db = useAssets()
   const [q, setQ] = useState('')
   const [form, setForm] = useState<SkuAsset | null>(null)
+  const [file, setFile] = useState<File | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
 
   const t = q.trim().toLowerCase()
   const rows = db.sku.filter((r) =>
     [r.sku_id, r.item_name, r.serial_number, r.merk, r.remarks].join(' ').toLowerCase().includes(t),
   )
-  const katName = (k1: string) => db.kategori.find((k) => k.kode === k1)?.nama ?? k1
+  const katName = (k1: string | null) => db.kategori.find((k) => k.kode === k1)?.nama ?? k1 ?? '-'
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!form || !form.item_name.trim() || !form.unit.trim()) return
-    saveSku(form)
-    setForm(null)
+    if (saving || !form || !form.item_name?.trim() || !form.unit?.trim()) return
+    setSaving(true)
+    setFailed(null)
+    try {
+      await saveSku(form, file)
+      setForm(null)
+    } catch (err) {
+      setFailed(errorText(err))
+    } finally {
+      setSaving(false)
+    }
   }
   const set = (k: keyof SkuAsset, v: string) => setForm((f) => (f ? { ...f, [k]: v || null } : f))
 
@@ -32,7 +42,7 @@ export default function SkuAssetListPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">SKU Aset</h1>
           <p className="mt-1 text-sm text-slate-500">
-            SKU baru dibuat lewat Form Initial Balance. Data contoh, belum tersambung ke API.
+            SKU baru dibuat lewat Form Initial Balance.
           </p>
         </div>
         <input
@@ -49,6 +59,7 @@ export default function SkuAssetListPage() {
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-4 py-3">SKU ID</th>
+              <th className="px-4 py-3">Foto</th>
               <th className="px-4 py-3">Kategori</th>
               <th className="px-4 py-3">Nama Barang</th>
               <th className="px-4 py-3">Unit</th>
@@ -64,18 +75,25 @@ export default function SkuAssetListPage() {
               <tr key={r.sku_id} className="hover:bg-slate-50">
                 <td className="whitespace-nowrap px-4 py-2.5 font-mono font-semibold text-amber-700">{r.sku_id}</td>
                 <td className="px-4 py-2.5">
-                  {katName(r.kategori_1)} <span className="text-slate-400">/ {r.kategori_2}</span>
+                  {r.foto ? <img src={r.foto} alt={`Foto ${r.item_name}`} className="h-8 w-8 rounded object-cover" /> : '-'}
+                </td>
+                <td className="px-4 py-2.5">
+                  {katName(r.kategori_1)} <span className="text-slate-400">/ {r.kategori_2 ?? '-'}</span>
                 </td>
                 <td className="px-4 py-2.5 text-slate-900">{r.item_name}</td>
                 <td className="px-4 py-2.5">{r.unit}</td>
                 <td className="px-4 py-2.5">{r.serial_number ?? '-'}</td>
                 <td className="px-4 py-2.5">{r.merk ?? '-'}</td>
                 <td className="px-4 py-2.5 text-slate-600">{r.remarks ?? '-'}</td>
-                <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">{fmtTs(r.created_at)}</td>
+                <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">{fmtTs(r.timestamp)}</td>
                 <td className="px-4 py-2.5 text-right">
                   <button
                     type="button"
-                    onClick={() => setForm({ ...r })}
+                    onClick={() => {
+                      setForm({ ...r })
+                      setFile(null)
+                      setFailed(null)
+                    }}
                     className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100"
                   >
                     Ubah
@@ -85,7 +103,7 @@ export default function SkuAssetListPage() {
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={10} className="px-4 py-8 text-center text-slate-500">
                   Tidak ada data
                 </td>
               </tr>
@@ -97,22 +115,48 @@ export default function SkuAssetListPage() {
       {form && (
         <Modal title={`Ubah ${form.sku_id}`} onClose={() => setForm(null)} onSubmit={submit}>
           <Field label="Nama Barang" id="item_name">
-            <input id="item_name" required className={inputClass()} value={form.item_name} onChange={(e) => set('item_name', e.target.value)} />
+            <input id="item_name" required maxLength={150} className={inputClass()} value={form.item_name} onChange={(e) => set('item_name', e.target.value)} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Unit" id="unit">
-              <input id="unit" required className={inputClass()} value={form.unit} onChange={(e) => set('unit', e.target.value)} />
+              <input id="unit" required maxLength={20} className={inputClass()} value={form.unit} onChange={(e) => set('unit', e.target.value)} />
             </Field>
             <Field label="Merk" id="merk">
-              <input id="merk" className={inputClass()} value={form.merk ?? ''} onChange={(e) => set('merk', e.target.value)} />
+              <input id="merk" maxLength={100} className={inputClass()} value={form.merk ?? ''} onChange={(e) => set('merk', e.target.value)} />
             </Field>
           </div>
           <Field label="Serial Number" id="serial_number">
-            <input id="serial_number" className={inputClass()} value={form.serial_number ?? ''} onChange={(e) => set('serial_number', e.target.value)} />
+            <input id="serial_number" maxLength={100} className={inputClass()} value={form.serial_number ?? ''} onChange={(e) => set('serial_number', e.target.value)} />
+          </Field>
+          <Field label="Foto" id="foto">
+            <div className="flex items-center gap-3">
+              {form.foto && <img src={form.foto} alt="Foto aset" className="h-16 w-16 rounded-lg object-cover" />}
+              <input
+                id="foto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="text-sm"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  setFile(file)
+                  set('foto', URL.createObjectURL(file))
+                }}
+              />
+              {form.foto && (
+                <button type="button" onClick={() => {
+                    setFile(null)
+                    set('foto', '')
+                  }} className="text-xs font-medium text-rose-600">
+                  Hapus
+                </button>
+              )}
+            </div>
           </Field>
           <Field label="Keterangan" id="remarks">
             <textarea id="remarks" rows={3} className={inputClass()} value={form.remarks ?? ''} onChange={(e) => set('remarks', e.target.value)} />
           </Field>
+          {failed && <p role="alert" className="text-sm text-rose-600">{failed}</p>}
         </Modal>
       )}
     </div>

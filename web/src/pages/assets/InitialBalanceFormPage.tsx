@@ -4,6 +4,7 @@ import Combobox from './Combobox'
 import {
   CONDITIONS,
   conditionClass,
+  errorText,
   matchKategori,
   previewSku,
   saveInitialBalance,
@@ -13,8 +14,8 @@ import {
 import type { Condition, KodeInfo } from './data'
 
 // Form Initial Balance: SKU baru + stock opname awal (referensi: branch inventory-assets).
-// Frontend saja: data disimpan di memori (lihat data.ts).
 const MAX_FOTO = 5
+const FOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const today = () => new Date().toISOString().slice(0, 10)
 
 const emptyForm = () => ({
@@ -22,6 +23,9 @@ const emptyForm = () => ({
   kategori2: '',
   nama_barang: '',
   unit: 'unit',
+  serial_number: '',
+  merk: '',
+  remarks: '',
   date: today(),
   qty: 1,
   condition: 'Baik' as Condition,
@@ -38,7 +42,9 @@ export const inputClass = (invalid?: boolean) =>
 export default function InitialBalanceFormPage() {
   const db = useAssets()
   const [f, setF] = useState<Form>(emptyForm)
-  const [photos, setPhotos] = useState<string[]>([])
+  const [photos, setPhotos] = useState<{ url: string; file: File }[]>([])
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({})
   const [saved, setSaved] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -61,8 +67,8 @@ export default function InitialBalanceFormPage() {
   }
 
   const addPhotos = (files: FileList | null) => {
-    const list = [...(files ?? [])].filter((file) => file.type.startsWith('image/')).slice(0, MAX_FOTO - photos.length)
-    setPhotos((p) => [...p, ...list.map((file) => URL.createObjectURL(file))])
+    const list = [...(files ?? [])].filter((file) => FOTO_TYPES.includes(file.type)).slice(0, MAX_FOTO - photos.length)
+    setPhotos((p) => [...p, ...list.map((file) => ({ file, url: URL.createObjectURL(file) }))])
     if (fileRef.current) fileRef.current.value = ''
   }
 
@@ -72,13 +78,13 @@ export default function InitialBalanceFormPage() {
     if (!f.kategori2.trim()) e.kategori2 = 'Wajib diisi'
     if (!f.nama_barang.trim()) e.nama_barang = 'Nama barang wajib diisi'
     if (!f.date) e.date = 'Tanggal wajib diisi'
-    if (!(Number(f.qty) >= 0)) e.qty = 'Qty tidak valid'
+    if (!Number.isInteger(Number(f.qty)) || Number(f.qty) <= 0) e.qty = 'Qty harus bilangan bulat lebih dari 0'
     if (!f.location.trim()) e.location = 'Lokasi wajib diisi'
     if (!f.pic.trim()) e.pic = 'PIC wajib diisi'
     return e
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     const errs = validate()
     setErrors(errs)
@@ -86,19 +92,34 @@ export default function InitialBalanceFormPage() {
       document.getElementById(Object.keys(errs)[0])?.focus()
       return
     }
-    const sku = saveInitialBalance({ ...f, qty: Number(f.qty), foto: photos })
-    setF(emptyForm())
-    setPhotos([])
-    setSaved(sku)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (saving) return
+    setSaving(true)
+    setSaved(null)
+    setFailed(null)
+    try {
+      const sku = await saveInitialBalance(
+        { ...f, qty: Number(f.qty) },
+        photos.map((p) => p.file),
+      )
+      photos.forEach((p) => URL.revokeObjectURL(p.url))
+      setF(emptyForm())
+      setPhotos([])
+      setSaved(sku)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      setFailed(errorText(err))
+    } finally {
+      setSaving(false)
+    }
   }
 
   const reset = () => {
-    photos.forEach((u) => URL.revokeObjectURL(u))
+    photos.forEach((p) => URL.revokeObjectURL(p.url))
     setF(emptyForm())
     setPhotos([])
     setErrors({})
     setSaved(null)
+    setFailed(null)
   }
 
   return (
@@ -107,9 +128,6 @@ export default function InitialBalanceFormPage() {
         <h1 className="text-xl font-bold text-slate-900">Form Initial Balance</h1>
         <p className="mt-1 text-sm text-slate-500">
           Mendaftarkan aset yang sudah ada sebelum sistem dipakai: SKU baru sekaligus stock opname awalnya.
-        </p>
-        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Data contoh: belum tersambung ke API. Data hilang saat halaman dimuat ulang.
         </p>
       </div>
 
@@ -139,6 +157,7 @@ export default function InitialBalanceFormPage() {
           <Field label="Kategori I" id="kategori1" tag={preview?.kategori_1} error={errors.kategori1}>
             <Combobox
               id="kategori1"
+              maxLength={100}
               invalid={!!errors.kategori1}
               value={f.kategori1}
               onChange={(v) => set('kategori1', v)}
@@ -148,6 +167,7 @@ export default function InitialBalanceFormPage() {
           <Field label="Kategori II" id="kategori2" tag={preview?.kategori_2} error={errors.kategori2}>
             <Combobox
               id="kategori2"
+              maxLength={100}
               invalid={!!errors.kategori2}
               value={f.kategori2}
               onChange={(v) => set('kategori2', v)}
@@ -158,11 +178,43 @@ export default function InitialBalanceFormPage() {
         <Field label="Nama Barang" id="nama_barang" error={errors.nama_barang}>
           <input
             id="nama_barang"
+            maxLength={150}
             className={inputClass(!!errors.nama_barang)}
             placeholder="cth. Laptop Lenovo ThinkPad E14"
             value={f.nama_barang}
             onChange={(e) => set('nama_barang', e.target.value)}
             autoComplete="off"
+          />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Merk (opsional)" id="merk">
+            <input
+              id="merk"
+              maxLength={100}
+              className={inputClass()}
+              value={f.merk}
+              onChange={(e) => set('merk', e.target.value)}
+              autoComplete="off"
+            />
+          </Field>
+          <Field label="Serial Number (opsional)" id="serial_number">
+            <input
+              id="serial_number"
+              maxLength={100}
+              className={inputClass()}
+              value={f.serial_number}
+              onChange={(e) => set('serial_number', e.target.value)}
+              autoComplete="off"
+            />
+          </Field>
+        </div>
+        <Field label="Keterangan (opsional)" id="remarks">
+          <textarea
+            id="remarks"
+            rows={2}
+            className={inputClass()}
+            value={f.remarks}
+            onChange={(e) => set('remarks', e.target.value)}
           />
         </Field>
         <Field label="Unit">
@@ -201,7 +253,7 @@ export default function InitialBalanceFormPage() {
               <button
                 type="button"
                 aria-label="Kurangi"
-                onClick={() => set('qty', Math.max(0, Number(f.qty) - 1))}
+                onClick={() => set('qty', Math.max(1, Number(f.qty) - 1))}
                 className="rounded-l-lg border border-slate-300 px-3 hover:bg-slate-100"
               >
                 −
@@ -210,7 +262,7 @@ export default function InitialBalanceFormPage() {
                 id="qty"
                 type="number"
                 inputMode="numeric"
-                min={0}
+                min={1}
                 value={f.qty}
                 onChange={(e) => set('qty', e.target.value === '' ? ('' as unknown as number) : Number(e.target.value))}
                 className="w-full border-y border-slate-300 px-3 py-2 text-center text-sm outline-none"
@@ -245,6 +297,7 @@ export default function InitialBalanceFormPage() {
         <Field label="Lokasi" id="location" error={errors.location}>
           <Combobox
             id="location"
+            maxLength={150}
             invalid={!!errors.location}
             value={f.location}
             onChange={(v) => set('location', v)}
@@ -255,6 +308,7 @@ export default function InitialBalanceFormPage() {
         <Field label="PIC" id="pic" error={errors.pic}>
           <input
             id="pic"
+            maxLength={100}
             className={inputClass(!!errors.pic)}
             value={f.pic}
             onChange={(e) => set('pic', e.target.value)}
@@ -263,7 +317,7 @@ export default function InitialBalanceFormPage() {
         </Field>
         <Field label={`Foto (${photos.length}/${MAX_FOTO})`}>
           <div className="flex flex-wrap gap-2">
-            {photos.map((url, i) => (
+            {photos.map(({ url }, i) => (
               <div key={url} className="relative h-20 w-20 overflow-hidden rounded-lg border border-slate-200">
                 <img src={url} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
                 <button
@@ -271,7 +325,7 @@ export default function InitialBalanceFormPage() {
                   aria-label="Hapus foto"
                   onClick={() => {
                     URL.revokeObjectURL(url)
-                    setPhotos((p) => p.filter((x) => x !== url))
+                    setPhotos((p) => p.filter((x) => x.url !== url))
                   }}
                   className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-slate-900/70 text-xs text-white"
                 >
@@ -284,7 +338,7 @@ export default function InitialBalanceFormPage() {
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="image/*"
+                  accept={FOTO_TYPES.join(',')}
                   capture="environment"
                   multiple
                   className="hidden"
@@ -299,6 +353,8 @@ export default function InitialBalanceFormPage() {
         </Field>
       </Card>
 
+      {failed && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{failed}</p>}
+
       <div className="flex justify-end gap-3">
         <button
           type="button"
@@ -307,8 +363,8 @@ export default function InitialBalanceFormPage() {
         >
           Reset
         </button>
-        <button type="submit" className="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-600">
-          Simpan
+        <button type="submit" disabled={saving} className="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-60">
+          {saving ? 'Menyimpan...' : 'Simpan'}
         </button>
       </div>
     </form>

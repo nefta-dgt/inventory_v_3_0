@@ -4,6 +4,7 @@ import { useAuth } from '../auth'
 import { isMenuGroup } from '../menu'
 import type { MenuLink } from '../menu'
 import NotificationBell from '../NotificationBell'
+import { useAssets } from '../pages/assets/data'
 import { menuForSection, sectionOfPath, sections, SWITCH_MENU_PERMISSION } from '../sections'
 import { findActive, SectionSwitcher } from './shared'
 
@@ -25,6 +26,7 @@ const SHORT_LABEL: Record<string, string> = {
 export default function AssetsLayout() {
   const { user, logout, can } = useAuth()
   const { pathname } = useLocation()
+  const { error, loading } = useAssets()
   const [account, setAccount] = useState(false)
 
   const canSwitch = can(SWITCH_MENU_PERMISSION)
@@ -104,6 +106,12 @@ export default function AssetsLayout() {
       </div>
 
       <main className="min-w-0 flex-1 p-4 sm:p-6">
+        {loading && <p className="mb-3 text-sm text-slate-500">Memuat data...</p>}
+        {error && (
+          <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            Gagal memuat data aset: {error}
+          </p>
+        )}
         <Outlet />
       </main>
     </div>
