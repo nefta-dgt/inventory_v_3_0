@@ -148,7 +148,19 @@ export function previewSku(k1Text: string, k2Text: string, s: State = state) {
 
 // ---------- Initial Balance ----------
 
-export interface InitialBalanceInput {
+export const AVAILABILITY = ['In Use', 'Stock', 'Maintenance', 'Disposed'] as const
+export type Availability = (typeof AVAILABILITY)[number]
+
+// Field movement (langkah 3 form): dicatat di assets.movement_assets.
+// Kalau availability "Stock", field-field selain availability tidak perlu diisi/dikirim.
+interface MovementInput {
+  availability: Availability
+  assigned_to?: string
+  movement_qty?: number
+  movement_remarks?: string
+}
+
+export interface InitialBalanceInput extends MovementInput {
   kategori1: string
   kategori2: string
   nama_barang: string
@@ -163,11 +175,38 @@ export interface InitialBalanceInput {
   pic: string
 }
 
-export async function saveInitialBalance(input: InitialBalanceInput, foto: File[]): Promise<string> {
+export interface InitialBalanceExistingInput extends MovementInput {
+  sku_id: string
+  date: string
+  qty: number
+  condition: Condition
+  location: string
+  pic: string
+}
+
+function toFormData(input: object, foto: File[]): FormData {
   const body = new FormData()
-  Object.entries(input).forEach(([k, v]) => body.append(k, String(v)))
+  Object.entries(input).forEach(([k, v]) => {
+    if (v !== undefined) body.append(k, String(v))
+  })
   foto.forEach((f) => body.append('foto', f))
-  const { sku_id } = await api<{ sku_id: string }>('/assets/initial-balance', { method: 'POST', body })
+  return body
+}
+
+export async function saveInitialBalance(input: InitialBalanceInput, foto: File[]): Promise<string> {
+  const { sku_id } = await api<{ sku_id: string }>('/assets/initial-balance', {
+    method: 'POST',
+    body: toFormData(input, foto),
+  })
+  await loadAssets()
+  return sku_id
+}
+
+export async function saveInitialBalanceExisting(input: InitialBalanceExistingInput, foto: File[]): Promise<string> {
+  const { sku_id } = await api<{ sku_id: string }>('/assets/initial-balance/existing', {
+    method: 'POST',
+    body: toFormData(input, foto),
+  })
   await loadAssets()
   return sku_id
 }

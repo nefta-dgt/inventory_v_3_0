@@ -1,6 +1,9 @@
 import type { FormEvent, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 // Modal form sederhana untuk halaman section Assets.
+// Dirender lewat portal ke document.body: halaman yang memakainya (mis. form Initial Balance)
+// sudah berada di dalam <form> sendiri, dan <form> tidak boleh bersarang di dalam <form>.
 export default function Modal({
   title,
   onClose,
@@ -12,7 +15,7 @@ export default function Modal({
   onSubmit: (e: FormEvent) => void
   children: ReactNode
 }) {
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4" onClick={onClose}>
       <form
         onSubmit={onSubmit}
@@ -34,6 +37,7 @@ export default function Modal({
           </button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body,
   )
 }

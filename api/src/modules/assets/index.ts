@@ -21,7 +21,16 @@ const optional = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => v || null);
 const date = z.iso.date();
 const condition = z.enum(["Baik", "Rusak Ringan", "Rusak Berat", "Hilang"]);
+const availability = z.enum(["In Use", "Stock", "Maintenance", "Disposed"]);
 const MAX_INT = 2147483647;
+
+// Availability di form (bahasa Inggris) -> assets.asset_status_enum di database.
+const ASSET_STATUS: Record<z.infer<typeof availability>, string> = {
+  "In Use": "in_use",
+  Stock: "available",
+  Maintenance: "maintenance",
+  Disposed: "gone",
+};
 
 const skuBody = z.object({
   item_name: text(150),
@@ -31,6 +40,16 @@ const skuBody = z.object({
   remarks: optional(2000),
   hapus_foto: z.string().optional(),
 });
+
+// Field Movement (langkah 3 form Initial Stock): dicatat di assets.movement_assets.
+// Kalau availability "Stock", field-field ini tidak perlu diisi (form tidak menampilkannya).
+const movementFields = {
+  availability,
+  assigned_to: optional(100),
+  movement_qty: z.coerce.number().int().positive().max(MAX_INT).optional(),
+  movement_remarks: optional(2000),
+};
+const movementBody = z.object(movementFields);
 
 const hasLetter = text(100).regex(/[A-Za-z0-9]/);
 const initialBody = z.object({
@@ -46,6 +65,17 @@ const initialBody = z.object({
   condition,
   location: text(150),
   pic: text(100),
+  ...movementFields,
+});
+
+const initialExistingBody = z.object({
+  sku_id: text(20),
+  date,
+  qty: z.coerce.number().int().positive().max(MAX_INT),
+  condition,
+  location: text(150),
+  pic: text(100),
+  ...movementFields,
 });
 
 const opnameBody = z.object({
@@ -131,7 +161,35 @@ assetsRouter.get("/initial-balance", view, async (_req, res) => {
   res.json(rows);
 });
 
-// SKU baru, initial_assets, dan stock opname awal disimpan dalam satu transaksi.
+async function insertMovement(
+  c: PoolClient,
+  userId: string,
+  sku_id: string,
+  b: z.infer<typeof movementBody> & { date: string },
+  location: string,
+  cond: z.infer<typeof condition>,
+  fotos: string[],
+) {
+  await c.query(
+    `insert into assets.movement_assets
+       (user_id, sku_id, date, asset_status, location, assigned_to, condition, remarks, qty, foto)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+    [
+      userId,
+      sku_id,
+      b.date,
+      ASSET_STATUS[b.availability],
+      location,
+      b.availability === "In Use" ? b.assigned_to : null,
+      cond,
+      b.movement_remarks,
+      b.movement_qty ?? null,
+      fotos,
+    ],
+  );
+}
+
+// SKU baru, initial_assets, stock opname awal, dan movement awal disimpan dalam satu transaksi.
 assetsRouter.post("/initial-balance", create, upload.array("foto", 5), async (req, res) => {
   const fotos = ((req.files as Express.Multer.File[]) ?? []).map(fotoUrl);
   try {
@@ -158,9 +216,49 @@ assetsRouter.post("/initial-balance", create, upload.array("foto", 5), async (re
          values ($1,$2,$3,$4,$5,$6,$7,$8,'initial_balance')`,
         [id, userId, b.date, b.qty, b.condition, b.location, b.pic, fotos],
       );
+      await insertMovement(c, userId, id, b, b.location, b.condition, fotos);
       return id;
     });
     res.status(201).json({ sku_id });
+  } catch (err) {
+    await Promise.all(fotos.map(removeFile));
+    throw err;
+  }
+});
+
+// Initial stock untuk SKU yang sudah ada (belum pernah di-opname). initial_assets.sku_id adalah
+// primary key, jadi satu SKU hanya boleh punya satu baris initial stock.
+assetsRouter.post("/initial-balance/existing", create, upload.array("foto", 5), async (req, res) => {
+  const fotos = ((req.files as Express.Multer.File[]) ?? []).map(fotoUrl);
+  try {
+    const b = initialExistingBody.parse(req.body);
+    await transaction(async (c) => {
+      const { rows } = await c.query(
+        "select 1 from assets.sku_assets where sku_id = $1 for update",
+        [b.sku_id],
+      );
+      if (!rows[0]) throw Object.assign(new Error("SKU tidak ditemukan"), { status: 404 });
+      const { rowCount } = await c.query(
+        "select 1 from assets.initial_assets where sku_id = $1",
+        [b.sku_id],
+      );
+      if (rowCount) {
+        throw Object.assign(new Error("SKU ini sudah punya initial stock"), { status: 409 });
+      }
+      const userId = req.user!.userId;
+      await c.query(
+        "insert into assets.initial_assets (sku_id, user_id, date, qty, location, pic) values ($1,$2,$3,$4,$5,$6)",
+        [b.sku_id, userId, b.date, b.qty, b.location, b.pic],
+      );
+      await c.query(
+        `insert into assets.stock_opname_assets
+           (sku_id, user_id, so_date, qty, condition, location, pic, foto, sumber)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,'initial_balance')`,
+        [b.sku_id, userId, b.date, b.qty, b.condition, b.location, b.pic, fotos],
+      );
+      await insertMovement(c, userId, b.sku_id, b, b.location, b.condition, fotos);
+    });
+    res.status(201).json({ sku_id: b.sku_id });
   } catch (err) {
     await Promise.all(fotos.map(removeFile));
     throw err;
@@ -206,7 +304,7 @@ assetsRouter.use((err: any, _req: Request, res: Response, next: NextFunction) =>
     return res.status(400).json({ error: "Foto maksimal 5 file, masing-masing 5 MB" });
   }
   if (err?.code === "23503") return res.status(400).json({ error: "SKU tidak ditemukan" });
-  if (err?.status === 400 || err?.status === 404) {
+  if (err?.status === 400 || err?.status === 404 || err?.status === 409) {
     return res.status(err.status).json({ error: err.expose ? "File tidak ditemukan" : err.message });
   }
   next(err);
