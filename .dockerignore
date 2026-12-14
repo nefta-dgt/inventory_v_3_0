@@ -1,0 +1,20 @@
+# Rahasia dan file lokal: jangan pernah masuk image
+.env
+.env.*
+**/.env
+**/.env.*
+.git
+.gitignore
+**/.DS_Store
+
+# Dibangun ulang di dalam image
+node_modules
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+
+# Data lokal dan file yang tidak dipakai runtime
+api/uploads
+docs
+*.md
+.claude
