@@ -1,5 +1,8 @@
 import express from "express";
 import session from "express-session";
+import { existsSync } from "node:fs";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { env } from "./core/env.js";
 import { pool } from "./core/db.js";
 import { authRouter, requireAuth, SESSION_COOKIE } from "./core/auth.js";
@@ -10,6 +13,8 @@ import { assetsRouter } from "./modules/assets/index.js";
 
 const app = express();
 app.disable("x-powered-by");
+// Di belakang proxy HTTPS (Coolify/Traefik): percayai X-Forwarded-Proto, supaya cookie sesi secure terkirim saat diakses lewat HTTPS.
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
 app.use(
   session({
@@ -37,6 +42,18 @@ app.use("/api/inventory", requireAuth, inventoryRouter);
 app.use("/api/assets", requireAuth, assetsRouter);
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Endpoint tidak ditemukan" }));
+
+// Production: web (hasil build web/dist) disajikan server yang sama. Saat pengembangan dilayani Vite.
+const webDist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
+if (env.isProd && existsSync(webDist)) {
+  // redirect: false karena ada route halaman /assets/... yang senama dengan folder hasil build Vite.
+  app.use(express.static(webDist, { index: false, redirect: false }));
+  // Route halaman (tanpa ekstensi) dikirimi index.html supaya reload dan tautan langsung berfungsi.
+  app.use((req, res, next) => {
+    if ((req.method !== "GET" && req.method !== "HEAD") || extname(req.path)) return next();
+    res.sendFile(join(webDist, "index.html"));
+  });
+}
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);
