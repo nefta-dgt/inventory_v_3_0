@@ -78,6 +78,32 @@ const initialExistingBody = z.object({
   ...movementFields,
 });
 
+const parseKeepFoto = (raw: unknown): string[] => {
+  if (typeof raw !== "string" || !raw) return [];
+  const parsed = JSON.parse(raw);
+  return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+};
+
+const initialEditBody = z.object({
+  date,
+  qty: z.coerce.number().int().positive().max(MAX_INT),
+  condition: condition.optional(),
+  location: text(150),
+  pic: text(100),
+  keep_foto: z.string().optional(),
+});
+
+const movementEditBody = z.object({
+  date,
+  asset_status: z.enum(["in_use", "available", "return", "maintenance", "gone"]),
+  location: optional(150),
+  assigned_to: optional(100),
+  condition: condition.nullable().optional(),
+  qty: z.coerce.number().int().positive().max(MAX_INT).nullable().optional(),
+  remarks: optional(2000),
+  keep_foto: z.string().optional(),
+});
+
 const opnameBody = z.object({
   sku_id: text(20),
   so_date: date,
@@ -159,6 +185,140 @@ assetsRouter.get("/initial-balance", view, async (_req, res) => {
     select sku_id, ${TS}, date::text as date, qty, location, pic
     from assets.initial_assets order by sku_id`);
   res.json(rows);
+});
+
+assetsRouter.get("/movement", view, async (_req, res) => {
+  const { rows } = await pool.query(`
+    select id, ${TS}, user_id, sku_id, date::text as date, asset_status, location, assigned_to, condition, remarks, qty, foto
+    from assets.movement_assets order by id desc`);
+  res.json(rows);
+});
+
+assetsRouter.put("/initial-balance/:skuId", edit, upload.array("foto", 5), async (req, res) => {
+  const added = ((req.files as Express.Multer.File[]) ?? []).map(fotoUrl);
+  let removed: string[] = [];
+  try {
+    const skuId = text(20).parse(req.params.skuId);
+    const b = initialEditBody.parse(req.body);
+    const keep = parseKeepFoto(b.keep_foto);
+    removed = await transaction(async (c) => {
+      const { rowCount: movCount } = await c.query(
+        "select 1 from assets.movement_assets where sku_id = $1 limit 1",
+        [skuId],
+      );
+      if (movCount) {
+        throw Object.assign(
+          new Error("Initial balance tidak bisa diubah atau dihapus selama masih ada stock movement untuk SKU ini"),
+          { status: 409 },
+        );
+      }
+      const { rowCount } = await c.query(
+        `update assets.initial_assets
+         set date = $1, qty = $2, location = $3, pic = $4
+         where sku_id = $5`,
+        [b.date, b.qty, b.location, b.pic, skuId],
+      );
+      if (!rowCount) throw Object.assign(new Error("Initial stock tidak ditemukan"), { status: 404 });
+
+      const { rows: soRows } = await c.query<{ foto: string[] }>(
+        "select foto from assets.stock_opname_assets where sku_id = $1 and sumber = 'initial_balance' for update",
+        [skuId],
+      );
+      const prevFotos = soRows.flatMap((r) => r.foto);
+      const kept = prevFotos.filter((f) => keep.includes(f));
+      const nextFotos = [...kept, ...added].slice(0, 5);
+      await c.query(
+        `update assets.stock_opname_assets
+         set so_date = $1, qty = $2, location = $3, pic = $4, condition = coalesce($5, condition), foto = $6
+         where sku_id = $7 and sumber = 'initial_balance'`,
+        [b.date, b.qty, b.location, b.pic, b.condition ?? null, nextFotos, skuId],
+      );
+      return prevFotos.filter((f) => !nextFotos.includes(f));
+    });
+  } catch (err) {
+    await Promise.all(added.map(removeFile));
+    throw err;
+  }
+  await Promise.all(removed.map(removeIfUnused));
+  res.json({ ok: true });
+});
+
+assetsRouter.delete("/initial-balance/:skuId", edit, async (req, res) => {
+  const skuId = text(20).parse(req.params.skuId);
+  const fotos = await transaction(async (c) => {
+    const { rowCount: movCount } = await c.query(
+      "select 1 from assets.movement_assets where sku_id = $1 limit 1",
+      [skuId],
+    );
+    if (movCount) {
+      throw Object.assign(
+        new Error("Initial balance tidak bisa diubah atau dihapus selama masih ada stock movement untuk SKU ini"),
+        { status: 409 },
+      );
+    }
+    const { rowCount } = await c.query("delete from assets.initial_assets where sku_id = $1", [skuId]);
+    if (!rowCount) throw Object.assign(new Error("Initial stock tidak ditemukan"), { status: 404 });
+    const { rows } = await c.query<{ foto: string[] }>(
+      "delete from assets.stock_opname_assets where sku_id = $1 and sumber = 'initial_balance' returning foto",
+      [skuId],
+    );
+    return rows.flatMap((r) => r.foto);
+  });
+  await Promise.all(fotos.map(removeIfUnused));
+  res.json({ ok: true });
+});
+
+assetsRouter.put("/movement/:id", edit, upload.array("foto", 5), async (req, res) => {
+  const added = ((req.files as Express.Multer.File[]) ?? []).map(fotoUrl);
+  let removed: string[] = [];
+  try {
+    const id = z.coerce.number().int().positive().max(MAX_INT).parse(req.params.id);
+    const b = movementEditBody.parse(req.body);
+    const keep = parseKeepFoto(b.keep_foto);
+    removed = await transaction(async (c) => {
+      const { rows } = await c.query<{ foto: string[] }>(
+        "select foto from assets.movement_assets where id = $1 for update",
+        [id],
+      );
+      if (!rows[0]) throw Object.assign(new Error("Data movement tidak ditemukan"), { status: 404 });
+      const prevFotos = rows[0].foto;
+      const kept = prevFotos.filter((f) => keep.includes(f));
+      const nextFotos = [...kept, ...added].slice(0, 5);
+      await c.query(
+        `update assets.movement_assets
+         set date = $1, asset_status = $2, location = $3, assigned_to = $4, condition = $5, qty = $6, remarks = $7, foto = $8
+         where id = $9`,
+        [
+          b.date,
+          b.asset_status,
+          b.location,
+          b.assigned_to,
+          b.condition ?? null,
+          b.qty ?? null,
+          b.remarks,
+          nextFotos,
+          id,
+        ],
+      );
+      return prevFotos.filter((f) => !nextFotos.includes(f));
+    });
+  } catch (err) {
+    await Promise.all(added.map(removeFile));
+    throw err;
+  }
+  await Promise.all(removed.map(removeIfUnused));
+  res.json({ ok: true });
+});
+
+assetsRouter.delete("/movement/:id", edit, async (req, res) => {
+  const id = z.coerce.number().int().positive().max(MAX_INT).parse(req.params.id);
+  const { rows } = await pool.query<{ foto: string[] }>(
+    "delete from assets.movement_assets where id = $1 returning foto",
+    [id],
+  );
+  if (!rows[0]) return res.status(404).json({ error: "Data movement tidak ditemukan" });
+  await Promise.all(rows[0].foto.map(removeIfUnused));
+  res.json({ ok: true });
 });
 
 async function insertMovement(
