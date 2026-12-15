@@ -32,7 +32,8 @@ export const removeFile = (url: string) => unlink(join(UPLOAD_DIR, basename(url)
 export async function removeIfUnused(url: string) {
   const { rows } = await pool.query<{ used: boolean }>(
     `select exists (select 1 from assets.sku_assets where foto = $1)
-         or exists (select 1 from assets.stock_opname_assets where $1 = any(foto)) as used`,
+         or exists (select 1 from assets.stock_opname_assets where $1 = any(foto))
+         or exists (select 1 from assets.movement_assets where $1 = any(foto)) as used`,
     [url],
   );
   if (!rows[0].used) await removeFile(url);

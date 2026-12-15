@@ -52,16 +52,34 @@ export interface StockOpname {
   sumber: 'initial_balance' | 'manual'
 }
 
+export type AssetStatus = 'in_use' | 'available' | 'return' | 'maintenance' | 'gone'
+
+export interface MovementAsset {
+  id: number
+  timestamp: string
+  user_id: string | null
+  sku_id: string
+  date: string
+  asset_status: AssetStatus
+  location: string | null
+  assigned_to: string | null
+  condition: Condition | null
+  remarks: string | null
+  qty: number | null
+  foto: string[]
+}
+
 interface State {
   kategori: Kategori1[]
   sku: SkuAsset[]
   initial: InitialAsset[]
   opname: StockOpname[]
+  movement: MovementAsset[]
   loading: boolean
   error: string | null
 }
 
-let state: State = { kategori: [], sku: [], initial: [], opname: [], loading: true, error: null }
+let state: State = { kategori: [], sku: [], initial: [], opname: [], movement: [], loading: true, error: null }
 const listeners = new Set<() => void>()
 
 function setState(next: State) {
@@ -71,13 +89,14 @@ function setState(next: State) {
 
 export async function loadAssets() {
   try {
-    const [kategori, sku, initial, opname] = await Promise.all([
+    const [kategori, sku, initial, opname, movement] = await Promise.all([
       api<Kategori1[]>('/assets/kategori'),
       api<SkuAsset[]>('/assets/sku'),
       api<InitialAsset[]>('/assets/initial-balance'),
       api<StockOpname[]>('/assets/stock-opname'),
+      api<MovementAsset[]>('/assets/movement'),
     ])
-    setState({ kategori, sku, initial, opname, loading: false, error: null })
+    setState({ kategori, sku, initial, opname, movement, loading: false, error: null })
   } catch (e) {
     setState({ ...state, loading: false, error: errorText(e) })
   }
@@ -211,6 +230,61 @@ export async function saveInitialBalanceExisting(input: InitialBalanceExistingIn
   return sku_id
 }
 
+export async function updateInitialBalance(
+  skuId: string,
+  input: { date: string; qty: number; condition?: Condition; location: string; pic: string },
+  keepFoto: string[],
+  newFoto: File[],
+) {
+  const body = toFormData({ ...input, keep_foto: JSON.stringify(keepFoto) }, newFoto)
+  await api(`/assets/initial-balance/${encodeURIComponent(skuId)}`, {
+    method: 'PUT',
+    body,
+  })
+  await loadAssets()
+}
+
+export async function deleteInitialBalance(skuId: string) {
+  await api(`/assets/initial-balance/${encodeURIComponent(skuId)}`, { method: 'DELETE' })
+  await loadAssets()
+}
+
+export async function updateMovement(
+  id: number,
+  input: {
+    date: string
+    asset_status: AssetStatus
+    location: string | null
+    assigned_to: string | null
+    condition: Condition | null
+    qty: number | null
+    remarks: string | null
+  },
+  keepFoto: string[],
+  newFoto: File[],
+) {
+  const body = new FormData()
+  body.append('date', input.date)
+  body.append('asset_status', input.asset_status)
+  if (input.location) body.append('location', input.location)
+  if (input.assigned_to) body.append('assigned_to', input.assigned_to)
+  if (input.condition) body.append('condition', input.condition)
+  if (input.qty != null) body.append('qty', String(input.qty))
+  if (input.remarks) body.append('remarks', input.remarks)
+  body.append('keep_foto', JSON.stringify(keepFoto))
+  newFoto.forEach((f) => body.append('foto', f))
+  await api(`/assets/movement/${id}`, {
+    method: 'PUT',
+    body,
+  })
+  await loadAssets()
+}
+
+export async function deleteMovement(id: number) {
+  await api(`/assets/movement/${id}`, { method: 'DELETE' })
+  await loadAssets()
+}
+
 // ---------- SKU dan Stock Opname ----------
 
 // foto: file baru. row.foto kosong tanpa file baru berarti foto dihapus.
@@ -245,4 +319,20 @@ export const conditionClass: Record<Condition, string> = {
   'Rusak Ringan': 'bg-amber-50 text-amber-700 ring-amber-200',
   'Rusak Berat': 'bg-rose-50 text-rose-700 ring-rose-200',
   Hilang: 'bg-slate-100 text-slate-600 ring-slate-200',
+}
+
+export const assetStatusLabel: Record<AssetStatus, string> = {
+  in_use: 'In Use',
+  available: 'Stock',
+  return: 'Return',
+  maintenance: 'Maintenance',
+  gone: 'Disposed',
+}
+
+export const assetStatusClass: Record<AssetStatus, string> = {
+  in_use: 'bg-sky-50 text-sky-700 ring-sky-200',
+  available: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  return: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+  maintenance: 'bg-amber-50 text-amber-700 ring-amber-200',
+  gone: 'bg-slate-100 text-slate-600 ring-slate-200',
 }

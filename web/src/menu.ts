@@ -49,12 +49,11 @@ export const menu: MenuEntry[] = [
   {
     label: 'Initial Balance',
     children: [
-      { label: 'Form Initial Balance', path: '/assets/initial-balance', permission: 'asset:create' },
-      { label: 'Riwayat', path: '/assets/initial-balance/history', permission: 'asset:view' },
+      { label: 'Initial Stock', path: '/assets/initial-balance', permission: 'asset:create' },
+      { label: 'Assets Movement', path: '/assets/initial-balance/history', permission: 'asset:view' },
     ],
   },
-  { label: 'SKU Aset', path: '/assets/sku', permission: 'asset:view' },
-  { label: 'Stock Opname Aset', path: '/assets/stock-opname', permission: 'asset:view' },
+  { label: 'SKU Assets', path: '/assets/sku', permission: 'asset:view' },
 ]
 
 // Semua link (diratakan), dipakai App.tsx untuk membuat Route dan untuk redirect index.
