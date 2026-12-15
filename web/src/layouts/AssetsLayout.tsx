@@ -18,10 +18,7 @@ const sectionLinks: MenuLink[] = menuForSection(SECTION)
   .filter((l) => sectionOfPath(l.path)?.key === SECTION)
 
 // Label pendek untuk layar HP supaya semua tab muat dalam satu baris.
-const SHORT_LABEL: Record<string, string> = {
-  'Form Initial Balance': 'Form',
-  'Stock Opname Aset': 'Opname',
-}
+const SHORT_LABEL: Record<string, string> = {}
 
 export default function AssetsLayout() {
   const { user, logout, can } = useAuth()
