@@ -17,6 +17,7 @@ Di skema `inventory`, nama tabel dan kolom staging sama dengan live, kecuali emp
 | 2026-11-28 | Semua | Mengisi keterangan live; mencatat empat tabel `tool*` yang hanya ada di live | Hasil pengecekan database live |
 | 2026-11-28 | Semua | Menambah status staging dan live per kolom, serta daftar kolom yang hanya ada di database; struktur ERD tidak berubah | Permintaan pemilik project |
 | 2026-12-20 | purchase_request, purchase_request_detail | Menambah pr_no, warehouse_id, purpose, sku_id, objects; pr_id memakai UUID | Disesuaikan dengan form PR; disetujui pemilik project |
+| 2026-12-20 | purchase_request, purchase_request_detail | Struktur header diubah (request_by, requested_department, purchase_purpose, remarks, pr_no, status selalu received); origin, pic, decided_by, decided_at, warehouse_id, fulfilment_status dihapus; tabel dibuat di staging | Permintaan pemilik project |
 
 
 ## Diagram relasi
@@ -44,55 +45,49 @@ erDiagram
 ## Daftar nilai (enum)
 
 - **Purchase Category List:** `Rental`, `Manufacture`, `Office`
-- **Origin List:** `PO_first`, `GRD_first`
+- **Requested Department List:** `inventory`, `machining`, `maintenance`, `other`
 - **Purchase Type List:** `Debt`, `Cash`, `Temporary Debt`
-- **Request Status List:** `pending`, `approved`, `declined`, `cancelled`
+- **Request Status List:** `received` (sementara)
 - **Line Status List:** `active`, `cancelled`
 
 ## Purchase Request
 
 ### purchase_request
 
-**Staging:** Belum ada · **Live:** Belum ada
+**Staging:** Ada · **Live:** Belum ada
 
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
-| PK | pr_id | Belum ada | Belum ada |
-|  | created_at | Belum ada | Belum ada |
-| FK | user_id | Belum ada | Belum ada |
-|  | date (date) | Belum ada | Belum ada |
-|  | origin (enum, planned) | Belum ada | Belum ada |
-|  | pic (varchar) | Belum ada | Belum ada |
-|  | status (enum) | Belum ada | Belum ada |
-| FK | decided_by | Belum ada | Belum ada |
-|  | decided_at | Belum ada | Belum ada |
-|  | remarks (nullable) | Belum ada | Belum ada |
-|  | fulfilment_status (derived) | Belum ada | Belum ada |
-| | pr_no (varchar, unique) | Belum ada | Belum ada |
-| FK | warehouse_id | Belum ada | Belum ada |
-| | purpose (nullable) | Belum ada | Belum ada |
+| PK | pr_id (uuid) | Ada | Belum ada |
+|  | pr_no (varchar, unique) | Ada | Belum ada |
+|  | created_at | Ada | Belum ada |
+| FK | user_id | Ada | Belum ada |
+|  | date (date) | Ada | Belum ada |
+|  | request_by (varchar) | Ada | Belum ada |
+|  | requested_department (enum) | Ada | Belum ada |
+|  | purchase_purpose (nullable) | Ada | Belum ada |
+|  | remarks (nullable) | Ada | Belum ada |
+|  | status (derived) | Ada | Belum ada |
 
-**Catatan:** status overwritten on change; history is in change_log pic may be "nobody / unknown" pending editable; after approval no edits, only cancel fulfilment: not_ordered, ordered, awaiting_po, partially_received, received, over (active lines only)
+**Catatan:** status untuk saat ini selalu `received` (generated column) sampai revisi berikutnya
 
 ### purchase_request_detail
 
-**Staging:** Belum ada · **Live:** Belum ada
+**Staging:** Ada · **Live:** Belum ada
 
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
-| PK | prd_id | Belum ada | Belum ada |
-| FK | pr_id | Belum ada | Belum ada |
-|  | item_description (varchar) | Belum ada | Belum ada |
-|  | qty (num 14,3) | Belum ada | Belum ada |
-|  | unit (varchar) | Belum ada | Belum ada |
-|  | remarks (nullable) | Belum ada | Belum ada |
-|  | status (enum) | Belum ada | Belum ada |
-|  | ordered_qty (derived) | Belum ada | Belum ada |
-|  | received_qty (derived) | Belum ada | Belum ada |
-| FK | sku_id (nullable) | Belum ada | Belum ada |
-| | objects (daftar teks) | Belum ada | Belum ada |
+| PK | prd_id (uuid) | Ada | Belum ada |
+| FK | pr_id | Ada | Belum ada |
+| FK | sku_id (nullable) | Ada | Belum ada |
+|  | item_description (varchar) | Ada | Belum ada |
+|  | qty (num 14,3) | Ada | Belum ada |
+|  | unit (varchar) | Ada | Belum ada |
+|  | objects (daftar teks) | Ada | Belum ada |
+|  | remarks (nullable) | Ada | Belum ada |
+|  | status (enum) | Ada | Belum ada |
 
-**Catatan:** status: active or cancelled. A line can be cancelled only when no POD or GRD is under it. All lines cancelled = header cancelled. Header stays approved when only some lines are cancelled
+**Catatan:** status: active or cancelled. ordered_qty dan received_qty (turunan) belum dibuat di database
 
 ### change_log (still being considered)
 
@@ -111,7 +106,7 @@ erDiagram
 |  | changed_at | Belum ada | Belum ada |
 |  | reason | Belum ada | Belum ada |
 
-**Catatan:** action: status_change, edit, cancel, void logs request status and line cancels, origin and PIC edits, PO vendor edits, voids. Append-only
+**Catatan:** action: status_change, edit, cancel, void logs request status and line cancels, PO vendor edits, voids. Append-only
 
 ## Purchase Order
 
