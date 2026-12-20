@@ -16,6 +16,7 @@ Di skema `inventory`, nama tabel dan kolom staging sama dengan live, kecuali emp
 | 2026-11-28 | Semua | Menambah keterangan keberadaan tiap tabel di staging dan live; struktur ERD tidak berubah | Keputusan: tabel lama dipakai ulang, disesuaikan sesuai plan |
 | 2026-11-28 | Semua | Mengisi keterangan live; mencatat empat tabel `tool*` yang hanya ada di live | Hasil pengecekan database live |
 | 2026-11-28 | Semua | Menambah status staging dan live per kolom, serta daftar kolom yang hanya ada di database; struktur ERD tidak berubah | Permintaan pemilik project |
+| 2026-12-20 | purchase_request, purchase_request_detail | Menambah pr_no, warehouse_id, purpose, sku_id, objects; pr_id memakai UUID | Disesuaikan dengan form PR; disetujui pemilik project |
 
 
 ## Diagram relasi
@@ -67,6 +68,9 @@ erDiagram
 |  | decided_at | Belum ada | Belum ada |
 |  | remarks (nullable) | Belum ada | Belum ada |
 |  | fulfilment_status (derived) | Belum ada | Belum ada |
+| | pr_no (varchar, unique) | Belum ada | Belum ada |
+| FK | warehouse_id | Belum ada | Belum ada |
+| | purpose (nullable) | Belum ada | Belum ada |
 
 **Catatan:** status overwritten on change; history is in change_log pic may be "nobody / unknown" pending editable; after approval no edits, only cancel fulfilment: not_ordered, ordered, awaiting_po, partially_received, received, over (active lines only)
 
@@ -85,6 +89,8 @@ erDiagram
 |  | status (enum) | Belum ada | Belum ada |
 |  | ordered_qty (derived) | Belum ada | Belum ada |
 |  | received_qty (derived) | Belum ada | Belum ada |
+| FK | sku_id (nullable) | Belum ada | Belum ada |
+| | objects (daftar teks) | Belum ada | Belum ada |
 
 **Catatan:** status: active or cancelled. A line can be cancelled only when no POD or GRD is under it. All lines cancelled = header cancelled. Header stays approved when only some lines are cancelled
 
