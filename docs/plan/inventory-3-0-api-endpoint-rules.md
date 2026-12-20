@@ -100,8 +100,13 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 | GET | `/api/notifications` | login | daftar notifikasi untuk izin yang dimiliki user (maks. 30, terbaru dulu) |
 | POST | `/api/notifications/:id/read` | login | tandai satu notifikasi sudah dibaca |
 | POST | `/api/notifications/read-all` | login | tandai semua notifikasi milik user (sesuai izin) sudah dibaca |
-| POST | `/api/notifications/simulate-pr` | `purchase_request:create` atau `purchase_order:view` | dipanggil saat PR disetujui (tombol Approve di halaman Purchase Request) untuk memberi tahu pemegang izin PO. Masih bernama "simulate" karena PR belum tersambung ke API/database sungguhan (data contoh, lihat `web/src/pages/purchase-request/data.ts`); body `{ pr_number?, requested_by?, po_id? }` |
+| POST | `/api/notifications/simulate-pr` | `purchase_request:create` atau `purchase_order:view` | tidak lagi dipanggil web sejak 2026-12-20 (PR belum punya alur approve); body `{ pr_number?, requested_by?, po_id? }` |
 | GET | `/api/purchasing/vendors` | `master_data:view` | daftar vendor aktif, bisa difilter `?q=` (nama/kode/kontak) |
+| GET | `/api/purchasing/purchase-requests` | `purchase_request:view` | daftar PR; tanpa izin approve hanya milik sendiri |
+| GET | `/api/purchasing/purchase-requests/form-options` | `purchase_request:create` | SKU aktif dan departemen |
+| GET | `/api/purchasing/purchase-requests/:id` | `purchase_request:view` | detail PR; `id` berupa UUID |
+| POST | `/api/purchasing/purchase-requests` | `purchase_request:create` | buat PR beserta barisnya; 201 |
+| PATCH | `/api/purchasing/purchase-requests/:id` | `purchase_request:edit` | hanya pembuat; baris yang hilang ditandai cancelled |
 
 ## 10. Draft endpoint ke izin (nama rute bisa berubah)
 
@@ -126,3 +131,4 @@ Daftar lengkap kunci izin: `api/src/core/permissions.ts` dan catatan `INVENTORY-
 | 2026-12-01 | Tambah modul Notifikasi (dummy/demo, menunggu modul Purchase Request sungguhan): `GET /notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all`, `POST /notifications/simulate-pr`. Notifikasi ditargetkan lewat kunci izin penerima (`recipient_permission`), bukan `user_id`, karena belum ada penugasan per-user. Tabel baru `inventory.notification` (id format `NOTIF-000001`, lihat pengecualian di bagian 4) dengan FK opsional ke `purchase_order.po_id`. Tidak ada kunci izin baru. |
 | 2026-12-02 | `POST /notifications/simulate-pr` disambungkan ke tombol Approve sungguhan di halaman Purchase Request (menerima `pr_number`/`requested_by` asli), menggantikan tombol demo terpisah yang dihapus. Tambah `GET /vendors` (`master_data:view`, izin lama, bukan kunci baru) untuk menu Vendor baru di sidebar (grup "Purchase Order": Purchase Request, Purchase Order, Vendor). |
 | 2026-12-09 | Endpoint dipisah per section: `/api/purchasing/*` dan `/api/inventory/*` (satu server, satu root `/api`). Path lama `/api/purchase-orders*` dan `/api/vendors` dipindah ke `/api/purchasing/purchase-orders*` dan `/api/purchasing/vendors`; path lama kini 404. Kode API disusun ulang: `core/` (env, db, ids, auth, permissions), `modules/common/` (notifications), `modules/purchasing/`, `modules/inventory/` (router kosong). Auth dan notifications tidak berubah. Tidak ada kunci izin baru. |
+| 2026-12-20 | Tambah modul Purchase Request (daftar, form-options, detail, buat, ubah). Web tidak lagi memanggil `POST /notifications/simulate-pr`. Tidak ada kunci izin baru. |

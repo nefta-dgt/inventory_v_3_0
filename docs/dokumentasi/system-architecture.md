@@ -44,6 +44,7 @@ modules/
     index.ts              router gabungan section purchasing
     purchaseOrders.ts     Purchase Order
     vendors.ts            Vendor
+    purchaseRequests.ts   Purchase Request
   inventory/
     index.ts              router section inventory (belum ada endpoint)
 ```
@@ -53,7 +54,7 @@ modules/
 | Prefix | Section | Isi saat ini | Rencana |
 |---|---|---|---|
 | `/api` | umum | health, login, logout, me, notifications | |
-| `/api/purchasing` | purchasing | purchase-orders, vendors | purchase-requests |
+| `/api/purchasing` | purchasing | purchase-orders, vendors, purchase-requests | |
 | `/api/inventory` | inventory | (kosong) | barang, stok, mutasi, gudang, penerimaan barang (goods-received) |
 
 Alur sebuah request, contoh daftar PO:
@@ -117,7 +118,7 @@ NotificationBell.tsx      lonceng notifikasi
 assets/                   gambar (latar halaman pilih bagian)
 pages/
   PilihBagianPage.tsx     halaman /menu
-  purchase-request/       (frontend saja, data contoh; belum ada endpoint)
+  purchase-request/       (tersambung ke /api/purchasing/purchase-requests)
   purchase-order/
   vendor/
 ```

@@ -18,6 +18,7 @@ Di skema `inventory`, nama tabel dan kolom staging sama dengan live, kecuali emp
 | 2026-11-28 | Semua | Menambah status staging dan live per kolom, serta daftar kolom yang hanya ada di database; struktur ERD tidak berubah | Permintaan pemilik project |
 | 2026-12-20 | purchase_request, purchase_request_detail | Menambah pr_no, warehouse_id, purpose, sku_id, objects; pr_id memakai UUID | Disesuaikan dengan form PR; disetujui pemilik project |
 | 2026-12-20 | purchase_request, purchase_request_detail | Struktur header diubah (request_by, requested_department, purchase_purpose, remarks, pr_no, status selalu received); origin, pic, decided_by, decided_at, warehouse_id, fulfilment_status dihapus; tabel dibuat di staging | Permintaan pemilik project |
+| 2026-12-20 | purchase_request, purchase_request_detail | request_by dan requested_department dipindah dari header ke detail (sudah diterapkan di staging lewat migrasi 007) | Permintaan pemilik project |
 
 
 ## Diagram relasi
@@ -63,8 +64,6 @@ erDiagram
 |  | created_at | Ada | Belum ada |
 | FK | user_id | Ada | Belum ada |
 |  | date (date) | Ada | Belum ada |
-|  | request_by (varchar) | Ada | Belum ada |
-|  | requested_department (enum) | Ada | Belum ada |
 |  | purchase_purpose (nullable) | Ada | Belum ada |
 |  | remarks (nullable) | Ada | Belum ada |
 |  | status (derived) | Ada | Belum ada |
@@ -86,8 +85,10 @@ erDiagram
 |  | objects (daftar teks) | Ada | Belum ada |
 |  | remarks (nullable) | Ada | Belum ada |
 |  | status (enum) | Ada | Belum ada |
+|  | request_by (varchar) | Ada | Belum ada |
+|  | requested_department (enum) | Ada | Belum ada |
 
-**Catatan:** status: active or cancelled. ordered_qty dan received_qty (turunan) belum dibuat di database
+**Catatan:** status: active or cancelled. ordered_qty dan received_qty (turunan) belum dibuat di database. request_by dan requested_department dipindah dari header (migrasi 007)
 
 ### change_log (still being considered)
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { STATUS_LABEL } from './data'
-import type { PurchaseRequest, Status } from './data'
+import { departmentLabel, unique } from './data'
+import type { PurchaseRequest } from './data'
 import { btn, card, columnHead, formatDate, input, StatusPill } from './ui'
 
 interface Props {
@@ -13,15 +13,14 @@ interface Props {
   onCreate: () => void
 }
 
-const EMPTY = { q: '', id: '', pic: '', sku: '', creator: '', from: '', to: '' }
+const EMPTY = { q: '', id: '', requestBy: '', sku: '', creator: '', from: '', to: '' }
 type Filters = typeof EMPTY
 const FIELDS: { key: keyof Filters; label: string; placeholder?: string; type?: string }[] = [
-  { key: 'q', label: 'Kata kunci', placeholder: 'Nomor, PIC, SKU, atau nama barang' },
-  { key: 'id', label: 'PR-id', placeholder: 'mis. PR-10' },
-  { key: 'pic', label: 'PIC', placeholder: 'mis. Budi' },
-  { key: 'sku', label: 'SKU', placeholder: 'mis. BRG-0001' },
+  { key: 'q', label: 'Kata kunci', placeholder: 'Nomor, peminta, SKU, atau nama barang' },
+  { key: 'id', label: 'PR-id', placeholder: 'mis. PR-000001' },
+  { key: 'requestBy', label: 'Request By', placeholder: 'mis. Budi' },
+  { key: 'sku', label: 'SKU', placeholder: 'Kode SKU' },
 ]
-const DOT: Record<Status, string> = { pending: 'bg-amber-500', approved: 'bg-green-600', declined: 'bg-red-600', cancelled: 'bg-slate-400' }
 const has = (text: string, q: string) => text.toLowerCase().includes(q.trim().toLowerCase())
 
 // Pengganti <select>: daftar pilihan bawaan sistem tidak bisa diberi gaya
@@ -66,7 +65,6 @@ export default function RequestList({ requests, isAdmin, selected, renderDetail,
   const [filters, setFilters] = useState<Filters>(EMPTY) // yang sudah diterapkan
   const [draft, setDraft] = useState<Filters>(EMPTY) // isi popover
   const [open, setOpen] = useState(false)
-  const [filter, setFilter] = useState<Status | 'semua'>('semua')
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -86,14 +84,12 @@ export default function RequestList({ requests, isAdmin, selected, renderDetail,
     setDraft(next)
   }
   const tags = [...FIELDS, { key: 'creator' as const, label: 'Pembuat' }, { key: 'from' as const, label: 'Dari' }, { key: 'to' as const, label: 'Sampai' }].filter((f) => filters[f.key].trim())
-  const pendingCount = requests.filter((r) => r.status === 'pending').length
 
   const rows = requests.filter(
     (r) =>
-      (filter === 'semua' || r.status === filter) &&
-      has([r.no, r.user, r.pic, r.warehouse, r.purpose, ...r.items.flatMap((i) => [i.sku, i.name, i.remarks, ...i.objects])].join(' '), filters.q) &&
+      has([r.no, r.user, r.purpose, r.remarks, ...r.items.flatMap((i) => [i.sku, i.name, i.remarks, i.requestBy, i.department])].join(' '), filters.q) &&
       has(r.no, filters.id) &&
-      has(r.pic, filters.pic) &&
+      (!filters.requestBy.trim() || r.items.some((i) => has(i.requestBy, filters.requestBy))) &&
       (!filters.sku.trim() || r.items.some((i) => has(i.sku, filters.sku))) &&
       (!filters.creator || r.user === filters.creator) &&
       (!filters.from || r.date >= filters.from) &&
@@ -109,17 +105,7 @@ export default function RequestList({ requests, isAdmin, selected, renderDetail,
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-semibold leading-tight">Purchase Request</h1>
-          <p className="text-sm text-slate-500">
-            {!isAdmin ? (
-              `${pendingCount} request Anda masih pending`
-            ) : pendingCount > 0 ? (
-              <>
-                <b className="font-semibold text-amber-700">{pendingCount} permintaan</b> menunggu persetujuan
-              </>
-            ) : (
-              'Tidak ada permintaan yang menunggu persetujuan'
-            )}
-          </p>
+          <p className="text-sm text-slate-500">{requests.length} request{isAdmin ? '' : ' Anda'}</p>
         </div>
 
         <div ref={box} className="relative">
@@ -198,22 +184,6 @@ export default function RequestList({ requests, isAdmin, selected, renderDetail,
       </div>
 
       <div className="sticky top-14 z-[5] -mx-1 space-y-2 bg-slate-50 px-1 py-1 md:static">
-        <div className="flex gap-2 overflow-x-auto">
-          {(['semua', 'pending', 'approved', 'declined', 'cancelled'] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={filter === s}
-              onClick={() => setFilter(s)}
-              className={`flex shrink-0 items-center rounded-full border px-3.5 py-1.5 text-sm ${
-                filter === s ? 'border-slate-400 bg-slate-200 font-medium' : 'border-slate-300 bg-white hover:bg-slate-100'
-              }`}
-            >
-              {s !== 'semua' && <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${DOT[s]}`} />}
-              {s === 'semua' ? 'Semua' : STATUS_LABEL[s]} {requests.filter((r) => s === 'semua' || r.status === s).length}
-            </button>
-          ))}
-        </div>
         {tags.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             Filter aktif:
@@ -251,13 +221,13 @@ export default function RequestList({ requests, isAdmin, selected, renderDetail,
                   >
                     <span className="flex justify-between gap-2">
                       <span className="min-w-0 truncate">
-                        <b>{r.no}</b> · {r.warehouse}
+                        <b>{r.no}</b> · {unique(r.items.map((i) => departmentLabel(i.department)))}
                       </span>
                       <StatusPill status={r.status} />
                     </span>
                     <span className="block truncate">{r.purpose || '—'}</span>
                     <span className={`block truncate ${on ? 'text-slate-600' : 'text-slate-500'}`}>
-                      {formatDate(r.date)} · {r.pic}
+                      {formatDate(r.date)} · {unique(r.items.map((i) => i.requestBy))}
                     </span>
                   </button>
                 </li>
@@ -274,7 +244,7 @@ export default function RequestList({ requests, isAdmin, selected, renderDetail,
           <button key={r.no} type="button" onClick={() => onOpen(r.no)} className={`${card} block w-full text-left text-sm`}>
             <span className="flex justify-between gap-2">
               <span className="min-w-0 truncate">
-                <b>{r.no}</b> · {r.warehouse}
+                <b>{r.no}</b> · {unique(r.items.map((i) => departmentLabel(i.department)))}
               </span>
               <StatusPill status={r.status} />
             </span>
@@ -283,7 +253,7 @@ export default function RequestList({ requests, isAdmin, selected, renderDetail,
               {r.items.length > 1 && <span className="text-slate-500"> +{r.items.length - 1} lainnya</span>}
             </span>
             {r.items[0].remarks && <span className="block">Ket: {r.items[0].remarks}</span>}
-            <span className="block text-slate-500">{r.user} · {r.pic} · {formatDate(r.date)}</span>
+            <span className="block text-slate-500">{r.user} · {unique(r.items.map((i) => i.requestBy))} · {formatDate(r.date)}</span>
           </button>
         ))}
       </div>

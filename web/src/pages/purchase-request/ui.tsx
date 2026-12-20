@@ -1,6 +1,3 @@
-import { STATUS_LABEL } from './data'
-import type { Status } from './data'
-
 const button = 'rounded-lg border px-4 py-2.5 text-sm font-medium md:py-2'
 export const btn = {
   primary: `${button} border-slate-600 bg-slate-600 text-white hover:bg-slate-700`,
@@ -21,15 +18,9 @@ export const td = 'border-t border-slate-100 px-2 py-3 align-top'
 export const actions =
   'fixed inset-x-0 bottom-0 flex gap-2 border-t border-slate-200 bg-white p-3 *:flex-1 md:static md:justify-end md:border-0 md:bg-transparent md:p-0 md:*:flex-none'
 
-const color: Record<Status, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  approved: 'bg-green-100 text-green-800',
-  declined: 'bg-red-100 text-red-800',
-  cancelled: 'bg-slate-300 text-slate-700',
-}
-
-export function StatusPill({ status }: { status: Status }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${color[status]}`}>{STATUS_LABEL[status]}</span>
+// Untuk saat ini hanya ada status 'received'
+export function StatusPill({ status }: { status: string }) {
+  return <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-green-800">{status}</span>
 }
 
 export const formatDate = (d: string) =>

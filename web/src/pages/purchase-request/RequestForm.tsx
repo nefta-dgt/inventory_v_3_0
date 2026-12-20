@@ -1,43 +1,55 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { newItem, SKU, UNITS, WAREHOUSES } from './data'
-import type { Item, PurchaseRequest } from './data'
+import { api } from '../../api'
+import { departmentLabel, newItem } from './data'
+import type { Draft, FormOptions, Item } from './data'
 import { actions, border, btn, card, input } from './ui'
-
-export type Draft = Pick<PurchaseRequest, 'date' | 'pic' | 'warehouse' | 'purpose' | 'note' | 'items'>
 
 interface Props {
   title: string
   initial: Draft
-  onSave: (draft: Draft) => void
+  onSave: (draft: Draft) => Promise<void>
   onCancel: () => void
 }
 
-const columns = 'md:grid-cols-[9rem_minmax(10rem,2fr)_6rem_6rem_minmax(8rem,1fr)_minmax(8rem,1fr)_2.5rem]'
+const columns = 'md:grid-cols-[minmax(6rem,1fr)_minmax(8rem,2fr)_5rem_5rem_minmax(7rem,1fr)_minmax(8rem,1fr)_minmax(7rem,1fr)_2.5rem]'
 
 export default function RequestForm({ title, initial, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState(initial)
   const [tried, setTried] = useState(false)
+  const [options, setOptions] = useState<FormOptions>({ skus: [], departments: [] })
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api<FormOptions>('/purchasing/purchase-requests/form-options')
+      .then(setOptions)
+      .catch((e: Error) => setError(e.message))
+  }, [])
 
   const setItem = (id: string, patch: Partial<Item>) =>
     setDraft((d) => ({ ...d, items: d.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }))
   const removeItem = (id: string) => setDraft((d) => ({ ...d, items: d.items.filter((i) => i.id !== id) }))
 
-  const invalid = (i: Item, key: Exclude<keyof Item, 'objects'>) =>
-    key === 'name' || key === 'unit' ? !i[key].trim() : key === 'qty' && !(Number(i.qty) > 0)
+  const invalid = (i: Item, key: keyof Item) =>
+    key === 'name' || key === 'unit' || key === 'requestBy' || key === 'department' ? !i[key]?.trim() : key === 'qty' && !(Number(i.qty) > 0)
   const valid =
-    !!draft.pic.trim() &&
     !!draft.date &&
-    !!draft.warehouse &&
-    draft.items.every((i) => !invalid(i, 'name') && !invalid(i, 'unit') && !invalid(i, 'qty'))
+    draft.items.every((i) => !invalid(i, 'name') && !invalid(i, 'unit') && !invalid(i, 'qty') && !invalid(i, 'requestBy') && !invalid(i, 'department'))
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (valid) onSave(draft)
-    else setTried(true)
+    if (!valid) return setTried(true)
+    if (saving) return
+    setSaving(true)
+    setError('')
+    onSave(draft).catch((err: Error) => {
+      setError(err.message)
+      setSaving(false)
+    })
   }
 
-  const field = (item: Item, index: number, key: Exclude<keyof Item, 'id' | 'objects'>, label: string, extra: object, wide = true) => (
+  const field = (item: Item, index: number, key: Exclude<keyof Item, 'id' | 'prdId'>, label: string, extra: object, wide = true) => (
     <label className={`${wide ? 'col-span-2' : ''} md:col-span-1`}>
       <span className="mb-1 block text-xs font-semibold text-slate-500 md:sr-only">{label} <span className="sr-only">baris {index + 1}</span></span>
       <input
@@ -47,7 +59,8 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
         onChange={(e) => {
           const value = e.target.value
           // SKU dikenal: isi nama dan satuan otomatis
-          setItem(item.id, key === 'sku' && SKU[value] ? { sku: value, ...SKU[value] } : { [key]: value })
+          const found = key === 'sku' && options.skus.find((s) => s.sku_id === value)
+          setItem(item.id, found ? { sku: value, name: found.sku_name, unit: found.uom ?? '' } : { [key]: value })
         }}
         className={`${input} ${border(tried && invalid(item, key))}`}
       />
@@ -59,24 +72,14 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
       <button type="button" onClick={onCancel} className={btn.plain}>← Kembali</button>
       <h1 className="text-xl font-semibold">{title}</h1>
 
-      <div className={`${card} grid gap-3 md:grid-cols-2 xl:grid-cols-5`}>
+      <div className={`${card} grid gap-3 md:grid-cols-3`}>
         <label className="text-xs font-semibold text-slate-500">
-          Tujuan Pengadaan
+          Purchase Purpose
           <input
-            value={draft.purpose}
             placeholder="Opsional"
+            value={draft.purpose}
             onChange={(e) => setDraft({ ...draft, purpose: e.target.value })}
             className={`${input} border-slate-300 mt-1 font-normal text-slate-900`}
-          />
-        </label>
-        <label className="text-xs font-semibold text-slate-500">
-          PIC Request *
-          <input
-            value={draft.pic}
-            placeholder="Nama peminta"
-            aria-invalid={tried && !draft.pic.trim()}
-            onChange={(e) => setDraft({ ...draft, pic: e.target.value })}
-            className={`${input} ${border(tried && !draft.pic.trim())} mt-1 font-normal text-slate-900`}
           />
         </label>
         <label className="text-xs font-semibold text-slate-500">
@@ -90,25 +93,11 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
           />
         </label>
         <label className="text-xs font-semibold text-slate-500">
-          Gudang Tujuan *
-          <select
-            value={draft.warehouse}
-            aria-invalid={tried && !draft.warehouse}
-            onChange={(e) => setDraft({ ...draft, warehouse: e.target.value })}
-            className={`${input} ${border(tried && !draft.warehouse)} mt-1 font-normal text-slate-900`}
-          >
-            <option value="">Pilih gudang</option>
-            {WAREHOUSES.map((w) => (
-              <option key={w}>{w}</option>
-            ))}
-          </select>
-        </label>
-        <label className="text-xs font-semibold text-slate-500">
           Catatan request
           <input
-            value={draft.note}
             placeholder="Opsional"
-            onChange={(e) => setDraft({ ...draft, note: e.target.value })}
+            value={draft.remarks}
+            onChange={(e) => setDraft({ ...draft, remarks: e.target.value })}
             className={`${input} border-slate-300 mt-1 font-normal text-slate-900`}
           />
         </label>
@@ -120,7 +109,7 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
           <span className="text-slate-500">SKU boleh kosong</span>
         </div>
         <div aria-hidden="true" className={`mb-1 hidden gap-2 text-xs font-semibold text-slate-500 md:grid ${columns}`}>
-          <span>SKU</span><span>Nama Barang *</span><span>Satuan *</span><span>Qty *</span><span>Object</span><span>Keterangan</span>
+          <span>SKU</span><span>Nama Barang *</span><span>Satuan *</span><span>Qty *</span><span>Request By *</span><span>Department *</span><span>Keterangan</span>
         </div>
 
         {draft.items.map((item, n) => (
@@ -135,23 +124,21 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
             {field(item, n, 'name', 'Nama Barang', { placeholder: 'Nama barang' })}
             {field(item, n, 'unit', 'Satuan', { placeholder: 'pcs' }, false)}
             {field(item, n, 'qty', 'Qty', { type: 'number', min: 0, step: 'any', inputMode: 'decimal', placeholder: '0' }, false)}
-            <details className="col-span-2 md:col-span-1">
-              <summary className={`${input} cursor-pointer truncate border-slate-300`} aria-label={`Object baris ${n + 1}`}>
-                {item.objects.join(', ') || 'Pilih object'}
-              </summary>
-              <div className="mt-1 space-y-1 rounded-lg border border-slate-200 p-2 text-sm">
-                {UNITS.map((u) => (
-                  <label key={u} className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={item.objects.includes(u)}
-                      onChange={(e) => setItem(item.id, { objects: e.target.checked ? [...item.objects, u] : item.objects.filter((o) => o !== u) })}
-                    />
-                    {u}
-                  </label>
+            {field(item, n, 'requestBy', 'Request By', { placeholder: 'Nama peminta' })}
+            <label className="col-span-2 md:col-span-1">
+              <span className="mb-1 block text-xs font-semibold text-slate-500 md:sr-only">Department <span className="sr-only">baris {n + 1}</span></span>
+              <select
+                value={item.department}
+                aria-invalid={tried && !item.department}
+                onChange={(e) => setItem(item.id, { department: e.target.value })}
+                className={`${input} ${border(tried && !item.department)}`}
+              >
+                <option value="">Pilih department</option>
+                {options.departments.map((d) => (
+                  <option key={d} value={d}>{departmentLabel(d)}</option>
                 ))}
-              </div>
-            </details>
+              </select>
+            </label>
             {field(item, n, 'remarks', 'Keterangan', { placeholder: 'Opsional' })}
             <button
               type="button"
@@ -166,8 +153,8 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
         ))}
 
         <datalist id="sku-list">
-          {Object.entries(SKU).map(([code, s]) => (
-            <option key={code} value={code}>{s.name}</option>
+          {options.skus.map((s) => (
+            <option key={s.sku_id} value={s.sku_id}>{s.sku_name}</option>
           ))}
         </datalist>
         <button
@@ -183,9 +170,11 @@ export default function RequestForm({ title, initial, onSave, onCancel }: Props)
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">Lengkapi kolom yang ditandai.</p>
       )}
 
+      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+
       <div className={actions}>
         <button type="button" onClick={onCancel} className={btn.plain}>Batal</button>
-        <button type="submit" className={btn.primary}>Simpan Request</button>
+        <button type="submit" disabled={saving} className={btn.primary}>{saving ? 'Menyimpan...' : 'Simpan Request'}</button>
       </div>
     </form>
   )
