@@ -75,6 +75,16 @@ Web memanggil api('/purchasing/purchase-orders')     (web/src/api.ts menambah /a
    endpoint inventory yang merujuk `po_id` (disepakati, belum dibuat).
 3. Endpoint baru ditaruh di modul section-nya dan didaftarkan di `index.ts` modul itu,
    bukan di `api/src/index.ts`.
+4. Aturan import ditegakkan otomatis oleh `dependency-cruiser` (konfigurasi `api/.dependency-cruiser.cjs`).
+   Jalankan dari folder `api/`: `npm run lint:modules`. Yang dilarang:
+   - satu section meng-import section lain (`purchasing`, `inventory`, `assets`);
+   - `core/` atau `modules/common/` meng-import section mana pun;
+   - `core/` meng-import apa pun dari `modules/`.
+   Section baru harus ditambahkan ke daftar `SECTIONS` di file konfigurasi itu, kalau tidak aturannya
+   tidak berlaku untuk section tersebut. Aturan ini hanya memeriksa import kode; akses SQL lintas
+   skema (mis. `purchasing` membaca `inventory.sku`) belum dicakup.
+   Parser memakai `swc` karena TypeScript 7.0 belum didukung `dependency-cruiser`.
+   Perintah ini belum dipasang di CI atau hook git; baru dijalankan manual.
 
 ## 6. Autentikasi dan izin
 
@@ -155,4 +165,5 @@ endpoint `/api/purchasing/purchase-orders`.
 |---|---|
 | 2026-12-09 | Dokumen dibuat. Memuat struktur setelah pemisahan endpoint per section (`/api/purchasing`, `/api/inventory`) dan penyusunan ulang `api/src` ke `core/` dan `modules/`. |
 | 2026-12-09 | Alamat halaman web dipisah per section: `/purchasing/...` (purchase-request, purchase-order, vendor) dan `/inventory/...` (goods-received, stock). `/maintenance` belum dipindah karena section-nya belum ditentukan. Alamat lama tidak lagi berlaku (diarahkan ke beranda). |
+| 2026-12-23 | Aturan batas antar modul API ditegakkan otomatis dengan `dependency-cruiser` (`npm run lint:modules` di `api/`). Lihat bagian 5 poin 4. |
 | 2026-12-09 | Halaman pilih bagian `/menu` dan tombol Ganti bagian (izin `inventory:switch_menu`). `Layout.tsx` dipecah menjadi `layouts/PurchasingLayout.tsx` dan `layouts/InventoryLayout.tsx`; layout Inventory memakai gaya icon rail gelap. `/maintenance` ikut layout Inventory. |
