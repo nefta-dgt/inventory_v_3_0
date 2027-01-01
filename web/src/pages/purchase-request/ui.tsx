@@ -19,14 +19,19 @@ export const actions =
   'fixed inset-x-0 bottom-0 flex gap-2 border-t border-slate-200 bg-white p-3 *:flex-1 md:static md:justify-end md:border-0 md:bg-transparent md:p-0 md:*:flex-none'
 
 const STATUS: Record<ItemStatus, [label: string, color: string]> = {
-  submitted: ['Submitted', 'bg-amber-100 text-amber-800'],
-  forwarded: ['Forwarded', 'bg-blue-100 text-blue-800'],
-  ordered: ['Ordered', 'bg-blue-100 text-blue-800'],
-  partial: ['Partially Received', 'bg-orange-100 text-orange-800'],
+  pending: ['Pending', 'bg-amber-100 text-amber-800'],
+  on_purchasing: ['On Purchasing', 'bg-blue-100 text-blue-800'],
+  ordered: ['Ordered', 'bg-indigo-100 text-indigo-800'],
   received: ['Received', 'bg-violet-100 text-violet-800'],
-  handed_over: ['Handed Over', 'bg-green-100 text-green-800'],
+  completed: ['Completed', 'bg-green-100 text-green-800'],
   rejected: ['Rejected', 'bg-red-100 text-red-800'],
+  cancelled: ['Cancelled', 'bg-slate-200 text-slate-700'],
+  closed: ['Closed', 'bg-slate-200 text-slate-700'],
 }
+
+export const statusLabel = (status: ItemStatus) => STATUS[status][0]
+// Statuses that can occur before the Purchasing and Goods Received modules are ready
+export const filterStatuses: ItemStatus[] = ['pending', 'on_purchasing', 'rejected', 'cancelled', 'closed']
 
 const pill = 'h-fit shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold'
 
@@ -42,5 +47,6 @@ export function RequestPill({ items }: { items: Item[] }) {
   return <span className={`${pill} bg-slate-200 text-slate-600`}>{statuses.length} statuses</span>
 }
 
-export const formatDate = (d: string) =>
-  new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+// Local date of an ISO time
+export const formatDate = (time: string) =>
+  new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })

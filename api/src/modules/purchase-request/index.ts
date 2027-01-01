@@ -1,242 +1,157 @@
 import { Router } from "express";
-import type { Request, Response } from "express";
-import type { PoolClient } from "pg";
+import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import { pool } from "../../core/db.js";
 import { PERM, can, requirePermission } from "../../core/permissions.js";
+import {
+  addItem,
+  cancelItem,
+  closeItem,
+  createRequest,
+  decideItems,
+  DEPARTMENTS,
+  editItem,
+  findRequest,
+  formOptions,
+  listRequests,
+  listSchema,
+  MAX_ITEMS,
+  Rejected,
+  requesterNames,
+  returnItem,
+  setPurpose,
+} from "./store.js";
 
 // Section purchase-request: mounted at /api/purchase-requests.
 // Do not import from other sections; only core/ is shared.
 export const purchaseRequestRouter = Router();
 
-const DEPARTMENTS = ["inventory", "machining", "maintenance", "other"] as const;
-
 const text = (label: string, max: number) =>
   z.string(`${label} is required`).trim().min(1, `${label} is required`).max(max, `${label} is too long`);
-const optional = z.string().trim().max(2000, "Text is too long").optional();
 
-const lineSchema = z.object({
-  prd_id: z.uuid("Invalid item line").optional(),
-  sku_id: z.string().trim().max(20, "Unknown SKU").optional(),
-  item_description: text("Item name", 255),
+const itemSchema = z.object({
+  sku_id: z.string("Unknown SKU").trim().max(20, "Unknown SKU").nullish().transform((sku) => sku || null),
+  item_name: text("Item name", 255),
   // numeric(14,3)
-  qty: z.coerce.number("Qty must be a number").min(0.001, "Qty must be greater than 0").max(99_999_999_999, "Qty is too large"),
+  qty: z
+    .number("Qty must be a number")
+    .positive("Qty must be greater than 0")
+    .max(99_999_999_999, "Qty is too large")
+    .refine((n) => Number(n.toFixed(3)) === n, "Qty can have at most 3 decimals"),
   unit: text("Unit", 20),
-  remarks: optional,
-  request_by: text("Request by", 150),
-  requested_department: z.enum(DEPARTMENTS, "Invalid department"),
+  pic: text("PIC", 150),
+  department: z.enum(DEPARTMENTS, "Invalid department"),
+  object: text("Object", 255),
 });
 
-const bodySchema = z.object({
-  date: z.iso.date("Invalid date"),
-  purchase_purpose: optional,
-  remarks: optional,
-  lines: z.array(lineSchema).min(1, "At least one item is required"),
+const purposeSchema = z.object({ purchase_purpose: text("Purchase purpose", 2000) });
+const requestSchema = purposeSchema.extend({
+  items: z.array(itemSchema, "At least one item is required").min(1, "At least one item is required").max(MAX_ITEMS, `A request can have at most ${MAX_ITEMS} items`),
 });
-type Body = z.infer<typeof bodySchema>;
 
-// Tanpa izin approve, user hanya melihat PR miliknya.
-const ownerFilter = (req: Request) => (can(req.user!, PERM.purchaseRequest.approve) ? null : req.user!.userId);
+const selection = z.object({
+  prd_ids: z.array(z.uuid("Invalid item"), "Select at least one item").min(1, "Select at least one item").max(MAX_ITEMS, "Too many items"),
+  version: z.string("Version is required").regex(/^\d{1,19}$/, "Invalid version"),
+});
+const acceptSchema = selection.extend({ purchase_by: text("Purchase By", 150) });
+const declineSchema = selection.extend({ reason: text("Reason", 2000) });
+const closeSchema = z.object({ reason: text("Closing reason", 2000) });
 
-async function findRequests(userId: string, owner: string | null, prId: string | null = null) {
-  const { rows } = await pool.query(
-    `select pr.pr_id, pr.pr_no, to_char(pr.date, 'YYYY-MM-DD') as date, pr.purchase_purpose, pr.remarks,
-            u.username as created_by, pr.user_id = $1 as is_owner,
-            coalesce((
-              select json_agg(json_build_object(
-                       'prd_id', d.prd_id, 'sku_id', d.sku_id, 'item_description', d.item_description,
-                       'qty', d.qty, 'unit', d.unit, 'remarks', d.remarks,
-                       'request_by', d.request_by, 'requested_department', d.requested_department,
-                       'status', case d.decision when 'pending' then 'submitted' else d.decision end,
-                       'reject_reason', d.reject_reason)
-                     order by d.item_description, d.prd_id)
-              from inventory.purchase_request_detail d
-              where d.pr_id = pr.pr_id and d.status = 'active'
-            ), '[]') as lines
-     from inventory.purchase_request pr
-     join hr.users u on u.user_id = pr.user_id
-     where ($2::uuid is null or pr.user_id = $2) and ($3::uuid is null or pr.pr_id = $3)
-     order by pr.created_at desc`,
-    [userId, owner, prId],
-  );
-  return rows;
+function parse<T extends z.ZodType>(schema: T, data: unknown): z.infer<T> {
+  const parsed = schema.safeParse(data ?? {});
+  if (!parsed.success) throw new Rejected(400, parsed.error.issues[0]?.message ?? "Invalid data");
+  return parsed.data;
 }
 
-// Kesalahan yang pesannya boleh dikirim ke klien.
-class Rejected extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-async function checkSkus(client: PoolClient, lines: Body["lines"]) {
-  const ids = [...new Set(lines.flatMap((l) => (l.sku_id ? [l.sku_id] : [])))];
-  if (!ids.length) return;
-  const { rows } = await client.query("select sku_id from inventory.sku where sku_id = any($1)", [ids]);
-  if (rows.length !== ids.length) throw new Rejected(400, "Unknown SKU");
-}
-
-const lineValues = (l: Body["lines"][number]) => [
-  l.sku_id || null,
-  l.item_description,
-  l.qty,
-  l.unit,
-  l.remarks || null,
-  l.request_by,
-  l.requested_department,
-];
-
-async function insertLine(client: PoolClient, prId: string, line: Body["lines"][number]) {
-  await client.query(
-    `insert into inventory.purchase_request_detail (pr_id, sku_id, item_description, qty, unit, remarks, request_by, requested_department)
-     values ($1,$2,$3,$4,$5,$6,$7,$8)`,
-    [prId, ...lineValues(line)],
-  );
-}
-
-const headerValues = (b: Body) => [b.date, b.purchase_purpose || null, b.remarks || null];
-
-// Runs work in one transaction, then sends the resulting PR.
-async function transact(req: Request, res: Response, status: number, work: (client: PoolClient) => Promise<string>) {
-  const client = await pool.connect();
-  let prId: string;
-  try {
-    await client.query("begin");
-    prId = await work(client);
-    await client.query("commit");
-  } catch (err) {
-    await client.query("rollback");
-    if (err instanceof Rejected) return res.status(err.status).json({ error: err.message });
-    throw err;
-  } finally {
-    client.release();
-  }
-  const [saved] = await findRequests(req.user!.userId, null, prId);
-  res.status(status).json(saved);
-}
-
-async function save(req: Request, res: Response, status: number, work: (client: PoolClient, body: Body) => Promise<string>) {
-  const parsed = bodySchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid data" });
-  await transact(req, res, status, async (client) => {
-    await checkSkus(client, parsed.data.lines);
-    return work(client, parsed.data);
-  });
-}
-
-// Records the admin decision for one item. Each item can be decided only once.
-async function decide(req: Request, res: Response, decision: "forwarded" | "rejected", reason: string | null) {
-  const id = z.uuid().safeParse(req.params.id);
-  if (!id.success) return res.status(404).json({ error: "Item not found" });
-
-  await transact(req, res, 200, async (client) => {
-    // Lock the header first, same order as PATCH, so an edit and a decision cannot overlap.
-    const { rows } = await client.query<{ pr_id: string }>(
-      `select pr.pr_id
-       from inventory.purchase_request pr
-       join inventory.purchase_request_detail d on d.pr_id = pr.pr_id
-       where d.prd_id = $1
-       for update of pr`,
-      [id.data],
-    );
-    if (!rows[0]) throw new Rejected(404, "Item not found");
-    const updated = await client.query(
-      `update inventory.purchase_request_detail
-       set decision = $1, decided_by = $2, decided_at = now(), reject_reason = $3
-       where prd_id = $4 and status = 'active' and decision = 'pending'`,
-      [decision, req.user!.userId, reason, id.data],
-    );
-    if (!updated.rowCount) throw new Rejected(409, "This item has already been processed. Reload the page to see its latest status");
-    return rows[0].pr_id;
-  });
-}
-
-purchaseRequestRouter.get("/form-options", requirePermission(PERM.purchaseRequest.create), async (_req, res) => {
-  const { rows } = await pool.query("select sku_id, sku_name, uom from inventory.sku where is_active order by sku_name");
-  res.json({ skus: rows, departments: DEPARTMENTS });
+purchaseRequestRouter.get("/form-options", requirePermission(PERM.purchaseRequest.view), async (_req, res) => {
+  res.json(await formOptions());
 });
 
 purchaseRequestRouter.get("/mine", requirePermission(PERM.purchaseRequest.view), async (req, res) => {
-  res.json(await findRequests(req.user!.userId, req.user!.userId));
+  const { userId } = req.user!;
+  res.json(await listRequests(userId, userId, parse(listSchema, req.query)));
 });
 
-purchaseRequestRouter.get("/", requirePermission(PERM.purchaseRequest.approve), async (req, res) => {
-  res.json(await findRequests(req.user!.userId, null));
+purchaseRequestRouter.get("/", requirePermission(PERM.purchaseRequest.viewAll), async (req, res) => {
+  const filter = parse(listSchema, req.query);
+  const [list, requesters] = await Promise.all([listRequests(req.user!.userId, null, filter), requesterNames()]);
+  res.json({ ...list, requesters });
 });
 
-purchaseRequestRouter.get("/:id", requirePermission(PERM.purchaseRequest.view), async (req, res) => {
-  const id = z.uuid().safeParse(req.params.id);
-  const [found] = id.success ? await findRequests(req.user!.userId, ownerFilter(req), id.data) : [];
+// Without view_all, only own requests. Someone else's request looks the same as one that does not exist.
+purchaseRequestRouter.get("/:pr_id", async (req, res) => {
+  const user = req.user!;
+  const all = can(user, PERM.purchaseRequest.viewAll);
+  if (!all && !can(user, PERM.purchaseRequest.view)) return res.status(403).json({ error: "Permission denied" });
+  const id = z.uuid().safeParse(req.params.pr_id);
+  const found = id.success ? await findRequest(user.userId, all ? null : user.userId, id.data) : undefined;
   if (!found) return res.status(404).json({ error: "Purchase request not found" });
   res.json(found);
 });
 
 purchaseRequestRouter.post("/", requirePermission(PERM.purchaseRequest.create), async (req, res) => {
-  await save(req, res, 201, async (client, body) => {
-    const { rows } = await client.query<{ pr_id: string }>(
-      `insert into inventory.purchase_request (date, purchase_purpose, remarks, user_id)
-       values ($1,$2,$3,$4) returning pr_id`,
-      [...headerValues(body), req.user!.userId],
-    );
-    for (const line of body.lines) await insertLine(client, rows[0].pr_id, line);
-    return rows[0].pr_id;
-  });
+  const { userId } = req.user!;
+  const body = parse(requestSchema, req.body);
+  const prId = await createRequest(userId, body.purchase_purpose, body.items);
+  await sendRequest(req, res, prId, 201);
 });
 
-// Hanya pembuat yang boleh mengubah. Barang yang dihapus ditandai cancelled, tidak dihapus.
-purchaseRequestRouter.patch("/:id", requirePermission(PERM.purchaseRequest.edit), async (req, res) => {
-  const id = z.uuid().safeParse(req.params.id);
-  if (!id.success) return res.status(404).json({ error: "Purchase request not found" });
+// An id that is not a UUID cannot exist.
+function idParam(value: unknown, missing: string): string {
+  const id = z.uuid().safeParse(value);
+  if (!id.success) throw new Rejected(404, missing);
+  return id.data;
+}
+const requestId = (req: Request) => idParam(req.params.pr_id, "Purchase request not found");
+const itemId = (req: Request) => idParam(req.params.prd_id, "Item not found");
 
-  await save(req, res, 200, async (client, body) => {
-    const updated = await client.query(
-      `update inventory.purchase_request
-       set date = $1, purchase_purpose = $2, remarks = $3
-       where pr_id = $4 and user_id = $5`,
-      [...headerValues(body), id.data, req.user!.userId],
-    );
-    if (!updated.rowCount) throw new Rejected(404, "Purchase request not found");
+// Every action answers with the whole updated request.
+const sendRequest = async (req: Request, res: Response, prId: string, status = 200) =>
+  res.status(status).json(await findRequest(req.user!.userId, null, prId));
 
-    // The update above locks the header row, so no item can be decided while we save.
-    const decided = await client.query(
-      "select 1 from inventory.purchase_request_detail where pr_id = $1 and status = 'active' and decision <> 'pending' limit 1",
-      [id.data],
-    );
-    if (decided.rowCount) throw new Rejected(409, "This request is already being processed and can no longer be edited");
-
-    const kept = body.lines.flatMap((l) => (l.prd_id ? [l.prd_id] : []));
-    await client.query(
-      "update inventory.purchase_request_detail set status = 'cancelled' where pr_id = $1 and status = 'active' and prd_id <> all($2::uuid[])",
-      [id.data, kept],
-    );
-    for (const line of body.lines) {
-      if (!line.prd_id) {
-        await insertLine(client, id.data, line);
-        continue;
-      }
-      const result = await client.query(
-        `update inventory.purchase_request_detail
-         set sku_id = $1, item_description = $2, qty = $3, unit = $4, remarks = $5, request_by = $6, requested_department = $7
-         where prd_id = $8 and pr_id = $9 and status = 'active'`,
-        [...lineValues(line), line.prd_id, id.data],
-      );
-      if (!result.rowCount) throw new Rejected(400, "Invalid item line");
-    }
-    return id.data;
-  });
+// Requester: own requests only, checked in the store.
+purchaseRequestRouter.patch("/:pr_id", requirePermission(PERM.purchaseRequest.edit), async (req, res) => {
+  const prId = requestId(req);
+  const { purchase_purpose } = parse(purposeSchema, req.body);
+  await sendRequest(req, res, await setPurpose(req.user!.userId, prId, purchase_purpose));
 });
 
-purchaseRequestRouter.post("/items/:id/forward", requirePermission(PERM.purchaseRequest.approve), async (req, res) => {
-  await decide(req, res, "forwarded", null);
+purchaseRequestRouter.post("/:pr_id/items", requirePermission(PERM.purchaseRequest.edit), async (req, res) => {
+  const prId = requestId(req);
+  await sendRequest(req, res, await addItem(req.user!.userId, prId, parse(itemSchema, req.body)), 201);
 });
 
-const rejectSchema = z.object({ reason: text("Rejection reason", 2000) });
+purchaseRequestRouter.patch("/items/:prd_id", requirePermission(PERM.purchaseRequest.edit), async (req, res) => {
+  const prdId = itemId(req);
+  await sendRequest(req, res, await editItem(req.user!.userId, prdId, parse(itemSchema, req.body)));
+});
 
-purchaseRequestRouter.post("/items/:id/reject", requirePermission(PERM.purchaseRequest.approve), async (req, res) => {
-  const parsed = rejectSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid data" });
-  await decide(req, res, "rejected", parsed.data.reason);
+purchaseRequestRouter.post("/items/:prd_id/cancel", requirePermission(PERM.purchaseRequest.edit), async (req, res) => {
+  await sendRequest(req, res, await cancelItem(req.user!.userId, itemId(req)));
+});
+
+// PR Admin: any request.
+purchaseRequestRouter.post("/:pr_id/accept", requirePermission(PERM.purchaseRequest.accept), async (req, res) => {
+  const prId = requestId(req);
+  const { prd_ids, version, purchase_by } = parse(acceptSchema, req.body);
+  await sendRequest(req, res, await decideItems(req.user!.userId, prId, prd_ids, version, { purchase_by }));
+});
+
+purchaseRequestRouter.post("/:pr_id/decline", requirePermission(PERM.purchaseRequest.decline), async (req, res) => {
+  const prId = requestId(req);
+  const { prd_ids, version, reason } = parse(declineSchema, req.body);
+  await sendRequest(req, res, await decideItems(req.user!.userId, prId, prd_ids, version, { reject_reason: reason }));
+});
+
+purchaseRequestRouter.post("/items/:prd_id/return", requirePermission(PERM.purchaseRequest.accept), async (req, res) => {
+  await sendRequest(req, res, await returnItem(req.user!.userId, itemId(req)));
+});
+
+purchaseRequestRouter.post("/items/:prd_id/close", requirePermission(PERM.purchaseRequest.accept), async (req, res) => {
+  const prdId = itemId(req);
+  await sendRequest(req, res, await closeItem(req.user!.userId, prdId, parse(closeSchema, req.body).reason));
+});
+
+purchaseRequestRouter.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (!(err instanceof Rejected)) return next(err);
+  res.status(err.status).json({ error: err.message });
 });

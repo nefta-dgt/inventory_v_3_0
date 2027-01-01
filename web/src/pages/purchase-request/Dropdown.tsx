@@ -22,6 +22,7 @@ interface ListProps {
 function OptionList({ id, options, active, selected, wide, onHover, onPick }: ListProps) {
   const list = useRef<HTMLUListElement>(null)
   // Saat dibuka: pastikan daftar terlihat walau baris ada di dasar layar
+  // scroll-mb: room for the action bar fixed to the bottom on phones
   // Kurung kurawal wajib: scrollIntoView bisa mengembalikan Promise, yang ditolak useEffect
   useEffect(() => {
     list.current?.scrollIntoView({ block: 'nearest' })
@@ -35,7 +36,7 @@ function OptionList({ id, options, active, selected, wide, onHover, onPick }: Li
       ref={list}
       id={id}
       role="listbox"
-      className={`absolute left-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 text-sm shadow-lg ${wide ? 'w-full md:w-80' : 'w-full'}`}
+      className={`absolute left-0 top-full z-20 mt-1 max-h-60 scroll-mb-24 md:scroll-mb-2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 text-sm shadow-lg ${wide ? 'w-full md:w-80' : 'w-full'}`}
     >
       {options.map((o, i) => (
         <li
@@ -133,11 +134,14 @@ interface SearchProps {
   value: string
   options: Option[]
   placeholder: string
+  invalid?: boolean
+  maxLength?: number
+  emptyText?: string // shown when nothing matches; leave out when free text is allowed
   onChange: (value: string) => void
 }
 
 // Kolom ketik dengan daftar saran. Mencari di kode dan nama.
-export function SearchSelect({ label, value, options, placeholder, onChange }: SearchProps) {
+export function SearchSelect({ label, value, options, placeholder, invalid = false, maxLength, emptyText, onChange }: SearchProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -162,6 +166,8 @@ export function SearchSelect({ label, value, options, placeholder, onChange }: S
         aria-controls={id}
         aria-autocomplete="list"
         aria-activedescendant={open && shown.length > 0 ? `${id}-${active}` : undefined}
+        aria-invalid={invalid}
+        maxLength={maxLength}
         autoComplete="off"
         placeholder={placeholder}
         value={value}
@@ -175,11 +181,11 @@ export function SearchSelect({ label, value, options, placeholder, onChange }: S
           setOpen(true)
         }}
         onKeyDown={(e) => listKeys(e, { open, active, count: shown.length, setOpen, setActive, pick: () => pick(shown[active]) })}
-        className={`${input} border-slate-300`}
+        className={`${input} ${border(invalid)}`}
       />
       {open && shown.length > 0 && <OptionList id={id} options={shown} active={active} selected={value} wide onHover={setActive} onPick={pick} />}
-      {open && shown.length === 0 && q && (
-        <p className="absolute left-0 top-full z-20 mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500 shadow-lg md:w-80">SKU not found.</p>
+      {open && shown.length === 0 && q && emptyText && (
+        <p className="absolute left-0 top-full z-20 mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500 shadow-lg md:w-80">{emptyText}</p>
       )}
     </div>
   )

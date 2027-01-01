@@ -20,6 +20,9 @@ Di skema `inventory`, nama tabel dan kolom staging sama dengan live, kecuali emp
 | 2026-12-20 | purchase_request, purchase_request_detail | Struktur header diubah (request_by, requested_department, purchase_purpose, remarks, pr_no, status selalu received); origin, pic, decided_by, decided_at, warehouse_id, fulfilment_status dihapus; tabel dibuat di staging | Permintaan pemilik project |
 | 2026-12-20 | purchase_request, purchase_request_detail | request_by dan requested_department dipindah dari header ke detail (sudah diterapkan di staging lewat migrasi 007) | Permintaan pemilik project |
 | 2026-12-26 | purchase_request, purchase_request_detail | Dropped the generated header `status`; added `decision`, `decided_by`, `decided_at`, `reject_reason` per item (applied to staging, migration 008) | Purchase Request became its own section with per-item status |
+| 2027-01-01 | purchase_request, purchase_request_detail, purchase_request_log | New design from the module discussion: columns renamed, one status per item, purchase_by and closing columns added, log table added. Applied to staging with migration 010; the old tables are kept as `*_old` | Approved by the project owner; see `purchase-request/purchase-request_design.id.md` |
+| 2027-01-01 | access.user_role | New table for extra roles per account, read only by inventory. Applied to staging with migration 012 | Approved by the project owner |
+| 2027-01-01 | purchase_request, purchase_request_detail, purchase_request_log, access.user_role | Added data types, database rules, and indexes, as found in staging; the structure did not change | Final structure after the backend stage (B9) |
 
 
 ## Diagram relasi
@@ -28,7 +31,9 @@ Disusun dari tabel "Relasi". Kardinalitas ditafsirkan dari keterangan kolom (nul
 
 ```mermaid
 erDiagram
-    purchase_request ||--o{ purchase_request_detail : pr_id
+    purchase_request ||--|{ purchase_request_detail : pr_id
+    purchase_request ||--o{ purchase_request_log : pr_id
+    purchase_request_detail |o--o{ purchase_request_log : prd_id
     purchase_order ||--o{ purchase_order_detail : po_id
     purchase_request_detail ||--o{ purchase_order_detail : prd_id
     purchase_order ||--o{ purchase_order_other_fee : po_id
@@ -49,10 +54,12 @@ erDiagram
 - **Purchase Category List:** `Rental`, `Manufacture`, `Office`
 - **Requested Department List:** `inventory`, `machining`, `maintenance`, `other`
 - **Purchase Type List:** `Debt`, `Cash`, `Temporary Debt`
-- **Item Decision List:** `pending`, `forwarded`, `rejected`
-- **Line Status List:** `active`, `cancelled`
+- **Purchase Request Item Status List:** `pending`, `accepted`, `rejected`, `cancelled`, `closed`
+- **Purchase Request Log Action List:** `create`, `edit`, `cancel`, `accept`, `reject`, `return_to_pending`, `close`
 
 ## Purchase Request
+
+The structure below was checked against staging on 2027-01-01, after migrations 010 to 012: columns, data types, constraints, indexes, and foreign keys. Columns are required unless marked nullable. The previous tables are kept in staging as `purchase_request_old` and `purchase_request_detail_old`.
 
 ### purchase_request
 
@@ -61,14 +68,14 @@ erDiagram
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
 | PK | pr_id (uuid) | Ada | Belum ada |
-|  | pr_no (varchar, unique) | Ada | Belum ada |
-|  | created_at | Ada | Belum ada |
-| FK | user_id | Ada | Belum ada |
-|  | date (date) | Ada | Belum ada |
-|  | purchase_purpose (nullable) | Ada | Belum ada |
-|  | remarks (nullable) | Ada | Belum ada |
+|  | pr_no (varchar 20, unique, from sequence `pr_no_seq`) | Ada | Belum ada |
+| FK | requester_id (uuid) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
+|  | purchase_purpose (text) | Ada | Belum ada |
 
-**Note:** the header has no status. Status is kept per item (migration 008)
+**Note:** the header has no stored status. Status is kept per item
+
+**Indexes:** requester_id + created_at; created_at
 
 ### purchase_request_detail
 
@@ -77,24 +84,61 @@ erDiagram
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
 | PK | prd_id (uuid) | Ada | Belum ada |
-| FK | pr_id | Ada | Belum ada |
-| FK | sku_id (nullable) | Ada | Belum ada |
-|  | item_description (varchar) | Ada | Belum ada |
+| FK | pr_id (uuid) | Ada | Belum ada |
+| FK | sku_id (varchar 20, nullable) | Ada | Belum ada |
+|  | item_name (varchar 255) | Ada | Belum ada |
 |  | qty (num 14,3) | Ada | Belum ada |
-|  | unit (varchar) | Ada | Belum ada |
-|  | objects (daftar teks) | Ada | Belum ada |
-|  | remarks (nullable) | Ada | Belum ada |
-|  | status (enum) | Ada | Belum ada |
-|  | request_by (varchar) | Ada | Belum ada |
-|  | requested_department (enum) | Ada | Belum ada |
-|  | decision (enum) | Ada | Belum ada |
-| FK | decided_by (nullable) | Ada | Belum ada |
-|  | decided_at (nullable) | Ada | Belum ada |
-|  | reject_reason (nullable) | Ada | Belum ada |
+|  | unit (varchar 20) | Ada | Belum ada |
+|  | pic (varchar 150) | Ada | Belum ada |
+|  | department (varchar 50, enum) | Ada | Belum ada |
+|  | object (varchar 255) | Ada | Belum ada |
+|  | status (varchar 10, enum, default `pending`) | Ada | Belum ada |
+| FK | decided_by (uuid, nullable) | Ada | Belum ada |
+|  | decided_at (timestamptz, nullable) | Ada | Belum ada |
+|  | purchase_by (varchar 150, nullable) | Ada | Belum ada |
+|  | reject_reason (text, nullable) | Ada | Belum ada |
+| FK | closed_by (uuid, nullable) | Ada | Belum ada |
+|  | closed_at (timestamptz, nullable) | Ada | Belum ada |
+|  | close_reason (text, nullable) | Ada | Belum ada |
 
-**Catatan:** status: active or cancelled. ordered_qty dan received_qty (turunan) belum dibuat di database. request_by dan requested_department dipindah dari header (migrasi 007)
+**Note:** status replaces the separate `decision` and `status` columns of the old tables. purchase_by is required for `accepted`, reject_reason for `rejected`, close_reason for `closed`. decided_at is the forwarded date of an accepted item. On Purchasing, Ordered, Received, and Completed are derived from PO and GR data, not stored
 
-**Note:** decision is the request admin's choice. decided_by and decided_at are filled once it is no longer `pending`; reject_reason is filled only for `rejected` (enforced by a check constraint)
+**Rules in the database:** qty is greater than 0; text columns cannot be blank; the decision and closing columns must match the status (`purchase_request_detail_status_complete`)
+
+**Indexes:** pr_id; status
+
+### purchase_request_log
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | log_id (bigint) | Ada | Belum ada |
+| FK | pr_id (uuid) | Ada | Belum ada |
+| FK | prd_id (uuid, nullable) | Ada | Belum ada |
+|  | action (varchar 20, enum) | Ada | Belum ada |
+|  | changes (jsonb, old and new values) | Ada | Belum ada |
+| FK | user_id (uuid) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
+
+**Note:** append-only, saved in the same transaction as the change. prd_id is empty when the change is to the request itself
+
+**Rules in the database:** a trigger refuses update, delete, and truncate
+
+**Indexes:** pr_id + created_at
+
+### access.user_role
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK, FK | user_id (uuid) | Ada | Belum ada |
+| PK | role (varchar 100) | Ada | Belum ada |
+| FK | granted_by (uuid, nullable) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
+
+**Note:** extra roles of an account, on top of the main role in `hr.users.role`. It is in the `access` schema, which is shared with rental, but only inventory reads it. `Superadmin` is refused as an extra role
 
 ### change_log (still being considered)
 
@@ -113,7 +157,7 @@ erDiagram
 |  | changed_at | Belum ada | Belum ada |
 |  | reason | Belum ada | Belum ada |
 
-**Catatan:** action: status_change, edit, cancel, void logs request status and line cancels, PO vendor edits, voids. Append-only
+**Catatan:** action: status_change, edit, cancel, void logs PO vendor edits, voids. Append-only. Purchase Request changes are recorded in `purchase_request_log`
 
 ## Purchase Order
 
@@ -378,7 +422,16 @@ Disusun dari nama kolom FK, bukan dari garis pada diagram.
 
 | Kolom FK | Tabel tujuan |
 |---|---|
+| purchase_request.requester_id | hr.users |
 | purchase_request_detail.pr_id | purchase_request |
+| purchase_request_detail.sku_id | inventory.sku |
+| purchase_request_detail.decided_by | hr.users |
+| purchase_request_detail.closed_by | hr.users |
+| purchase_request_log.pr_id | purchase_request |
+| purchase_request_log.prd_id | purchase_request_detail |
+| purchase_request_log.user_id | hr.users |
+| access.user_role.user_id | hr.users |
+| access.user_role.granted_by | hr.users |
 | purchase_order_detail.po_id | purchase_order |
 | purchase_order_detail.prd_id | purchase_request_detail |
 | purchase_order_other_fee.po_id | purchase_order |

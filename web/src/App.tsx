@@ -12,7 +12,7 @@ import StockOpnamePage from './pages/assets/StockOpnamePage'
 import LoginPage from './pages/LoginPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ComingSoonPage from './pages/ComingSoonPage'
-import PurchaseRequestPage from './pages/purchase-request/PurchaseRequestPage'
+import PurchaseRequestPage, { NewRequestPage } from './pages/purchase-request/PurchaseRequestPage'
 import PurchaseOrderListPage from './pages/purchase-order/PurchaseOrderListPage'
 import PurchaseOrderLayout from './pages/purchase-order/PurchaseOrderLayout'
 import PurchaseOrderNewPage from './pages/purchase-order/PurchaseOrderNewPage'
@@ -28,7 +28,6 @@ import type { SectionKey } from './sections'
 const handledPaths = [
   '/purchase-request',
   '/purchase-request-list',
-  '/purchase-request/report',
   '/purchasing/purchase-order',
   '/purchasing/vendor',
   '/inventory/stock',
@@ -95,10 +94,10 @@ export default function App() {
           </RequireAuth>
         }
       >
-        {/* key: kedua halaman memakai komponen yang sama, state-nya tidak boleh terbawa */}
-        <Route path="/purchase-request" element={<PurchaseRequestPage key="mine" />} />
-        <Route path="/purchase-request-list" element={<PurchaseRequestPage key="admin" admin />} />
-        <Route path="/purchase-request/report" element={<ComingSoonPage title="Report PR" />} />
+        {/* key: both pages use the same component, so their state must not carry over */}
+        <Route path="/purchase-request/new" element={<NewRequestPage />} />
+        <Route path="/purchase-request/:prId?" element={<PurchaseRequestPage key="mine" />} />
+        <Route path="/purchase-request-list/:prId?" element={<PurchaseRequestPage key="admin" admin />} />
       </Route>
       <Route
         element={

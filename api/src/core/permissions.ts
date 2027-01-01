@@ -7,8 +7,9 @@ export const PERM = {
     create: "purchase_request:create",
     view: "purchase_request:view",
     edit: "purchase_request:edit",
-    approve: "purchase_request:approve",
-    cancel: "purchase_request:cancel",
+    viewAll: "purchase_request:view_all",
+    accept: "purchase_request:accept",
+    decline: "purchase_request:decline",
   },
   purchaseOrder: {
     create: "purchase_order:create",
@@ -59,14 +60,11 @@ export interface AuthUser {
   permissions: string[]; // effective permissions, "*" means all
 }
 
-// Every active user can request items, whatever their role.
-const BASE_PERMISSIONS: string[] = [PERM.purchaseRequest.view, PERM.purchaseRequest.create, PERM.purchaseRequest.edit];
-
-// Base permissions plus those granted by role or to the user, minus those denied to the user.
+// Permissions granted by role or to the user, minus those denied to the user.
 // Superadmin always has everything; a deny does not reduce "*".
 export function resolvePermissions(role: string | null, granted: string[], denied: string[]): string[] {
   if (role === SUPERADMIN || granted.includes("*")) return ["*"];
-  return [...new Set([...BASE_PERMISSIONS, ...granted])].filter((key) => !denied.includes(key));
+  return [...new Set(granted)].filter((key) => !denied.includes(key));
 }
 
 export function effectivePermissions(user: AuthUser): string[] {

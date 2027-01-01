@@ -1,124 +1,78 @@
-// Status is kept per item because one PR can serve several departments.
-// The API currently sends submitted, forwarded, and rejected; the rest follow with PO and goods received.
-export type ItemStatus = 'submitted' | 'forwarded' | 'ordered' | 'partial' | 'received' | 'handed_over' | 'rejected'
+// Status is kept per item. ordered, received, and completed are derived from PO and GR data,
+// so they only appear once the Purchasing and Goods Received modules are ready.
+export type ItemStatus = 'pending' | 'on_purchasing' | 'ordered' | 'received' | 'completed' | 'rejected' | 'cancelled' | 'closed'
 
-export interface Item {
-  id: string // kunci baris di form
-  prdId?: string // kosong untuk baris baru
-  sku: string // boleh kosong
+// What the user fills in for one item
+export interface ItemDraft {
+  id: string // row key in the form
+  sku: string // optional
   name: string
   unit: string
   qty: string
-  remarks: string
-  requestBy: string
+  pic: string
   department: string
+  object: string
+}
+
+export interface Item extends ItemDraft {
   status: ItemStatus
+  decidedBy: string
+  decidedAt: string // ISO time; for an accepted item this is the forwarded date
+  purchaseBy: string
   rejectReason: string
+  closedBy: string
+  closedAt: string
+  closeReason: string
 }
 
 export interface PurchaseRequest {
   prId: string
   no: string
-  user: string // akun yang membuat request
+  requester: string
   isOwner: boolean
-  date: string // YYYY-MM-DD
+  createdAt: string // ISO time
   purpose: string
-  remarks: string
+  version: string // changes with every change to the request
   items: Item[]
 }
 
-export type Draft = Pick<PurchaseRequest, 'date' | 'purpose' | 'remarks' | 'items'>
-
-export type Decision = { action: 'forward' } | { action: 'reject'; reason: string }
+export interface Draft {
+  purpose: string
+  items: ItemDraft[]
+}
 
 export interface FormOptions {
   skus: { sku_id: string; sku_name: string; uom: string | null }[]
+  employees: string[] // suggestions for PIC; any other name can be typed
   departments: string[]
 }
 
-export interface ApiRequest {
-  pr_id: string
-  pr_no: string
-  created_by: string
-  is_owner: boolean
-  date: string
-  purchase_purpose: string | null
-  remarks: string | null
-  lines: { prd_id: string; sku_id: string | null; item_description: string; qty: number; unit: string; remarks: string | null; request_by: string; requested_department: string; status: ItemStatus; reject_reason: string | null }[]
-}
-
-export const fromApi = (r: ApiRequest): PurchaseRequest => ({
-  prId: r.pr_id,
-  no: r.pr_no,
-  user: r.created_by,
-  isOwner: r.is_owner,
-  date: r.date,
-  purpose: r.purchase_purpose ?? '',
-  remarks: r.remarks ?? '',
-  items: r.lines.map((l) => ({
-    id: l.prd_id,
-    prdId: l.prd_id,
-    sku: l.sku_id ?? '',
-    name: l.item_description,
-    unit: l.unit,
-    qty: String(l.qty),
-    remarks: l.remarks ?? '',
-    requestBy: l.request_by,
-    department: l.requested_department,
-    status: l.status,
-    rejectReason: l.reject_reason ?? '',
-  })),
-})
-
-export const toApi = (d: Draft) => ({
-  date: d.date,
-  purchase_purpose: d.purpose,
-  remarks: d.remarks,
-  lines: d.items.map((i) => ({
-    prd_id: i.prdId,
-    sku_id: i.sku.trim(),
-    item_description: i.name,
-    qty: Number(i.qty),
-    unit: i.unit,
-    remarks: i.remarks,
-    request_by: i.requestBy,
-    requested_department: i.department,
-  })),
-})
+// The requester can add items and change the purpose until the PR Admin has decided on any item.
+export const isOpenForChanges = ({ items }: PurchaseRequest) =>
+  items.some((i) => i.status === 'pending') && items.every((i) => i.status === 'pending' || i.status === 'cancelled')
 
 export const departmentLabel = (d: string) => d.charAt(0).toUpperCase() + d.slice(1)
 
-export const newItem = (): Item => ({ id: Math.random().toString(36).slice(2), sku: '', name: '', unit: '', qty: '', remarks: '', requestBy: '', department: '', status: 'submitted', rejectReason: '' })
+export const newItem = (): ItemDraft => ({ id: crypto.randomUUID?.() ?? Math.random().toString(36).slice(2), sku: '', name: '', unit: '', qty: '', pic: '', department: '', object: '' })
 
-// Daftar unik nilai dari semua baris, untuk ringkasan PR
+// Unique values across all items, for the request summary
 export const unique = (values: string[]) => [...new Set(values)].join(', ')
 
-export type TabKey = 'all' | 'active' | 'done' | 'review' | 'purchasing' | 'incoming' | 'handover'
+// Which requests belong to a tab is decided by the API.
+export type TabKey = 'all' | 'active' | 'finished' | 'review' | 'purchasing'
 interface Tab {
   key: TabKey
   label: string
-  statuses?: ItemStatus[] // kosong = semua
 }
 
 export const mineTabs: Tab[] = [
   { key: 'all', label: 'All' },
-  { key: 'active', label: 'Active', statuses: ['submitted', 'forwarded', 'ordered', 'partial', 'received'] },
-  { key: 'done', label: 'Completed', statuses: ['handed_over', 'rejected'] },
+  { key: 'active', label: 'Active' },
+  { key: 'finished', label: 'Finished' },
 ]
 export const adminTabs: Tab[] = [
-  { key: 'review', label: 'To Review', statuses: ['submitted'] },
-  { key: 'purchasing', label: 'With Purchasing', statuses: ['forwarded'] },
-  { key: 'incoming', label: 'Awaiting Goods', statuses: ['ordered', 'partial'] },
-  { key: 'handover', label: 'Ready for Handover', statuses: ['received'] },
+  { key: 'review', label: 'To Review' },
+  { key: 'purchasing', label: 'On Purchasing' },
+  { key: 'finished', label: 'Finished' },
   { key: 'all', label: 'All' },
 ]
-// PR masuk tab bila salah satu barangnya cocok.
-// Completed is the exception: every item must be finished, otherwise the PR is still active.
-export const inTab = ({ items }: PurchaseRequest, { key, statuses }: Tab) => {
-  if (!statuses) return true
-  const matches = (i: Item) => statuses.includes(i.status)
-  return key === 'done' ? items.every(matches) : items.some(matches)
-}
-
-// Request terkunci begitu salah satu barangnya diproses admin.
-export const isEditable = (r: PurchaseRequest) => r.isOwner && r.items.every((i) => i.status === 'submitted')

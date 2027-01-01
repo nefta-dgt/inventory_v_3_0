@@ -34,10 +34,13 @@ interface UserRow {
 }
 
 // Read on every request, so permission changes apply without signing in again.
+// An account has its main role (hr.users.role, shared with rental) plus any extra roles in access.user_role.
 // Rows with a scope are skipped: scopes are not supported yet, and ignoring one would grant too much.
 const USER_WITH_PERMISSIONS = `
   select u.user_id, u.username, u.employee_name, u.is_active, u.role,
-         array(select permission_key from access.role_permission where role = u.role and scope is null
+         array(select permission_key from access.role_permission
+               where scope is null
+                 and (role = u.role or role in (select role from access.user_role where user_id = u.user_id))
                union
                select permission_key from access.user_permission
                where user_id = u.user_id and effect = 'allow' and scope is null) as granted,
