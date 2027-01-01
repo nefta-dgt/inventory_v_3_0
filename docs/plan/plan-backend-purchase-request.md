@@ -1,5 +1,15 @@
 # Rencana backend Purchase Request
 
+> **Update 2026-12-26.** Purchase Request is now its own section, so the paths, statuses, and decisions 1-2 further below are history.
+> Current endpoints: `docs/plan/inventory-3-0-api-endpoint-rules.md`.
+>
+> | Stage | Scope | State |
+> |---|---|---|
+> | 1 | Own module and endpoints, per-item forward and reject (migration 008) | Done on staging; live not migrated |
+> | Access | Every active user can request; Admin Warehouse is the request admin (migration 009) | Done on staging; live not migrated |
+> | 2 | Link PO items to request items; Purchasing sees forwarded items; status Ordered | Not started |
+> | 3 | Goods received by the request admin and handover to the department; statuses Received and Handed Over | Not started |
+
 Diubah 2026-12-20 mengikuti struktur baru dari pemilik project. Menggantikan rencana sebelumnya (alur approve).
 
 ## Status

@@ -40,14 +40,14 @@ export default function SkuAssetListPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">SKU Aset</h1>
+          <h1 className="text-xl font-bold text-slate-900">Asset SKUs</h1>
           <p className="mt-1 text-sm text-slate-500">
-            SKU baru dibuat lewat Form Initial Balance.
+            New SKUs are created through the Initial Balance form.
           </p>
         </div>
         <input
           type="search"
-          placeholder="Cari SKU / barang / SN / merk..."
+          placeholder="Search SKU / item / SN / brand..."
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="w-72 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200"
@@ -59,14 +59,14 @@ export default function SkuAssetListPage() {
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-4 py-3">SKU ID</th>
-              <th className="px-4 py-3">Foto</th>
-              <th className="px-4 py-3">Kategori</th>
-              <th className="px-4 py-3">Nama Barang</th>
+              <th className="px-4 py-3">Photo</th>
+              <th className="px-4 py-3">Category</th>
+              <th className="px-4 py-3">Item Name</th>
               <th className="px-4 py-3">Unit</th>
               <th className="px-4 py-3">Serial Number</th>
-              <th className="px-4 py-3">Merk</th>
-              <th className="px-4 py-3">Keterangan</th>
-              <th className="px-4 py-3">Dibuat</th>
+              <th className="px-4 py-3">Brand</th>
+              <th className="px-4 py-3">Remarks</th>
+              <th className="px-4 py-3">Created</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
@@ -75,7 +75,7 @@ export default function SkuAssetListPage() {
               <tr key={r.sku_id} className="hover:bg-slate-50">
                 <td className="whitespace-nowrap px-4 py-2.5 font-mono font-semibold text-amber-700">{r.sku_id}</td>
                 <td className="px-4 py-2.5">
-                  {r.foto ? <img src={r.foto} alt={`Foto ${r.item_name}`} className="h-8 w-8 rounded object-cover" /> : '-'}
+                  {r.foto ? <img src={r.foto} alt={`Photo ${r.item_name}`} className="h-8 w-8 rounded object-cover" /> : '-'}
                 </td>
                 <td className="px-4 py-2.5">
                   {katName(r.kategori_1)} <span className="text-slate-400">/ {r.kategori_2 ?? '-'}</span>
@@ -96,7 +96,7 @@ export default function SkuAssetListPage() {
                     }}
                     className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100"
                   >
-                    Ubah
+                    Edit
                   </button>
                 </td>
               </tr>
@@ -104,7 +104,7 @@ export default function SkuAssetListPage() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={10} className="px-4 py-8 text-center text-slate-500">
-                  Tidak ada data
+                  No data
                 </td>
               </tr>
             )}
@@ -113,24 +113,24 @@ export default function SkuAssetListPage() {
       </div>
 
       {form && (
-        <Modal title={`Ubah ${form.sku_id}`} onClose={() => setForm(null)} onSubmit={submit}>
-          <Field label="Nama Barang" id="item_name">
+        <Modal title={`Edit ${form.sku_id}`} onClose={() => setForm(null)} onSubmit={submit}>
+          <Field label="Item Name" id="item_name">
             <input id="item_name" required maxLength={150} className={inputClass()} value={form.item_name} onChange={(e) => set('item_name', e.target.value)} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Unit" id="unit">
               <input id="unit" required maxLength={20} className={inputClass()} value={form.unit} onChange={(e) => set('unit', e.target.value)} />
             </Field>
-            <Field label="Merk" id="merk">
+            <Field label="Brand" id="merk">
               <input id="merk" maxLength={100} className={inputClass()} value={form.merk ?? ''} onChange={(e) => set('merk', e.target.value)} />
             </Field>
           </div>
           <Field label="Serial Number" id="serial_number">
             <input id="serial_number" maxLength={100} className={inputClass()} value={form.serial_number ?? ''} onChange={(e) => set('serial_number', e.target.value)} />
           </Field>
-          <Field label="Foto" id="foto">
+          <Field label="Photo" id="foto">
             <div className="flex items-center gap-3">
-              {form.foto && <img src={form.foto} alt="Foto aset" className="h-16 w-16 rounded-lg object-cover" />}
+              {form.foto && <img src={form.foto} alt="Asset photo" className="h-16 w-16 rounded-lg object-cover" />}
               <input
                 id="foto"
                 type="file"
@@ -148,12 +148,12 @@ export default function SkuAssetListPage() {
                     setFile(null)
                     set('foto', '')
                   }} className="text-xs font-medium text-rose-600">
-                  Hapus
+                  Delete
                 </button>
               )}
             </div>
           </Field>
-          <Field label="Keterangan" id="remarks">
+          <Field label="Remarks" id="remarks">
             <textarea id="remarks" rows={3} className={inputClass()} value={form.remarks ?? ''} onChange={(e) => set('remarks', e.target.value)} />
           </Field>
           {failed && <p role="alert" className="text-sm text-rose-600">{failed}</p>}

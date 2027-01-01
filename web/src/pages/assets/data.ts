@@ -5,6 +5,13 @@ import { api } from '../../api'
 
 export const CONDITIONS = ['Baik', 'Rusak Ringan', 'Rusak Berat', 'Hilang'] as const
 export type Condition = (typeof CONDITIONS)[number]
+// Values stored in the database stay as they are; only the display is translated.
+export const conditionLabel: Record<Condition, string> = {
+  Baik: 'Good',
+  'Rusak Ringan': 'Minor Damage',
+  'Rusak Berat': 'Major Damage',
+  Hilang: 'Lost',
+}
 
 export const UNITS = ['unit', 'pcs', 'set', 'pasang', 'meter', 'batang', 'liter', 'rim']
 
@@ -90,7 +97,7 @@ function setState(next: State) {
 export async function loadAssets() {
   try {
     const [kategori, sku, initial, opname, movement] = await Promise.all([
-      api<Kategori1[]>('/assets/kategori'),
+      api<Kategori1[]>('/assets/categories'),
       api<SkuAsset[]>('/assets/sku'),
       api<InitialAsset[]>('/assets/initial-balance'),
       api<StockOpname[]>('/assets/stock-opname'),
@@ -102,7 +109,7 @@ export async function loadAssets() {
   }
 }
 
-export const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Terjadi kesalahan')
+export const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong')
 
 // Dimuat ulang setiap halaman Assets dibuka.
 export function useAssets(): State {
@@ -309,10 +316,10 @@ export async function saveOpname(row: Omit<StockOpname, 'id' | 'timestamp' | 'us
 // ---------- Format ----------
 
 export const fmtDate = (d: string) =>
-  new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export const fmtTs = (ts: string) =>
-  new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 export const conditionClass: Record<Condition, string> = {
   Baik: 'bg-emerald-50 text-emerald-700 ring-emerald-200',

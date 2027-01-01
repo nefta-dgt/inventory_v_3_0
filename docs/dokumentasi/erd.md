@@ -19,6 +19,7 @@ Di skema `inventory`, nama tabel dan kolom staging sama dengan live, kecuali emp
 | 2026-12-20 | purchase_request, purchase_request_detail | Menambah pr_no, warehouse_id, purpose, sku_id, objects; pr_id memakai UUID | Disesuaikan dengan form PR; disetujui pemilik project |
 | 2026-12-20 | purchase_request, purchase_request_detail | Struktur header diubah (request_by, requested_department, purchase_purpose, remarks, pr_no, status selalu received); origin, pic, decided_by, decided_at, warehouse_id, fulfilment_status dihapus; tabel dibuat di staging | Permintaan pemilik project |
 | 2026-12-20 | purchase_request, purchase_request_detail | request_by dan requested_department dipindah dari header ke detail (sudah diterapkan di staging lewat migrasi 007) | Permintaan pemilik project |
+| 2026-12-26 | purchase_request, purchase_request_detail | Dropped the generated header `status`; added `decision`, `decided_by`, `decided_at`, `reject_reason` per item (applied to staging, migration 008) | Purchase Request became its own section with per-item status |
 
 
 ## Diagram relasi
@@ -48,7 +49,7 @@ erDiagram
 - **Purchase Category List:** `Rental`, `Manufacture`, `Office`
 - **Requested Department List:** `inventory`, `machining`, `maintenance`, `other`
 - **Purchase Type List:** `Debt`, `Cash`, `Temporary Debt`
-- **Request Status List:** `received` (sementara)
+- **Item Decision List:** `pending`, `forwarded`, `rejected`
 - **Line Status List:** `active`, `cancelled`
 
 ## Purchase Request
@@ -66,9 +67,8 @@ erDiagram
 |  | date (date) | Ada | Belum ada |
 |  | purchase_purpose (nullable) | Ada | Belum ada |
 |  | remarks (nullable) | Ada | Belum ada |
-|  | status (derived) | Ada | Belum ada |
 
-**Catatan:** status untuk saat ini selalu `received` (generated column) sampai revisi berikutnya
+**Note:** the header has no status. Status is kept per item (migration 008)
 
 ### purchase_request_detail
 
@@ -87,8 +87,14 @@ erDiagram
 |  | status (enum) | Ada | Belum ada |
 |  | request_by (varchar) | Ada | Belum ada |
 |  | requested_department (enum) | Ada | Belum ada |
+|  | decision (enum) | Ada | Belum ada |
+| FK | decided_by (nullable) | Ada | Belum ada |
+|  | decided_at (nullable) | Ada | Belum ada |
+|  | reject_reason (nullable) | Ada | Belum ada |
 
 **Catatan:** status: active or cancelled. ordered_qty dan received_qty (turunan) belum dibuat di database. request_by dan requested_department dipindah dari header (migrasi 007)
+
+**Note:** decision is the request admin's choice. decided_by and decided_at are filled once it is no longer `pending`; reject_reason is filled only for `rejected` (enforced by a check constraint)
 
 ### change_log (still being considered)
 

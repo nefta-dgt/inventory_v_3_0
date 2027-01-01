@@ -7,6 +7,7 @@ import {
   AVAILABILITY,
   CONDITIONS,
   conditionClass,
+  conditionLabel,
   errorText,
   matchKategori,
   previewSku,
@@ -97,12 +98,12 @@ export default function InitialBalanceFormPage() {
 
   const validate = () => {
     const e: typeof errors = {}
-    if (!f.date) e.date = 'Tanggal wajib diisi'
-    if (!f.location.trim()) e.location = 'Lokasi/gudang wajib diisi'
-    if (!Number.isInteger(Number(f.qty)) || Number(f.qty) <= 0) e.qty = 'Qty harus bilangan bulat lebih dari 0'
+    if (!f.date) e.date = 'Date is required'
+    if (!f.location.trim()) e.location = 'Location/warehouse is required'
+    if (!Number.isInteger(Number(f.qty)) || Number(f.qty) <= 0) e.qty = 'Qty must be a whole number greater than 0'
     // Availability "Stock": tidak perlu isi apa pun di Assets Movement.
     if (f.availability !== 'Stock' && (!Number.isInteger(Number(f.qty2)) || Number(f.qty2) <= 0))
-      e.qty2 = 'Qty harus bilangan bulat lebih dari 0'
+      e.qty2 = 'Qty must be a whole number greater than 0'
     return e
   }
 
@@ -110,7 +111,7 @@ export default function InitialBalanceFormPage() {
     e.preventDefault()
     setFailed(null)
     if (!chosenNew && !chosenExisting) {
-      setFailed('Pilih SKU yang sudah ada, atau tambahkan SKU baru terlebih dahulu.')
+      setFailed('Select an existing SKU, or add a new SKU first.')
       return
     }
     const errs = validate()
@@ -191,7 +192,7 @@ export default function InitialBalanceFormPage() {
       <div>
         <h1 className="text-xl font-bold text-slate-900">Initial Stock Assets</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Catat initial stock aset. Pilih SKU yang sudah ada, atau tambahkan SKU baru.
+          Record the initial stock of an asset. Select an existing SKU, or add a new one.
         </p>
       </div>
 
@@ -199,9 +200,9 @@ export default function InitialBalanceFormPage() {
         <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white">✓</span>
           <span>
-            Tersimpan: <strong className="font-mono">{saved}</strong>
+            Saved: <strong className="font-mono">{saved}</strong>
           </span>
-          <button type="button" aria-label="Tutup" className="ml-auto text-emerald-700" onClick={() => setSaved(null)}>
+          <button type="button" aria-label="Close" className="ml-auto text-emerald-700" onClick={() => setSaved(null)}>
             ✕
           </button>
         </div>
@@ -218,8 +219,8 @@ export default function InitialBalanceFormPage() {
                 id="sku-query"
                 value={skuQuery}
                 onChange={setSkuQuery}
-                placeholder="Ketik ID SKU atau nama barang..."
-                newLabel="belum ada — pakai tombol Tambah SKU baru"
+                placeholder="Type a SKU ID or item name..."
+                newLabel="not found — use the Add new SKU button"
                 options={db.sku.map((s) => ({ value: s.sku_id, hint: s.item_name }))}
               />
             </div>
@@ -228,7 +229,7 @@ export default function InitialBalanceFormPage() {
               onClick={() => setSkuModal(true)}
               className="whitespace-nowrap pb-2 text-sm font-semibold text-amber-700 hover:text-amber-800"
             >
-              + Tambah SKU baru
+              + Add new SKU
             </button>
           </div>
         )}
@@ -239,10 +240,10 @@ export default function InitialBalanceFormPage() {
               <div className="font-mono text-sm font-semibold text-emerald-700">
                 {skuPreview?.sku_id ?? '—'} · {skuDraft.nama_barang}
               </div>
-              <div className="text-xs text-slate-500">SKU baru, belum pernah di-opname.</div>
+              <div className="text-xs text-slate-500">New SKU, not counted yet.</div>
             </div>
             <button type="button" onClick={clearSku} className="text-xs font-semibold text-emerald-700">
-              Ganti
+              Change
             </button>
           </div>
         )}
@@ -253,10 +254,10 @@ export default function InitialBalanceFormPage() {
               <div className="font-mono text-sm font-semibold text-sky-700">
                 {existingSku.sku_id} · {existingSku.item_name}
               </div>
-              <div className="text-xs text-slate-500">SKU sudah ada.</div>
+              <div className="text-xs text-slate-500">Existing SKU.</div>
             </div>
             <button type="button" onClick={clearSku} className="text-xs font-semibold text-sky-700">
-              Ganti
+              Change
             </button>
           </div>
         )}
@@ -280,7 +281,7 @@ export default function InitialBalanceFormPage() {
               invalid={!!errors.location}
               value={f.location}
               onChange={(v) => set('location', v)}
-              newLabel="Pakai"
+              newLabel="Use"
               options={[...new Set(db.opname.map((o) => o.location))].map((l) => ({ value: l }))}
             />
           </Field>
@@ -317,7 +318,7 @@ export default function InitialBalanceFormPage() {
                 id="assigned_to"
                 maxLength={100}
                 className={inputClass()}
-                placeholder="Nama karyawan yang memakai aset ini"
+                placeholder="Name of the employee using this asset"
                 value={f.assigned_to}
                 onChange={(e) => set('assigned_to', e.target.value)}
                 autoComplete="off"
@@ -336,7 +337,7 @@ export default function InitialBalanceFormPage() {
                         : 'text-slate-600 ring-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    {c}
+                    {conditionLabel[c]}
                   </button>
                 ))}
               </div>
@@ -346,14 +347,14 @@ export default function InitialBalanceFormPage() {
 
         {f.availability !== 'Stock' && (
           <>
-            <Field label={`Picture (opsional, ${photos.length}/${MAX_FOTO})`}>
+            <Field label={`Picture (optional, ${photos.length}/${MAX_FOTO})`}>
               <div className="flex flex-wrap gap-2">
                 {photos.map(({ url }, i) => (
                   <div key={url} className="relative h-20 w-20 overflow-hidden rounded-lg border border-slate-200">
-                    <img src={url} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
+                    <img src={url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
                     <button
                       type="button"
-                      aria-label="Hapus foto"
+                      aria-label="Remove photo"
                       onClick={() => {
                         URL.revokeObjectURL(url)
                         setPhotos((p) => p.filter((x) => x.url !== url))
@@ -376,7 +377,7 @@ export default function InitialBalanceFormPage() {
                       onChange={(e) => addPhotos(e.target.files)}
                     />
                     <span>
-                      <span className="block text-lg">＋</span>Tambah foto
+                      <span className="block text-lg">＋</span>Add photo
                     </span>
                   </label>
                 )}
@@ -387,12 +388,12 @@ export default function InitialBalanceFormPage() {
               <QtyInput value={f.qty2} onChange={(v) => set('qty2', v)} />
             </Field>
 
-            <Field label="Remarks (opsional)" id="remarks">
+            <Field label="Remarks (optional)" id="remarks">
               <textarea
                 id="remarks"
                 rows={2}
                 className={inputClass()}
-                placeholder="Catatan tambahan..."
+                placeholder="Additional remarks..."
                 value={f.remarks}
                 onChange={(e) => set('remarks', e.target.value)}
               />
@@ -416,7 +417,7 @@ export default function InitialBalanceFormPage() {
           disabled={saving}
           className="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-60"
         >
-          {saving ? 'Menyimpan...' : 'Simpan'}
+          {saving ? 'Saving...' : 'Save'}
         </button>
       </div>
 
@@ -465,17 +466,17 @@ function SkuBaruModal({
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const e2: typeof errors = {}
-    if (!d.kategori1.trim()) e2.kategori1 = 'Wajib diisi'
-    if (!d.kategori2.trim()) e2.kategori2 = 'Wajib diisi'
-    if (!d.nama_barang.trim()) e2.nama_barang = 'Nama barang wajib diisi'
+    if (!d.kategori1.trim()) e2.kategori1 = 'Required'
+    if (!d.kategori2.trim()) e2.kategori2 = 'Required'
+    if (!d.nama_barang.trim()) e2.nama_barang = 'Item name is required'
     setErrors(e2)
     if (Object.keys(e2).length) return
     onSave(d)
   }
 
   return (
-    <Modal title="SKU Baru" onClose={onClose} onSubmit={submit}>
-      <Field label="SKU (otomatis)">
+    <Modal title="New SKU" onClose={onClose} onSubmit={submit}>
+      <Field label="SKU (automatic)">
         <div
           className={`inline-block rounded-lg px-3 py-1.5 font-mono text-sm font-semibold ${
             preview ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400'
@@ -485,7 +486,7 @@ function SkuBaruModal({
         </div>
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Kategori I" id="m-kategori1" tag={preview?.kategori_1} error={errors.kategori1}>
+        <Field label="Category I" id="m-kategori1" tag={preview?.kategori_1} error={errors.kategori1}>
           <Combobox
             id="m-kategori1"
             maxLength={100}
@@ -495,7 +496,7 @@ function SkuBaruModal({
             options={db.kategori.map((k) => ({ value: k.nama, hint: k.kode }))}
           />
         </Field>
-        <Field label="Kategori II" id="m-kategori2" tag={preview?.kategori_2} error={errors.kategori2}>
+        <Field label="Category II" id="m-kategori2" tag={preview?.kategori_2} error={errors.kategori2}>
           <Combobox
             id="m-kategori2"
             maxLength={100}
@@ -506,19 +507,19 @@ function SkuBaruModal({
           />
         </Field>
       </div>
-      <Field label="Nama Barang" id="m-nama_barang" error={errors.nama_barang}>
+      <Field label="Item Name" id="m-nama_barang" error={errors.nama_barang}>
         <input
           id="m-nama_barang"
           maxLength={150}
           className={inputClass(!!errors.nama_barang)}
-          placeholder="cth. Laptop Lenovo ThinkPad E14"
+          placeholder="e.g. Laptop Lenovo ThinkPad E14"
           value={d.nama_barang}
           onChange={(e) => set('nama_barang', e.target.value)}
           autoComplete="off"
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Merk (opsional)" id="m-merk">
+        <Field label="Brand (optional)" id="m-merk">
           <input
             id="m-merk"
             maxLength={100}
@@ -528,7 +529,7 @@ function SkuBaruModal({
             autoComplete="off"
           />
         </Field>
-        <Field label="Serial Number (opsional)" id="m-serial_number">
+        <Field label="Serial Number (optional)" id="m-serial_number">
           <input
             id="m-serial_number"
             maxLength={100}
@@ -557,7 +558,7 @@ function SkuBaruModal({
           ))}
         </div>
       </Field>
-      <Field label="Keterangan (opsional)" id="m-remarks">
+      <Field label="Remarks (optional)" id="m-remarks">
         <textarea
           id="m-remarks"
           rows={2}
@@ -575,7 +576,7 @@ function QtyInput({ value, onChange }: { value: number; onChange: (v: number) =>
     <div className="flex max-w-[160px]">
       <button
         type="button"
-        aria-label="Kurangi"
+        aria-label="Decrease"
         onClick={() => onChange(Math.max(1, Number(value) - 1))}
         className="rounded-l-lg border border-slate-300 px-3 hover:bg-slate-100"
       >
@@ -591,7 +592,7 @@ function QtyInput({ value, onChange }: { value: number; onChange: (v: number) =>
       />
       <button
         type="button"
-        aria-label="Tambah"
+        aria-label="Increase"
         onClick={() => onChange(Number(value) + 1)}
         className="rounded-r-lg border border-slate-300 px-3 hover:bg-slate-100"
       >
@@ -637,7 +638,7 @@ export function Field({
             }`}
           >
             {tag.kode}
-            {tag.baru && ' · baru'}
+            {tag.baru && ' · new'}
           </span>
         )}
       </label>

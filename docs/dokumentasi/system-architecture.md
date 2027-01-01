@@ -12,7 +12,7 @@ Browser ──► Web (React + Vite, port 5174)
             API (Express 5 + TypeScript, port 3100)
               │
               ▼
-            PostgreSQL (skema inventory, hr; access direncanakan)
+            PostgreSQL (skema inventory, hr, access)
 ```
 
 - Satu server API, satu root `/api`. Section dipisah lewat prefix URL, bukan server terpisah.
@@ -44,7 +44,8 @@ modules/
     index.ts              router gabungan section purchasing
     purchaseOrders.ts     Purchase Order
     vendors.ts            Vendor
-    purchaseRequests.ts   Purchase Request
+  purchase-request/
+    index.ts              Purchase Request: create, list, edit, forward, reject
   inventory/
     index.ts              router section inventory (belum ada endpoint)
 ```
@@ -54,7 +55,8 @@ modules/
 | Prefix | Section | Isi saat ini | Rencana |
 |---|---|---|---|
 | `/api` | umum | health, login, logout, me, notifications | |
-| `/api/purchasing` | purchasing | purchase-orders, vendors, purchase-requests | |
+| `/api/purchase-requests` | purchase-request | requests, per-item forward and reject | handover to department |
+| `/api/purchasing` | purchasing | purchase-orders, vendors | list of forwarded request items |
 | `/api/inventory` | inventory | (kosong) | barang, stok, mutasi, gudang, penerimaan barang (goods-received) |
 
 Alur sebuah request, contoh daftar PO:
@@ -77,7 +79,7 @@ Web memanggil api('/purchasing/purchase-orders')     (web/src/api.ts menambah /a
    bukan di `api/src/index.ts`.
 4. Aturan import ditegakkan otomatis oleh `dependency-cruiser` (konfigurasi `api/.dependency-cruiser.cjs`).
    Jalankan dari folder `api/`: `npm run lint:modules`. Yang dilarang:
-   - satu section meng-import section lain (`purchasing`, `inventory`, `assets`);
+   - satu section meng-import section lain (`purchase-request`, `purchasing`, `inventory`, `assets`);
    - `core/` atau `modules/common/` meng-import section mana pun;
    - `core/` meng-import apa pun dari `modules/`.
    Section baru harus ditambahkan ke daftar `SECTIONS` di file konfigurasi itu, kalau tidak aturannya
@@ -90,10 +92,15 @@ Web memanggil api('/purchasing/purchase-orders')     (web/src/api.ts menambah /a
 
 - Login memakai tabel `hr.users`, sesi cookie `inventory.sid`. Sesi masih disimpan di memori server
   (hilang saat server restart); perlu penyimpanan permanen sebelum production.
-- `requireAuth` dipasang di level prefix (`/api/purchasing`, `/api/inventory`, notifications).
+- `requireAuth` dipasang di level prefix (`/api/purchase-requests`, `/api/purchasing`, `/api/inventory`, `/api/assets`, notifications).
 - Izin dicek per endpoint dengan `requirePermission(PERM....)`.
-- Saat ini hanya Superadmin yang punya izin (`*`). Pembacaan izin dari `access.role_permission`
-  dan `access.user_permission` masih menunggu keputusan. Aturan hak akses mengikuti project rental.
+- Effective permissions are computed on every request, so changes apply without signing in again:
+  base permissions for every active user (`purchase_request:view`, `create`, `edit`; see `BASE_PERMISSIONS`),
+  plus `access.role_permission` for the user's role, plus or minus `access.user_permission` (`allow` / `deny`).
+  - Superadmin always has `*`, and a deny does not reduce it.
+  - Rows with a `scope` are skipped, because scopes are not supported yet. A `deny` applies with or without a scope.
+- Admin Warehouse is the request admin: it has `purchase_request:approve` (migration 009).
+  Other inventory permissions are still Superadmin only.
 - Izin `inventory:switch_menu` membuka halaman pilih bagian (`/menu`) dan tombol Ganti bagian.
   Saat ini baru dicek di web (`web/src/sections.ts`); belum ada di `PERM` API karena belum ada
   endpoint yang memakainya.
@@ -105,8 +112,10 @@ Tabel yang saat ini dipakai API:
 | Skema | Tabel | Dipakai oleh |
 |---|---|---|
 | `hr` | `users`, `employee` | auth, form PO (hanya dibaca) |
+| `access` | `role_permission`, `user_permission` | auth (read only; shared with rental) |
 | `inventory` | `purchase_order`, `purchase_order_detail`, `purchase_order_other_fee` | purchasing |
-| `inventory` | `vendor`, `warehouse`, `sku` | purchasing (dibaca untuk form dan daftar) |
+| `inventory` | `purchase_request`, `purchase_request_detail` | purchase-request |
+| `inventory` | `vendor`, `warehouse`, `sku` | purchasing (dibaca untuk form dan daftar); purchase-request reads `sku` |
 | `inventory` | `notification` | common |
 
 Skema `hr` dan `access` dipakai bersama sistem lain; dari inventory hanya dibaca.
@@ -128,7 +137,7 @@ NotificationBell.tsx      lonceng notifikasi
 assets/                   gambar (latar halaman pilih bagian)
 pages/
   PilihBagianPage.tsx     halaman /menu
-  purchase-request/       (tersambung ke /api/purchasing/purchase-requests)
+  purchase-request/       (connected to /api/purchase-requests)
   purchase-order/
   vendor/
 ```
@@ -148,7 +157,7 @@ Sumber daftar alamat: `web/src/menu.ts` dan `web/src/App.tsx`.
 
 | Section | Alamat halaman |
 |---|---|
-| purchasing | `/purchasing/purchase-request`, `/purchasing/purchase-request/report` |
+| purchase-request | `/purchase-request` (own requests), `/purchase-request-list` (request admin), `/purchase-request/report` (empty, hidden from the menu) |
 | purchasing | `/purchasing/purchase-order`, `/purchasing/purchase-order/new`, `/purchasing/purchase-order/:po_id` |
 | purchasing | `/purchasing/vendor` |
 | inventory | `/inventory/goods-received`, `/inventory/goods-received/notes`, `/inventory/goods-received/report` |
@@ -167,3 +176,5 @@ endpoint `/api/purchasing/purchase-orders`.
 | 2026-12-09 | Alamat halaman web dipisah per section: `/purchasing/...` (purchase-request, purchase-order, vendor) dan `/inventory/...` (goods-received, stock). `/maintenance` belum dipindah karena section-nya belum ditentukan. Alamat lama tidak lagi berlaku (diarahkan ke beranda). |
 | 2026-12-23 | Aturan batas antar modul API ditegakkan otomatis dengan `dependency-cruiser` (`npm run lint:modules` di `api/`). Lihat bagian 5 poin 4. |
 | 2026-12-09 | Halaman pilih bagian `/menu` dan tombol Ganti bagian (izin `inventory:switch_menu`). `Layout.tsx` dipecah menjadi `layouts/PurchasingLayout.tsx` dan `layouts/InventoryLayout.tsx`; layout Inventory memakai gaya icon rail gelap. `/maintenance` ikut layout Inventory. |
+| 2026-12-26 | Purchase Request moved out of Purchasing into its own section: module `modules/purchase-request/`, prefix `/api/purchase-requests`, pages `/purchase-request` and `/purchase-request-list`. |
+| 2026-12-26 | Permissions are now read from `access.role_permission` and `access.user_permission`, on top of base permissions for every active user. |

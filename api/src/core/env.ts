@@ -8,14 +8,14 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const envFile = resolve(root, process.env.ENV_FILE ?? ".env.staging");
 const loaded = config({ path: envFile, quiet: true });
 // Di production variabel biasanya datang dari environment server, bukan file.
-if (loaded.error && process.env.NODE_ENV !== "production") throw new Error(`File env tidak ditemukan: ${envFile}`);
+if (loaded.error && process.env.NODE_ENV !== "production") throw new Error(`Env file not found: ${envFile}`);
 
 const isProd = process.env.NODE_ENV === "production";
 
 function sessionSecret(): string {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
-  if (isProd) throw new Error("SESSION_SECRET wajib diisi di production");
-  console.warn("SESSION_SECRET kosong: memakai rahasia acak. Sesi hilang setiap server restart.");
+  if (isProd) throw new Error("SESSION_SECRET is required in production");
+  console.warn("SESSION_SECRET is empty: using a random secret. Sessions are lost on every server restart.");
   return randomBytes(32).toString("hex");
 }
 

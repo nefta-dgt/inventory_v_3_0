@@ -17,6 +17,13 @@ const iconProps = {
 }
 
 function SectionIcon({ section }: { section: Section }) {
+  if (section.key === 'purchase-request')
+    return (
+      <svg {...iconProps}>
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <path d="M9 8h6M9 12h6M9 16h3" />
+      </svg>
+    )
   if (section.key === 'purchasing')
     return (
       <svg {...iconProps}>
@@ -67,7 +74,7 @@ export default function PilihBagianPage() {
         </div>
         <div className="leading-tight">
           <div className="text-sm font-bold tracking-tight text-white">Inventory v3.0</div>
-          <div className="text-[11px] font-medium text-slate-400">Pilih bagian</div>
+          <div className="text-[11px] font-medium text-slate-400">Select section</div>
         </div>
         <div className="ml-auto flex items-center gap-3">
           <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-3">
@@ -76,7 +83,7 @@ export default function PilihBagianPage() {
             </div>
             <div className="text-xs leading-tight">
               <div className="font-semibold text-white">{user?.name}</div>
-              <div className="text-[11px] text-slate-400">{user?.role ?? 'tanpa role'}</div>
+              <div className="text-[11px] text-slate-400">{user?.role ?? 'no role'}</div>
             </div>
           </div>
           <button
@@ -84,7 +91,7 @@ export default function PilihBagianPage() {
             onClick={logout}
             className="rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:bg-white/10 hover:text-white"
           >
-            Keluar
+            Sign out
           </button>
         </div>
       </header>
@@ -94,13 +101,13 @@ export default function PilihBagianPage() {
           <span className="inline-block rounded-full border border-white/25 px-3 py-1 text-[11px] font-semibold uppercase tracking-[.12em] text-slate-200">
             Inventory v3
           </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">Selamat datang, {user?.name}</h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">Welcome, {user?.name}</h1>
           <p className="mt-2 text-slate-300">
-            Pilih bagian yang ingin Anda buka. Anda bisa berpindah kapan saja lewat tombol{' '}
-            <b className="text-white">Ganti bagian</b>.
+            Choose the section you want to open. You can switch at any time using{' '}
+            <b className="text-white">Switch section</b>.
           </p>
 
-          <div className="mt-9 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-5 text-left sm:grid-cols-2">
             {available.map(({ section, target }) => (
               <button
                 key={section.key}
@@ -133,7 +140,7 @@ export default function PilihBagianPage() {
                     className="mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all group-hover:gap-2.5"
                     style={{ background: 'var(--c)' }}
                   >
-                    Masuk ke {section.label} <span aria-hidden="true">→</span>
+                    Open {section.label} <span aria-hidden="true">→</span>
                   </span>
                 </span>
               </button>
@@ -141,7 +148,7 @@ export default function PilihBagianPage() {
           </div>
 
           {available.length === 0 && (
-            <p className="mt-8 text-slate-300">Akun Anda belum punya akses ke bagian mana pun.</p>
+            <p className="mt-8 text-slate-300">Your account does not have access to any section yet.</p>
           )}
         </div>
       </main>

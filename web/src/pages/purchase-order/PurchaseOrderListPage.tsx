@@ -40,7 +40,7 @@ export default function PurchaseOrderListPage() {
   useEffect(() => {
     api<PurchaseOrderListItem[]>('/purchasing/purchase-orders')
       .then(setRows)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat data'))
+      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load data'))
   }, [])
 
   const filtered = useMemo(() => {
@@ -62,14 +62,14 @@ export default function PurchaseOrderListPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold tracking-tight text-slate-900">Purchase Order List</h2>
-          <p className="text-sm text-slate-500">Daftar seluruh pesanan pembelian, vendor, dan rincian transaksi.</p>
+          <p className="text-sm text-slate-500">All purchase orders, vendors, and transaction details.</p>
         </div>
         {can('purchase_order:create') && (
           <Link
             to="/purchasing/purchase-order/new"
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-blue-700"
           >
-            <span aria-hidden>+</span> Buat PO Baru
+            <span aria-hidden>+</span> New PO
           </Link>
         )}
       </div>
@@ -87,7 +87,7 @@ export default function PurchaseOrderListPage() {
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
-              {t === 'all' ? 'Semua' : t}
+              {t === 'all' ? 'All' : t}
             </button>
           ))}
         </div>
@@ -107,13 +107,13 @@ export default function PurchaseOrderListPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari No. PO, vendor, pemohon..."
+              placeholder="Search PO no., vendor, requester..."
               className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
           {rows && (
             <span className="hidden text-xs text-slate-400 sm:inline">
-              {filtered.length} dari {rows.length} PO
+              {filtered.length} of {rows.length} PO
             </span>
           )}
         </div>
@@ -121,11 +121,11 @@ export default function PurchaseOrderListPage() {
 
       {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-      {!error && !rows && <p className="text-sm text-slate-500">Memuat data...</p>}
+      {!error && !rows && <p className="text-sm text-slate-500">Loading data...</p>}
 
       {!error && rows && filtered.length === 0 && (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">
-          Tidak ada purchase order yang cocok.
+          No matching purchase orders.
         </p>
       )}
 
@@ -136,12 +136,12 @@ export default function PurchaseOrderListPage() {
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="px-4 py-3">No. PO</th>
+                    <th className="px-4 py-3">PO No.</th>
                     <th className="px-4 py-3">PR ID</th>
                     <th className="px-4 py-3">Vendor</th>
-                    <th className="px-4 py-3">Pemohon &amp; Tujuan</th>
-                    <th className="px-4 py-3">Tipe</th>
-                    <th className="px-4 py-3">Pembayaran</th>
+                    <th className="px-4 py-3">Requester &amp; Destination</th>
+                    <th className="px-4 py-3">Type</th>
+                    <th className="px-4 py-3">Payment</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Total</th>
                   </tr>
@@ -223,7 +223,7 @@ export default function PurchaseOrderListPage() {
                     <span className="font-medium text-slate-700">{po.vendor_name}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400">Pemohon: </span>
+                    <span className="text-slate-400">Requester: </span>
                     <span className="text-slate-700">{po.employee_name ?? '-'}</span>
                   </div>
                 </div>

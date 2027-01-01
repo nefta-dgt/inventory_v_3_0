@@ -52,7 +52,7 @@ export default function AssetsLayout() {
             <div className="relative">
               <button
                 type="button"
-                aria-label="Menu akun"
+                aria-label="Account menu"
                 aria-expanded={account}
                 onClick={() => setAccount((o) => !o)}
                 className="grid h-9 w-9 place-items-center rounded-full bg-amber-50 text-xs font-bold text-amber-700 hover:bg-amber-100"
@@ -64,13 +64,13 @@ export default function AssetsLayout() {
                   <div className="fixed inset-0 z-30" onClick={() => setAccount(false)} aria-hidden="true" />
                   <div className="absolute right-0 top-full z-40 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
                     <div className="truncate text-sm font-semibold text-slate-900">{user?.name}</div>
-                    <div className="mb-2 truncate text-xs text-slate-500">{user?.role ?? 'tanpa role'}</div>
+                    <div className="mb-2 truncate text-xs text-slate-500">{user?.role ?? 'no role'}</div>
                     <button
                       type="button"
                       onClick={logout}
                       className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
                     >
-                      Keluar
+                      Sign out
                     </button>
                   </div>
                 </>
@@ -79,7 +79,7 @@ export default function AssetsLayout() {
           </div>
         </header>
 
-        <nav aria-label="Menu utama" className="flex overflow-x-auto border-b border-slate-200 sm:px-3">
+        <nav aria-label="Main menu" className="flex overflow-x-auto border-b border-slate-200 sm:px-3">
           {sectionLinks
             .filter((l) => can(l.permission))
             .map((l) => (
@@ -103,10 +103,10 @@ export default function AssetsLayout() {
       </div>
 
       <main className="min-w-0 flex-1 p-4 sm:p-6">
-        {loading && <p className="mb-3 text-sm text-slate-500">Memuat data...</p>}
+        {loading && <p className="mb-3 text-sm text-slate-500">Loading data...</p>}
         {error && (
           <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
-            Gagal memuat data aset: {error}
+            Failed to load asset data: {error}
           </p>
         )}
         <Outlet />

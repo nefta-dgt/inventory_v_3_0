@@ -26,8 +26,9 @@ import type { SectionKey } from './sections'
 
 // Path yang sudah punya halaman sendiri; sisanya memakai PlaceholderPage.
 const handledPaths = [
-  '/purchasing/purchase-request',
-  '/purchasing/purchase-request/report',
+  '/purchase-request',
+  '/purchase-request-list',
+  '/purchase-request/report',
   '/purchasing/purchase-order',
   '/purchasing/vendor',
   '/inventory/stock',
@@ -49,7 +50,7 @@ function placeholderRoutes(section: SectionKey) {
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
-  if (loading) return <p className="p-8 text-slate-500">Memuat...</p>
+  if (loading) return <p className="p-8 text-slate-500">Loading...</p>
   if (!user) return <Navigate to="/login" replace />
   return children
 }
@@ -90,12 +91,22 @@ export default function App() {
       <Route
         element={
           <RequireAuth>
-            <PurchasingLayout />
+            <PurchasingLayout key="purchase-request" sectionKey="purchase-request" />
           </RequireAuth>
         }
       >
-        <Route path="/purchasing/purchase-request" element={<PurchaseRequestPage />} />
-        <Route path="/purchasing/purchase-request/report" element={<ComingSoonPage title="Report PR" />} />
+        {/* key: kedua halaman memakai komponen yang sama, state-nya tidak boleh terbawa */}
+        <Route path="/purchase-request" element={<PurchaseRequestPage key="mine" />} />
+        <Route path="/purchase-request-list" element={<PurchaseRequestPage key="admin" admin />} />
+        <Route path="/purchase-request/report" element={<ComingSoonPage title="Report PR" />} />
+      </Route>
+      <Route
+        element={
+          <RequireAuth>
+            <PurchasingLayout key="purchasing" sectionKey="purchasing" />
+          </RequireAuth>
+        }
+      >
         <Route element={<PurchaseOrderLayout />}>
           <Route path="/purchasing/purchase-order" element={<PurchaseOrderListPage />} />
           <Route path="/purchasing/purchase-order/new" element={<PurchaseOrderNewPage />} />
@@ -114,7 +125,7 @@ export default function App() {
         <Route element={<StockLayout />}>
           <Route path="/inventory/stock" element={<SkuListPage />} />
           <Route path="/inventory/stock/levels" element={<ComingSoonPage title="Stock" />} />
-          <Route path="/inventory/stock/opname" element={<ComingSoonPage title="Stockopname" />} />
+          <Route path="/inventory/stock/opname" element={<ComingSoonPage title="Stock Opname" />} />
         </Route>
         <Route path="/inventory/goods-received/notes" element={<ComingSoonPage title="Goods Received Notes" />} />
         <Route path="/inventory/goods-received" element={<ComingSoonPage title="Goods Received" />} />

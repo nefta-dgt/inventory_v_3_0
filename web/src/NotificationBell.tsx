@@ -14,11 +14,11 @@ interface Notification {
 function timeAgo(iso: string) {
   const diffMs = Date.now() - new Date(iso).getTime()
   const min = Math.floor(diffMs / 60000)
-  if (min < 1) return 'baru saja'
-  if (min < 60) return `${min} menit lalu`
+  if (min < 1) return 'just now'
+  if (min < 60) return `${min} min ago`
   const hr = Math.floor(min / 60)
-  if (hr < 24) return `${hr} jam lalu`
-  return `${Math.floor(hr / 24)} hari lalu`
+  if (hr < 24) return `${hr} hr ago`
+  return `${Math.floor(hr / 24)} days ago`
 }
 
 export default function NotificationBell() {
@@ -69,7 +69,7 @@ export default function NotificationBell() {
     <div className="relative" ref={boxRef}>
       <button
         type="button"
-        aria-label="Notifikasi"
+        aria-label="Notifications"
         onClick={() => setOpen((o) => !o)}
         className="relative rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-100"
       >
@@ -90,15 +90,15 @@ export default function NotificationBell() {
       {open && (
         <div className="fixed inset-x-3 top-16 z-40 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
           <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
-            <span className="text-sm font-semibold text-slate-700">Notifikasi</span>
+            <span className="text-sm font-semibold text-slate-700">Notifications</span>
             {unreadCount > 0 && (
               <button type="button" onClick={markAllRead} className="text-xs font-medium text-indigo-600 hover:underline">
-                Tandai semua dibaca
+                Mark all as read
               </button>
             )}
           </div>
           <div className="max-h-80 overflow-y-auto">
-            {items.length === 0 && <p className="px-3.5 py-6 text-center text-sm text-slate-400">Belum ada notifikasi.</p>}
+            {items.length === 0 && <p className="px-3.5 py-6 text-center text-sm text-slate-400">No notifications yet.</p>}
             {items.map((n) => (
               <button
                 key={n.notification_id}

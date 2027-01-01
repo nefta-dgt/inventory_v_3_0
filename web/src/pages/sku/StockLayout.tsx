@@ -5,13 +5,13 @@ import { NavLink, Outlet } from 'react-router-dom'
 const tabs = [
   { label: 'SKU', path: '/inventory/stock', end: true },
   { label: 'Stock', path: '/inventory/stock/levels', end: false },
-  { label: 'Stockopname', path: '/inventory/stock/opname', end: false },
+  { label: 'Stock Opname', path: '/inventory/stock/opname', end: false },
 ]
 
 export default function StockLayout() {
   return (
     <div className="w-full">
-      <nav aria-label="Submenu Stok" className="mb-5 flex gap-1.5 border-b border-slate-800 pb-3.5">
+      <nav aria-label="Stock submenu" className="mb-5 flex gap-1.5 border-b border-slate-800 pb-3.5">
         {tabs.map((t) => (
           <NavLink
             key={t.path}

@@ -30,12 +30,12 @@ export default function SkuPicker({ skus, value, onSelect }: Props) {
           setQuery('')
         }}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        placeholder="Cari SKU atau nama barang..."
+        placeholder="Search SKU or item name..."
         className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
       />
       {open && (
         <div className="absolute inset-x-0 z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-          {filtered.length === 0 && <p className="px-3 py-2 text-sm text-slate-400">Tidak ditemukan</p>}
+          {filtered.length === 0 && <p className="px-3 py-2 text-sm text-slate-400">Not found</p>}
           {filtered.map((s) => (
             <button
               key={s.sku_id}

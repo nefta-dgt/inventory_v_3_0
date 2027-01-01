@@ -66,7 +66,7 @@ export default function PurchaseOrderNewPage() {
   useEffect(() => {
     api<FormOptions>('/purchasing/purchase-orders/form-options')
       .then(setOptions)
-      .catch((e) => setLoadError(e instanceof Error ? e.message : 'Gagal memuat opsi form'))
+      .catch((e) => setLoadError(e instanceof Error ? e.message : 'Failed to load form options'))
   }, [])
 
   const totalLines = useMemo(
@@ -89,11 +89,11 @@ export default function PurchaseOrderNewPage() {
 
     const validLines = lines.filter((l) => l.sku_id)
     if (validLines.length === 0) {
-      setSubmitError('Minimal satu item dengan SKU harus diisi.')
+      setSubmitError('Add at least one item with a SKU.')
       return
     }
     if (!vendorId) {
-      setSubmitError('Vendor wajib dipilih.')
+      setSubmitError('Vendor is required.')
       return
     }
 
@@ -127,20 +127,20 @@ export default function PurchaseOrderNewPage() {
       })
       navigate(`/purchasing/purchase-order/${po.po_id}`)
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Gagal menyimpan purchase order')
+      setSubmitError(err instanceof Error ? err.message : 'Failed to save purchase order')
     } finally {
       setSubmitting(false)
     }
   }
 
   if (loadError) return <p className="text-sm text-red-700">{loadError}</p>
-  if (!options) return <p className="text-sm text-slate-500">Memuat form...</p>
+  if (!options) return <p className="text-sm text-slate-500">Loading form...</p>
 
   return (
     <form onSubmit={onSubmit} className="space-y-5 pb-28 sm:pb-16">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900">Purchase Order Baru</h1>
-        <p className="text-sm text-slate-500">Nomor PO dibuat otomatis setelah disimpan.</p>
+        <h1 className="text-lg font-semibold text-slate-900">New Purchase Order</h1>
+        <p className="text-sm text-slate-500">The PO number is generated automatically after saving.</p>
       </div>
 
       {submitError && (
@@ -150,16 +150,16 @@ export default function PurchaseOrderNewPage() {
       )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <h2 className="mb-4 text-sm font-semibold text-slate-700">Informasi PO</h2>
+        <h2 className="mb-4 text-sm font-semibold text-slate-700">PO Information</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1">
-            <label className={labelClass}>Tanggal</label>
+            <label className={labelClass}>Date</label>
             <input type="date" required value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className={inputClass} />
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Diminta Oleh</label>
+            <label className={labelClass}>Requested By</label>
             <select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} className={inputClass}>
-              <option value="">- Pilih pegawai -</option>
+              <option value="">- Select employee -</option>
               {options.employees.map((e) => (
                 <option key={e.employee_id} value={e.employee_id}>
                   {e.full_name}
@@ -170,7 +170,7 @@ export default function PurchaseOrderNewPage() {
           <div className="space-y-1">
             <label className={labelClass}>Vendor</label>
             <select required value={vendorId} onChange={(e) => setVendorId(e.target.value)} className={inputClass}>
-              <option value="">- Pilih vendor -</option>
+              <option value="">- Select vendor -</option>
               {options.vendors.map((v) => (
                 <option key={v.vendor_id} value={v.vendor_id}>
                   {v.vendor_name}
@@ -179,7 +179,7 @@ export default function PurchaseOrderNewPage() {
             </select>
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Tipe Pembelian</label>
+            <label className={labelClass}>Purchase Type</label>
             <select value={purchaseType} onChange={(e) => setPurchaseType(e.target.value as typeof purchaseType)} className={inputClass}>
               {PURCHASE_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -189,9 +189,9 @@ export default function PurchaseOrderNewPage() {
             </select>
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Tujuan Gudang</label>
+            <label className={labelClass}>Destination Warehouse</label>
             <select value={destination} onChange={(e) => setDestination(e.target.value)} className={inputClass}>
-              <option value="">- Tidak ditentukan -</option>
+              <option value="">- Not specified -</option>
               {options.warehouses.map((w) => (
                 <option key={w.warehouse_id} value={w.warehouse_id}>
                   {w.warehouse_name}
@@ -200,11 +200,11 @@ export default function PurchaseOrderNewPage() {
             </select>
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Dikirim Ke (alamat)</label>
-            <input value={shipTo} onChange={(e) => setShipTo(e.target.value)} placeholder="Opsional" className={inputClass} />
+            <label className={labelClass}>Ship To (address)</label>
+            <input value={shipTo} onChange={(e) => setShipTo(e.target.value)} placeholder="Optional" className={inputClass} />
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Metode Pembayaran</label>
+            <label className={labelClass}>Payment Method</label>
             <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as typeof paymentMethod)} className={inputClass}>
               {PAYMENT_METHODS.map((p) => (
                 <option key={p} value={p}>
@@ -215,16 +215,16 @@ export default function PurchaseOrderNewPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className={labelClass}>Mata Uang</label>
+              <label className={labelClass}>Currency</label>
               <input value={currency} maxLength={3} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className={inputClass} />
             </div>
             <div className="space-y-1">
-              <label className={labelClass}>Kurs</label>
+              <label className={labelClass}>Exchange Rate</label>
               <input type="number" step="0.000001" value={exRate} onChange={(e) => setExRate(e.target.value)} className={inputClass} />
             </div>
           </div>
           <div className="space-y-1 sm:col-span-2 lg:col-span-3">
-            <label className={labelClass}>Catatan</label>
+            <label className={labelClass}>Remarks</label>
             <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} className={inputClass} />
           </div>
         </div>
@@ -232,13 +232,13 @@ export default function PurchaseOrderNewPage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-700">Item Pesanan</h2>
+          <h2 className="text-sm font-semibold text-slate-700">Order Items</h2>
           <button
             type="button"
             onClick={() => setLines((rows) => [...rows, newLine()])}
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            + Tambah Item
+            + Add Item
           </button>
         </div>
 
@@ -251,10 +251,10 @@ export default function PurchaseOrderNewPage() {
                   type="button"
                   onClick={() => setLines((rows) => rows.filter((r) => r.key !== line.key))}
                   disabled={lines.length === 1}
-                  aria-label="Hapus item"
+                  aria-label="Remove item"
                   className="rounded-md px-2 py-0.5 text-xs font-medium text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
                 >
-                  Hapus
+                  Remove
                 </button>
               </div>
 
@@ -274,11 +274,11 @@ export default function PurchaseOrderNewPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Nama Barang</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Item Name</label>
                   <input
                     value={line.item_name}
                     onChange={(e) => updateLine(line.key, { item_name: e.target.value })}
-                    placeholder="Opsional, override nama"
+                    placeholder="Optional, overrides the name"
                     className={inputClass}
                   />
                 </div>
@@ -303,7 +303,7 @@ export default function PurchaseOrderNewPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Harga Satuan</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Unit Price</label>
                   <input
                     type="number"
                     min="0"
@@ -314,18 +314,18 @@ export default function PurchaseOrderNewPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Pajak</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tax</label>
                   <input
                     value={line.tax_type}
                     onChange={(e) => updateLine(line.key, { tax_type: e.target.value })}
-                    placeholder="PPN 11%"
+                    placeholder="VAT 11%"
                     className={inputClass}
                   />
                 </div>
               </div>
 
               <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-2.5">
-                <span className="text-xs text-slate-400">Subtotal item</span>
+                <span className="text-xs text-slate-400">Item subtotal</span>
                 <span className="text-sm font-semibold tabular-nums text-slate-900">
                   {formatMoney((Number(line.qty) || 0) * (Number(line.unit_price) || 0), '')}
                 </span>
@@ -337,31 +337,31 @@ export default function PurchaseOrderNewPage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-700">Biaya Lain</h2>
+          <h2 className="text-sm font-semibold text-slate-700">Other Fees</h2>
           <button
             type="button"
             onClick={() => setFees((rows) => [...rows, newFee()])}
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            + Tambah Biaya
+            + Add Fee
           </button>
         </div>
-        {fees.length === 0 && <p className="text-sm text-slate-400">Belum ada biaya tambahan.</p>}
+        {fees.length === 0 && <p className="text-sm text-slate-400">No additional fees yet.</p>}
         <div className="space-y-2.5">
           {fees.map((fee) => (
             <div key={fee.key} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[2fr_1fr_auto_auto] sm:items-end">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Kategori</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Category</label>
                   <input
                     value={fee.category}
                     onChange={(e) => updateFee(fee.key, { category: e.target.value })}
-                    placeholder="mis. Ongkir"
+                    placeholder="e.g. Shipping"
                     className={inputClass}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Nominal</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Amount</label>
                   <input
                     type="number"
                     min="0"
@@ -378,14 +378,14 @@ export default function PurchaseOrderNewPage() {
                     onChange={(e) => updateFee(fee.key, { inc_cogs: e.target.checked })}
                     className="h-4 w-4 rounded border-slate-300"
                   />
-                  Masuk COGS
+                  Included in COGS
                 </label>
                 <button
                   type="button"
                   onClick={() => setFees((rows) => rows.filter((r) => r.key !== fee.key))}
                   className="justify-self-start rounded-md px-2 py-2 text-xs font-medium text-slate-400 hover:bg-red-50 hover:text-red-600 sm:justify-self-end"
                 >
-                  Hapus
+                  Remove
                 </button>
               </div>
             </div>
@@ -395,11 +395,11 @@ export default function PurchaseOrderNewPage() {
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex items-center justify-between text-sm text-slate-600">
-          <span>Subtotal Barang</span>
+          <span>Items Subtotal</span>
           <span className="tabular-nums">{formatMoney(totalLines, '')}</span>
         </div>
         <div className="mt-1.5 flex items-center justify-between text-sm text-slate-600">
-          <span>Biaya Lain</span>
+          <span>Other Fees</span>
           <span className="tabular-nums">{formatMoney(totalFees, '')}</span>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3 text-base font-semibold text-slate-900">
@@ -415,14 +415,14 @@ export default function PurchaseOrderNewPage() {
           disabled={submitting}
           className="flex-1 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60 sm:flex-none"
         >
-          {submitting ? 'Menyimpan...' : 'Buat Purchase Order'}
+          {submitting ? 'Saving...' : 'Create Purchase Order'}
         </button>
         <button
           type="button"
           onClick={() => navigate('/purchasing/purchase-order')}
           className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
-          Batal
+          Cancel
         </button>
       </div>
     </form>

@@ -20,7 +20,7 @@ export const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   fileFilter: (_req, file, cb) => {
     if (EXT[file.mimetype]) cb(null, true);
-    else cb(Object.assign(new Error("Foto harus JPG, PNG, atau WEBP"), { status: 400 }));
+    else cb(Object.assign(new Error("Photo must be JPG, PNG, or WEBP"), { status: 400 }));
   },
 });
 

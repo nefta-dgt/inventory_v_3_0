@@ -1,7 +1,7 @@
 // Aturan batas antar modul API. Dijalankan lewat: npm run lint:modules
 // Acuan aturan: docs/dokumentasi/system-architecture.md bagian 5.
 // Section = modul yang berdiri sendiri. Tambahkan nama folder baru di SECTIONS saat membuat section baru.
-const SECTIONS = "(purchasing|inventory|assets)";
+const SECTIONS = "(purchase-request|purchasing|inventory|assets)";
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {

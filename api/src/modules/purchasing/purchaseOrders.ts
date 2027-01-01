@@ -113,7 +113,7 @@ purchaseOrdersRouter.get(
   async (req, res, next) => {
     try {
       const po = await getPurchaseOrder(String(req.params.po_id));
-      if (!po) return res.status(404).json({ error: "Purchase order tidak ditemukan" });
+      if (!po) return res.status(404).json({ error: "Purchase order not found" });
       res.json(po);
     } catch (err) {
       next(err);
@@ -168,7 +168,7 @@ purchaseOrdersRouter.post(
   async (req, res, next) => {
     const parsed = createPoSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Data tidak valid" });
+      return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid data" });
     }
     const body = parsed.data;
 

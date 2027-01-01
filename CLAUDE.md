@@ -16,6 +16,8 @@
    7. Push ke GitHub
 7. Rekomendasi mockup simpan di folder docs/mockup
 8. Saat perintah push ke github, maka update dulu dokumentasi (docs/dokumentasi/)
+9. Bahasa: semua teks di dalam project memakai bahasa Inggris (label, judul, menu, tombol, pesan error, notifikasi, endpoint, nama variabel, dan komentar kode baru). Bahasa Indonesia hanya untuk percakapan di Claude.
+   - Nilai yang tersimpan di database (mis. kondisi aset `Baik`, `Hilang`) dan nama kolom lama tidak diubah tanpa izin; terjemahkan tampilannya saja.
   
 ## Catatan teknis
 

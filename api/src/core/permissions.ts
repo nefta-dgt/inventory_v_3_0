@@ -56,25 +56,33 @@ export interface AuthUser {
   username: string;
   name: string;
   role: string | null;
+  permissions: string[]; // effective permissions, "*" means all
 }
 
-// Tahap build: hanya Superadmin yang punya izin ("*"). Izin per fitur menyusul
-// dari access.role_permission dan access.user_permission setelah diputuskan.
+// Every active user can request items, whatever their role.
+const BASE_PERMISSIONS: string[] = [PERM.purchaseRequest.view, PERM.purchaseRequest.create, PERM.purchaseRequest.edit];
+
+// Base permissions plus those granted by role or to the user, minus those denied to the user.
+// Superadmin always has everything; a deny does not reduce "*".
+export function resolvePermissions(role: string | null, granted: string[], denied: string[]): string[] {
+  if (role === SUPERADMIN || granted.includes("*")) return ["*"];
+  return [...new Set([...BASE_PERMISSIONS, ...granted])].filter((key) => !denied.includes(key));
+}
+
 export function effectivePermissions(user: AuthUser): string[] {
-  return user.role === SUPERADMIN ? ["*"] : [];
+  return user.permissions;
 }
 
 export function can(user: AuthUser, key: string): boolean {
-  const perms = effectivePermissions(user);
-  return perms.includes("*") || perms.includes(key);
+  return user.permissions.includes("*") || user.permissions.includes(key);
 }
 
 // Guard endpoint. Butuh requireAuth lebih dulu agar req.user terisi.
 export function requirePermission(...keys: string[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     const user = req.user;
-    if (!user) return res.status(401).json({ error: "Belum login" });
-    if (!keys.every((k) => can(user, k))) return res.status(403).json({ error: "Tidak punya izin" });
+    if (!user) return res.status(401).json({ error: "Not signed in" });
+    if (!keys.every((k) => can(user, k))) return res.status(403).json({ error: "Permission denied" });
     next();
   };
 }
