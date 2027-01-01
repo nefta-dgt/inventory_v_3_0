@@ -1,5 +1,7 @@
 # Inventory v3.0 documentation
 
+> Archived on 2027-01-01. New documents follow rules 6 and 7 in `CLAUDE.md`, not the pattern described here.
+
 One folder per module, one file per feature. Each feature file covers use cases, user guide, frontend, endpoints, and database.
 Indonesian copies sit next to the originals and end in `.id.md`. Start from [README.id.md](README.id.md).
 
@@ -18,8 +20,8 @@ The guide for choosing a section is still in [dokumentasi-dan-sop-user.md](dokum
 | Document | Contents |
 |---|---|
 | [system-architecture.md](system-architecture.md) | Stack, code structure, rules between modules, permissions |
-| [erd.md](erd.md) | All tables and relations |
-| [API endpoint rules](../plan/inventory-3-0-api-endpoint-rules.md) | Rules that apply to every endpoint |
+| [erd.md](../erd.md) | All tables and relations |
+| [API endpoint rules](../../plan/inventory-3-0-api-endpoint-rules.md) | Rules that apply to every endpoint |
 
 ## Adding a feature
 

@@ -1,5 +1,7 @@
 # Dokumentasi Inventory v3.0
 
+> Diarsipkan pada 2027-01-01. Dokumen baru mengikuti aturan 6 dan 7 di `CLAUDE.md`, bukan pola di dokumen ini.
+
 > Salinan bahasa Indonesia dari [README.md](README.md). Jika isinya berbeda, versi bahasa Inggris yang berlaku.
 
 Satu folder per modul, satu file per fitur. Setiap file fitur memuat use case, panduan user, frontend, endpoint, dan database.
@@ -20,8 +22,8 @@ Panduan memilih bagian masih ada di [dokumentasi-dan-sop-user.md](dokumentasi-da
 | Dokumen | Isi |
 |---|---|
 | [system-architecture.md](system-architecture.md) | Stack, struktur kode, aturan antar modul, izin |
-| [erd.md](erd.md) | Semua tabel dan relasi |
-| [Aturan endpoint API](../plan/inventory-3-0-api-endpoint-rules.md) | Aturan yang berlaku untuk semua endpoint |
+| [erd.md](../erd.md) | Semua tabel dan relasi |
+| [Aturan endpoint API](../../plan/inventory-3-0-api-endpoint-rules.md) | Aturan yang berlaku untuk semua endpoint |
 
 ## Menambah fitur
 

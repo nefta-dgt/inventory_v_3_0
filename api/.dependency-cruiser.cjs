@@ -1,5 +1,5 @@
 // Aturan batas antar modul API. Dijalankan lewat: npm run lint:modules
-// Acuan aturan: docs/dokumentasi/system-architecture.md bagian 5.
+// Acuan aturan: docs/dokumentasi/_old_documentation/system-architecture.md bagian 5.
 // Section = modul yang berdiri sendiri. Tambahkan nama folder baru di SECTIONS saat membuat section baru.
 const SECTIONS = "(purchase-request|purchasing|inventory|assets)";
 

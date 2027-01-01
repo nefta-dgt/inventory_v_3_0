@@ -166,7 +166,7 @@ erDiagram
 - Primary key berupa UUID. Nomor PR berasal dari sequence, jadi nomornya bisa melompat.
 - Header tidak punya status. Di tabel barang, `decision` berisi `pending` (dikirim API sebagai `submitted`), `forwarded`, atau
   `rejected`, sedangkan `status` hanya menandai baris itu `active` atau `cancelled`.
-- Detail kolom ada di [erd.md](../erd.md#purchase-request).
+- Detail kolom ada di [erd.md](../../erd.md#purchase-request).
 
 ## 7. Keterbatasan saat ini
 
@@ -184,7 +184,7 @@ erDiagram
 - Menerima barang dan menyerahkannya ke departemen; status Received dan Handed Over (tahap 3).
 - Laporan PR.
 
-Rencana dan keputusan sebelumnya: [plan-backend-purchase-request.md](../../plan/plan-backend-purchase-request.md).
+Rencana dan keputusan sebelumnya: [plan-backend-purchase-request.md](../../../plan/plan-backend-purchase-request.md).
 
 ## Riwayat perubahan
 

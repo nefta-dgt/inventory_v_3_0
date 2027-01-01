@@ -121,7 +121,7 @@ erDiagram
 - `employee` is in schema `hr` and is only read. The other tables are in schema `inventory`.
 - IDs come from sequences: `PO-000001`, `POD-000001`, `FEE-000001`. Numbers can have gaps because a failed save still uses one.
 - The PO tables come from the previous system. Column details and differences from the target design are in
-  [erd.md](../erd.md).
+  [erd.md](../../erd.md).
 
 ## 7. Known limitations
 

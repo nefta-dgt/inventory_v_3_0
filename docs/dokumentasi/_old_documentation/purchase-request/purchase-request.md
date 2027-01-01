@@ -163,7 +163,7 @@ erDiagram
 - Primary keys are UUIDs. The PR number comes from a sequence, so numbers can have gaps.
 - The header has no status. In the item table, `decision` holds `pending` (sent by the API as `submitted`), `forwarded`, or
   `rejected`, while `status` only says whether the line is `active` or `cancelled`.
-- Column details are in [erd.md](../erd.md#purchase-request).
+- Column details are in [erd.md](../../erd.md#purchase-request).
 
 ## 7. Known limitations
 
@@ -181,7 +181,7 @@ erDiagram
 - Receiving goods and handing them over to the department; statuses Received and Handed Over (stage 3).
 - The PR report.
 
-Plan and earlier decisions: [plan-backend-purchase-request.md](../../plan/plan-backend-purchase-request.md).
+Plan and earlier decisions: [plan-backend-purchase-request.md](../../../plan/plan-backend-purchase-request.md).
 
 ## Change history
 

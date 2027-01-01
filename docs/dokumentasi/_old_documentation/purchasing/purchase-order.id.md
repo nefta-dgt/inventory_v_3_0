@@ -124,7 +124,7 @@ erDiagram
 - `employee` ada di skema `hr` dan hanya dibaca. Tabel lainnya ada di skema `inventory`.
 - ID berasal dari sequence: `PO-000001`, `POD-000001`, `FEE-000001`. Nomornya bisa melompat karena penyimpanan yang gagal tetap memakai satu nomor.
 - Tabel PO berasal dari sistem sebelumnya. Detail kolom dan perbedaannya dengan rancangan ada di
-  [erd.md](../erd.md).
+  [erd.md](../../erd.md).
 
 ## 7. Keterbatasan saat ini
 
