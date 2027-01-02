@@ -15,7 +15,7 @@ Berdasarkan [design](purchase-order_design.id.md) dan [architecture](purchase-or
 | 5. Frontend | Disetujui 2027-01-02 |
 | 6. Backend | B1 sampai B10 selesai; T1 dan T5 selesai; T2 sampai T4 belum |
 | 7. Documentation | Disetujui 2027-01-02 |
-| 8. Push | Branch `feature/purchase_order` di-push 2027-01-02; belum digabung ke `main` |
+| 8. Push | Branch `feature/purchase_order` digabung ke `main` 2027-01-02. Di live sejak 2027-01-02 |
 
 ## Keputusan yang dibutuhkan
 
@@ -79,7 +79,10 @@ B3 sampai B8 diuji di database sementara saat dibuat. T1 sampai T4 dijalankan di
 - [x] D2. Lengkapi bagian 12-15, termasuk hasil uji dan panduan user
 - [x] D3. Persetujuan dokumentasi oleh Veronica Yudisthiana
 - [x] D4. Push ke GitHub, atas perintah Veronica Yudisthiana
-- [ ] D5. Periksa database live, lalu migrasi dan deploy, atas perintah Veronica Yudisthiana. Migrasi Purchase Request harus sudah ada di live
+- [x] D5. Periksa database live, lalu migrasi dan deploy, atas perintah Veronica Yudisthiana. Migrasi Purchase Request harus sudah ada di live
+  - [x] Database live diperiksa, dicadangkan, dan cadangannya diuji
+  - [x] Migrasi 006 sampai 014 dijalankan di live
+  - [x] Deploy `b120356` oleh Veronica Yudisthiana
 
 ## Menunggu modul lain
 
@@ -108,3 +111,5 @@ Bukan bagian dari rencana ini; dilanjutkan setelah modulnya siap.
 | 2027-01-02 | Atas permintaan Veronica Yudisthiana, dokumentasi (D1, D2) dikerjakan sebelum T2 sampai T4 selesai |
 | 2027-01-02 | Dokumentasi Purchase Order 1.0 disetujui (D3) |
 | 2027-01-02 | Branch `feature/purchase_order` di-push ke GitHub (D4) |
+| 2027-01-02 | Live: migrasi 006 sampai 014 dijalankan setelah dicadangkan dan diuji di salinannya. Data lain tidak berubah; yang bertambah hanya izin dan role baru. Data PO lama masih ada di tabel `*_old`; Veronica Yudisthiana mengizinkan penghapusannya |
+| 2027-01-02 | D5 selesai: versi `b120356` berjalan di live. Semua halaman Purchase Request dan Purchase Order terbuka dengan akun Superadmin; menyimpan data di live belum dicoba |
