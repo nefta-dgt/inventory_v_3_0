@@ -46,9 +46,8 @@ export const menu: MenuEntry[] = [
   {
     label: 'Goods Received',
     children: [
-      { label: 'Goods Received Notes', path: '/inventory/goods-received/notes', permission: 'goods_received:view' },
-      { label: 'Goods Received', path: '/inventory/goods-received', permission: 'goods_received:view' },
-      { label: 'GRC Report', path: '/inventory/goods-received/report', permission: 'goods_received:view' },
+      { label: 'Goods Received', path: '/goods-received', permission: 'goods_received:view' },
+      { label: 'Goods Received List', path: '/goods-received/list', permission: 'goods_received:view' },
     ],
   },
   { label: 'Inventory', path: '/inventory/stock', permission: 'stock:view' },

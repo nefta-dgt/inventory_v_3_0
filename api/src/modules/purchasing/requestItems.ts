@@ -45,16 +45,21 @@ export interface LockedItem {
   unavailable: boolean;
 }
 
-// Locks the requests of these items, as every change in Purchase Request does, so an item cannot be
-// returned, closed, or ordered by someone else until this transaction ends. Always in the same order.
-export async function lockRequestItems(client: PoolClient, items: { prd_id: string; decided_at?: string }[]) {
-  const prdIds = items.map((i) => i.prd_id);
+// Locks the requests of these items, as every change in Purchase Request and Goods Received does, so an item cannot be
+// returned, closed, ordered, or received by someone else until this transaction ends. Always in the same order.
+export async function lockRequests(client: PoolClient, prdIds: string[]) {
   await client.query(
     `select 1 from inventory.purchase_request
      where pr_id in (select pr_id from inventory.purchase_request_detail where prd_id = any($1::uuid[]))
      order by pr_id for update`,
     [prdIds],
   );
+}
+
+// Locks these items and checks that they can be ordered.
+export async function lockRequestItems(client: PoolClient, items: { prd_id: string; decided_at?: string }[]) {
+  const prdIds = items.map((i) => i.prd_id);
+  await lockRequests(client, prdIds);
   // Read after the lock, so these are the latest saved values.
   const { rows } = await client.query<LockedItem>(
     `select d.prd_id, pr.pr_no, d.item_name, d.status, ${ACTIVE_PO} as ordered, ${UNAVAILABLE} as unavailable,
@@ -70,6 +75,23 @@ export async function lockRequestItems(client: PoolClient, items: { prd_id: stri
     if (i.ordered) throw new Rejected(409, `${name} has already been ordered`);
     if (i.status !== "accepted") throw new Rejected(409, `${name} is no longer on purchasing`);
   }
+  return rows;
+}
+
+// What has arrived of these items, only for items with a goods received record (GRC) that is not voided.
+// Tables of Goods Received are only read here. Call this after the lock, so no GRC can be added or voided in between.
+export async function receivedItems(client: PoolClient, prdIds: string[]) {
+  const { rows } = await client.query<{ prd_id: string; label: string; unit: string; received: number; gr_ids: string }>(
+    `select d.prd_id, d.item_name || ' (' || pr.pr_no || ')' as label, d.unit, sum(grd.qty)::float8 as received,
+            string_agg(gr.gr_id, ', ' order by gr.gr_id) as gr_ids
+     from inventory.goods_received_detail grd
+     join inventory.goods_received gr on gr.gr_id = grd.gr_id and gr.voided_at is null
+     join inventory.purchase_request_detail d on d.prd_id = grd.prd_id
+     join inventory.purchase_request pr on pr.pr_id = d.pr_id
+     where grd.prd_id = any($1::uuid[])
+     group by d.prd_id, pr.pr_no`,
+    [prdIds],
+  );
   return rows;
 }
 

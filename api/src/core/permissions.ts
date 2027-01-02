@@ -23,7 +23,6 @@ export const PERM = {
   goodsReceived: {
     create: "goods_received:create",
     view: "goods_received:view",
-    linkPo: "goods_received:link_po",
     void: "goods_received:void",
   },
   goodsAllocation: {

@@ -30,8 +30,7 @@ const STATUS: Record<ItemStatus, [label: string, color: string]> = {
 }
 
 export const statusLabel = (status: ItemStatus) => STATUS[status][0]
-// Statuses that can occur before the Goods Received module is ready
-export const filterStatuses: ItemStatus[] = ['pending', 'on_purchasing', 'ordered', 'rejected', 'cancelled', 'closed']
+export const filterStatuses = Object.keys(STATUS) as ItemStatus[]
 
 const pill = 'h-fit shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold'
 

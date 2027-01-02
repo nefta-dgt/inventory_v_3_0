@@ -21,6 +21,9 @@ import PaymentPage from './pages/purchase-order/PaymentPage'
 import ReportDocumentPage from './pages/purchase-order/ReportDocumentPage'
 import ReportPage from './pages/purchase-order/ReportPage'
 import MasterPage from './pages/purchasing-master/MasterPage'
+import ReceivePage from './pages/goods-received/ReceivePage'
+import ReceiptDetailPage from './pages/goods-received/ReceiptDetailPage'
+import ReceiptListPage from './pages/goods-received/ReceiptListPage'
 import SkuListPage from './pages/sku/SkuListPage'
 import StockLayout from './pages/sku/StockLayout'
 import PilihBagianPage from './pages/PilihBagianPage'
@@ -40,9 +43,8 @@ const handledPaths = [
   '/purchasing/ship-to',
   '/purchasing/cost-of-accounting',
   '/inventory/stock',
-  '/inventory/goods-received',
-  '/inventory/goods-received/notes',
-  '/inventory/goods-received/report',
+  '/goods-received',
+  '/goods-received/list',
   '/assets/initial-balance',
   '/assets/initial-balance/history',
   '/assets/sku',
@@ -146,6 +148,17 @@ export default function App() {
       <Route
         element={
           <RequireAuth>
+            <PurchasingLayout key="goods-received" sectionKey="goods-received" />
+          </RequireAuth>
+        }
+      >
+        <Route path="/goods-received" element={<ReceivePage />} />
+        <Route path="/goods-received/list" element={<ReceiptListPage />} />
+        <Route path="/goods-received/list/:grId" element={<ReceiptDetailPage />} />
+      </Route>
+      <Route
+        element={
+          <RequireAuth>
             <InventoryLayout />
           </RequireAuth>
         }
@@ -155,9 +168,6 @@ export default function App() {
           <Route path="/inventory/stock/levels" element={<ComingSoonPage title="Stock" />} />
           <Route path="/inventory/stock/opname" element={<ComingSoonPage title="Stock Opname" />} />
         </Route>
-        <Route path="/inventory/goods-received/notes" element={<ComingSoonPage title="Goods Received Notes" />} />
-        <Route path="/inventory/goods-received" element={<ComingSoonPage title="Goods Received" />} />
-        <Route path="/inventory/goods-received/report" element={<ComingSoonPage title="GRC Report" />} />
         {placeholderRoutes('inventory')}
       </Route>
       <Route

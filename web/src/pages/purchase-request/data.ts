@@ -1,5 +1,5 @@
-// Status is kept per item. ordered is derived from PO data. received and completed are derived from GR data,
-// so they only appear once the Goods Received module is ready.
+// Status is kept per item. ordered is derived from PO data. received and completed are derived from goods received
+// data: both mean the full quantity has arrived, received without a PO and completed with one.
 export type ItemStatus = 'pending' | 'on_purchasing' | 'ordered' | 'received' | 'completed' | 'rejected' | 'cancelled' | 'closed'
 
 // What the user fills in for one item

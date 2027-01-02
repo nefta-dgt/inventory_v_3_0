@@ -33,6 +33,14 @@ function SectionIcon({ section }: { section: Section }) {
         <circle cx="18" cy="20" r="1.4" />
       </svg>
     )
+  if (section.key === 'goods-received')
+    return (
+      <svg {...iconProps}>
+        <path d="M2 6h12v10H2zM14 9h4l4 4v3h-8" />
+        <circle cx="7" cy="18" r="1.8" />
+        <circle cx="17.5" cy="18" r="1.8" />
+      </svg>
+    )
   if (section.key === 'assets')
     return (
       <svg {...iconProps}>

@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { pool } from "../../core/db.js";
-import { lockRequestItems } from "./requestItems.js";
+import { lockRequestItems, lockRequests, receivedItems } from "./requestItems.js";
 import { contains, date, jsonRows, number, optionalText, pageOf, pageSchema, reasonSchema, Rejected, text, transaction } from "./shared.js";
 
 // Database access for purchase orders. The rules are in purchase-order_architecture.id.md.
@@ -231,7 +231,7 @@ async function namesOf(client: PoolClient, label: keyof typeof REFERENCES, ids: 
 
 interface Saved {
   header: Header;
-  items: (ItemValues & { pod_id: string; cancelled: boolean })[];
+  items: (ItemValues & { pod_id: string; prd_id: string; cancelled: boolean })[];
   fees: Fee[];
 }
 
@@ -282,6 +282,16 @@ async function claimItems(client: PoolClient, items: NewItem[]) {
   }
 }
 
+// Items that have arrived keep the unit they were received in, and are never ordered for less than what arrived.
+async function checkReceived(client: PoolClient, items: { prd_id: string; qty: number; unit: string }[]) {
+  const ordered = new Map(items.map((i) => [i.prd_id.toLowerCase(), i]));
+  for (const r of await receivedItems(client, [...ordered.keys()])) {
+    const { qty, unit } = ordered.get(r.prd_id)!;
+    if (unit !== r.unit) throw new Rejected(409, `${r.label} has been received in ${r.unit}, so its unit must be ${r.unit}`);
+    if (qty < r.received) throw new Rejected(409, `${r.label} already has ${r.received} ${r.unit} received, so its qty cannot be lower`);
+  }
+}
+
 export async function totalsOf(client: PoolClient, poId: string): Promise<{ due: number; paid: number; outstanding: number }> {
   return (await jsonRows(`select due, paid, outstanding from (${ORDERS} where po.po_id = $1) t`, [poId], client))[0];
 }
@@ -297,6 +307,7 @@ export async function createOrder(userId: string, d: z.infer<typeof createSchema
   const header = pick(d, HEADER);
   return transaction(async (client) => {
     await claimItems(client, d.items);
+    await checkReceived(client, d.items);
     const named = await withNames(client, { header, items: d.items, fees: d.other_fees });
     const { rows } = await client.query<{ po_id: string }>(
       `insert into inventory.purchase_order (${HEADER.join(", ")}, created_by) values (${HEADER.map((_, n) => `$${n + 1}`).join(",")},$${HEADER.length + 1}) returning po_id`,
@@ -317,13 +328,16 @@ export async function lockOrder(client: PoolClient, poId: string) {
   if (!rowCount) throw new Rejected(404, "Purchase order not found");
 }
 
-// Locks a PO for an edit or cancellation, and returns its latest saved values.
-async function openOrder(client: PoolClient, poId: string, version: string): Promise<Saved> {
+// Locks a PO for an edit or cancellation, and returns its latest saved values. The requests of its items and of the
+// items being added are locked in one step: locking them in two steps could make two changes wait for each other.
+async function openOrder(client: PoolClient, poId: string, version: string, added: NewItem[] = []): Promise<Saved> {
   await lockOrder(client, poId);
+  const inPo = await client.query<{ prd_id: string }>("select prd_id from inventory.purchase_order_detail where po_id = $1 and cancelled_at is null", [poId]);
+  await lockRequests(client, [...inPo.rows, ...added].map((i) => i.prd_id));
   const [header] = await jsonRows(
     `select ${HEADER.join(", ")}, (select max(log_id)::text from inventory.purchase_order_log where po_id = $1) as version
      from inventory.purchase_order where po_id = $1`, [poId], client);
-  const items = await jsonRows(`select pod_id, ${ITEM.join(", ")}, cancelled_at is not null as cancelled from inventory.purchase_order_detail where po_id = $1`, [poId], client);
+  const items = await jsonRows(`select pod_id, prd_id, ${ITEM.join(", ")}, cancelled_at is not null as cancelled from inventory.purchase_order_detail where po_id = $1`, [poId], client);
   const fees = await jsonRows("select coa_id, amount, inc_cogs from inventory.purchase_order_other_fee where po_id = $1", [poId], client);
   if (header.version !== version) throw new Rejected(409, "This PO was just changed by someone else. Reload the page to see its latest version");
   if (items.every((i) => i.cancelled)) throw new Rejected(409, "This PO can no longer be changed");
@@ -335,13 +349,14 @@ export async function updateOrder(userId: string, poId: string, d: z.infer<typeo
   const kept = d.items.filter((i): i is KeptItem => "pod_id" in i);
   const added = d.items.filter((i): i is NewItem => !("pod_id" in i));
   await transaction(async (client) => {
-    const saved = await openOrder(client, poId, d.version);
+    const saved = await openOrder(client, poId, d.version, added);
     const active = saved.items.filter((i) => !i.cancelled);
     const sent = new Map(kept.map((i) => [i.pod_id.toLowerCase(), i]));
     // An item that is no longer needed is cancelled with a reason, never left out.
     if (sent.size !== kept.length || sent.size !== active.length || !active.every((i) => sent.has(i.pod_id)))
       throw new Rejected(400, "Send every active item of this PO once. Cancel an item that is no longer needed");
     await claimItems(client, added);
+    await checkReceived(client, [...active.map((i) => ({ ...sent.get(i.pod_id)!, prd_id: i.prd_id })), ...added]);
     // Names of the old and the new values. Everything this PO already uses is allowed.
     const before = await withNames(client, saved, saved);
     const after = await withNames(client, { header, items: d.items, fees: d.other_fees }, { ...saved, items: active });
@@ -375,6 +390,8 @@ export async function cancelOrder(userId: string, poId: string, d: z.infer<typeo
     const chosen = podId ? items.filter((i) => i.pod_id === podId.toLowerCase()) : items.filter((i) => !i.cancelled);
     if (!chosen.length) throw new Rejected(404, "Item not found");
     if (chosen.some((i) => i.cancelled)) throw new Rejected(409, "This item has already been cancelled");
+    const [arrived] = await receivedItems(client, chosen.map((i) => i.prd_id));
+    if (arrived) throw new Rejected(409, `${arrived.label} has been received in ${arrived.gr_ids}. Void that record before cancelling`);
     for (const i of chosen) {
       await client.query("update inventory.purchase_order_detail set cancelled_by = $2, cancelled_at = now(), cancel_reason = $3 where pod_id = $1", [i.pod_id, userId, d.reason]);
       await addLog(client, poId, i.pod_id, "cancel", asNew({ cancel_reason: d.reason }), userId);

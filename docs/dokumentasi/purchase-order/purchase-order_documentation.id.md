@@ -8,8 +8,8 @@ Dokumen ini menggabungkan [design](purchase-order_design.id.md) dan [architectur
 |---|---|
 | Penulis | Claude, dari hasil diskusi dengan Veronica Yudisthiana |
 | Reviewer | Veronica Yudisthiana (pemilik project) |
-| Status | Disetujui Veronica Yudisthiana pada 2027-01-02 |
-| Versi | 1.0 |
+| Status | Versi 1.0 disetujui Veronica Yudisthiana pada 2027-01-02. Perubahan versi 1.1, yaitu pengaman untuk barang yang sudah diterima, **belum disetujui** |
+| Versi | 1.1 |
 | Tanggal | 2027-01-02 |
 | Keadaan modul | Selesai dibuat dan terpasang di database staging; pengujian di staging baru sebagian (bagian 12); belum di live |
 
@@ -30,19 +30,18 @@ Barang yang diterima PR Admin perlu dibelikan, tetapi sebelumnya purchase order 
 ### Di luar cakupan
 
 - Pembayaran PO lewat jalur expenses, yang masih dikembangkan. Saat ini pembayaran berdiri sendiri di halaman PO Payment.
-- Penerimaan barang. Modul ini hanya menyediakan data PO untuk Goods Received.
-- Barang yang datang tanpa PO. **Belum dibuat**, karena menunggu modul Goods Received; lihat pertanyaan terbuka nomor 1.
+- Penerimaan barang, termasuk barang yang datang tanpa PO. Itu dicatat di modul [Goods Received](../goods-received/goods-received_design.id.md).
 - Perhitungan nilai stok. Modul ini hanya menyimpan harga dan tanda `inc_cogs`.
 - Menutup request. Itu hak PR Admin.
 
 ### Asumsi dan batasan
 
 1. Setiap barang PO berasal dari barang PR yang sudah diterima PR Admin.
-2. Status Received belum bisa dipakai, karena modul Goods Received belum siap.
+2. Status Received di PO belum dipakai. Status itu dibuat di branch setelah Goods Received.
 3. Peran dan izin mengikuti aturan project rental.
 4. Semua modul memakai aplikasi dan database yang sama, jadi data tidak dikirim antar modul tetapi dibaca lewat relasinya.
 5. PO lama di staging hanya data dummy. Tabelnya disimpan dengan nama `*_old` dan tidak ditampilkan di aplikasi.
-6. Barang bisa datang sebelum ada PO, dan tetap bisa dibuatkan PO. Alurnya disesuaikan setelah modul Goods Received dibuat; lihat pertanyaan terbuka nomor 1.
+6. Barang bisa datang sebelum ada PO, dan tetap bisa dibuatkan PO. Qty dan unitnya lalu mengikuti aturan di bagian 4.3.
 
 ## 4. Kebutuhan
 
@@ -70,8 +69,8 @@ Barang yang diterima PR Admin perlu dibelikan, tetapi sebelumnya purchase order 
 
 Semua kebutuhan fungsional sudah dibuat. Yang belum terpenuhi seluruhnya di versi ini:
 
-- **FR-12:** data PO sudah tersedia di database, tetapi belum ada modul yang membacanya.
-- **Status Received** belum muncul, karena menunggu modul Goods Received.
+- **FR-12:** data PO dibaca modul Goods Received.
+- **Status Received** belum muncul di PO, karena dibuat di branch berikutnya.
 - **NFR-5:** targetnya belum diputuskan; lihat bagian 14.
 
 ### Status PO
@@ -155,9 +154,9 @@ flowchart LR
 |---|---|---|---|---|
 | Purchase Request | Purchase Order | Barang yang diterima PR Admin | `prd_id` | Dibuat di modul ini |
 | Purchase Order | Purchase Request | Ordered, nomor PO, alasan batal, tanda Unavailable | `prd_id` | Dibuat di modul ini |
-| Purchase Order | Goods Received | PO dan barang yang menunggu diterima | `pod_id` | Datanya disediakan; halamannya menunggu modul Goods Received |
-| Goods Received | Purchase Order dan Purchase Request | Status penerimaan | `pod_id` | Belum dibuat |
-| Purchase Request | Goods Received | Barang yang datang tanpa PO | `prd_id` | Belum dibuat |
+| Purchase Order | Goods Received | Nomor PO dan vendor barang yang menunggu diterima | `prd_id` | Dibuat di modul Goods Received |
+| Goods Received | Purchase Order | Qty yang sudah diterima, untuk pengaman PO | `prd_id` | Dibuat; status Received di PO belum |
+| Purchase Request | Goods Received | Barang yang diterima PR Admin, dengan atau tanpa PO | `prd_id` | Dibuat di modul Goods Received |
 | Expenses | Purchase Order | Pembayaran PO | Belum ditentukan | Belum dibuat |
 
 Semua modul memakai database yang sama. Setiap modul hanya mengubah datanya sendiri, dan modul lain membacanya.
@@ -239,6 +238,7 @@ flowchart TD
   - Barang yang sudah dibatalkan tidak bisa diedit.
   - Barang yang tidak jadi dibeli dibatalkan dengan alasan, bukan dihapus.
   - Amount due tidak boleh menjadi lebih kecil dari yang sudah dibayar.
+  - Untuk barang yang sudah diterima, qty tidak boleh di bawah jumlah yang diterima dan unit harus sama dengan unit di PR. Aturan ini juga berlaku saat membuat PO. GRC yang dibatalkan tidak dihitung.
 
 ```mermaid
 flowchart TD
@@ -258,6 +258,7 @@ flowchart TD
   - Hanya selama PO Awaiting Receipt. Alasan wajib diisi.
   - PO yang memiliki pembayaran tidak bisa dibatalkan seluruhnya sebelum pembayarannya dibatalkan.
   - Membatalkan satu barang tidak boleh membuat amount due lebih kecil dari yang sudah dibayar.
+  - Barang yang sudah diterima tidak bisa dibatalkan, dan PO yang memuatnya tidak bisa dibatalkan seluruhnya, sebelum GRC-nya dibatalkan.
   - Data yang dibatalkan tetap disimpan dan pembatalannya tidak bisa diurungkan. Untuk memesan lagi, buat PO baru.
 
 ```mermaid
@@ -448,8 +449,10 @@ sequenceDiagram
     participant A as API
     participant D as Database
     U->>A: Batalkan barang atau PO, dengan alasan
-    A->>D: Kunci PO dan hitung total setelah pembatalan
-    alt Total di bawah yang sudah dibayar
+    A->>D: Kunci PO dan request barangnya, baca penerimaan, hitung total setelah pembatalan
+    alt Barang sudah diterima
+        A-->>U: 409, batalkan GRC-nya dulu
+    else Total di bawah yang sudah dibayar
         A-->>U: 409, batalkan pembayarannya dulu
     else Boleh
         A->>D: Tandai barang cancelled dan tambah log
@@ -481,6 +484,8 @@ sequenceDiagram
 | PO berubah setelah terakhir dimuat | 409; halaman detail menampilkan isi terbaru, sedangkan halaman edit meminta user memuat ulang |
 | Mengedit PO Cancelled atau barang yang sudah batal | 409 |
 | Edit atau pembatalan membuat amount due di bawah yang sudah dibayar | 409 |
+| Membuat atau mengedit PO dengan qty di bawah yang sudah diterima, atau unit yang berbeda dari PR | 409; pesan menyebut nama barangnya |
+| Membatalkan barang yang sudah diterima | 409; pesan menyebut nomor GRC |
 | Pembayaran melebihi outstanding, termasuk jika dua orang mencatat bersamaan | 409 |
 | Menghapus data master yang sudah dipakai | 409; user diarahkan untuk menonaktifkan |
 | Gagal saat menyimpan | 500; seluruh transaksi dibatalkan |
@@ -781,6 +786,7 @@ Keadaan per 2027-01-02. "Database sementara" adalah PostgreSQL di komputer penge
 | Form, detail, dan pembayaran di layar sempit | Simulasi ukuran HP, dengan data contoh sebelum terhubung ke API | Lulus |
 | PDF PO dan laporan, termasuk yang lebih dari satu halaman | Chrome | Lulus |
 | Alur utama dan alur gagal (T1) | Staging, akun Superadmin, data berlabel TEST | Lulus. Data ujinya PR-000005, PO-000016, dan PO-000017, semuanya sudah dibatalkan atau ditutup |
+| Pengaman untuk barang yang sudah diterima (versi 1.1), termasuk menerima barang saat PO-nya diedit atau dibatalkan | Database sementara; penolakannya juga di staging | Lulus; kondisi bersamaan belum diuji di staging |
 | `typecheck`, `lint:modules`, dan build web (T5) | Komputer pengembang | Lulus |
 
 ### Yang belum diuji
@@ -834,8 +840,8 @@ Keadaan per 2027-01-02. "Database sementara" adalah PostgreSQL di komputer penge
 
 ### Pertanyaan terbuka
 
-1. **Penerimaan tanpa PO:** barang bisa datang sebelum ada PO dan masih bisa dibuatkan PO. Design Purchase Request sudah punya status untuk keadaan ini, yaitu Received. Usulan nama yang lebih jelas: **Received, PO Pending**. Nama status, tampilannya di PO Request List, dan cara menghubungkan penerimaannya ke PO diputuskan setelah modul Goods Received dibuat.
-2. **Penerimaan sebagian:** kapan PO Received jika barang datang kurang atau lebih. Diputuskan bersama modul Goods Received.
+1. **Penerimaan tanpa PO:** sudah diputuskan di Goods Received. Barang yang diterima penuh tanpa PO berstatus Received di PR, dan menjadi Completed setelah ada PO. Penerimaan dan PO terhubung lewat barang PR (`prd_id`). Yang masih terbuka: tampilannya di PO Request List.
+2. **Penerimaan sebagian:** jumlah yang diterima tidak pernah melebihi qty PR. Kapan PO berstatus Received, dan cara menutup sisa yang tidak dikirim, dibuat di branch setelah Goods Received.
 3. **Ketersediaan (NFR-5):** apa targetnya?
 4. **Tabel PO lama:** kapan tabel `*_old` dihapus? View nilai stok bergantung padanya, jadi diputuskan bersama modul Inventory.
 5. **Tampilan PDF PO:** perubahan untuk v1 ditentukan Veronica Yudisthiana.
@@ -893,6 +899,9 @@ Tekan **Edit** pada datanya. **Delete** hanya ada untuk data yang belum pernah d
 | This item can no longer be ordered | Barangnya baru saja dipesan, dikembalikan, ditutup, atau ditandai Unavailable. Hapus dari form |
 | ... was just changed in its request | Hapus barangnya dari form, lalu tambahkan lagi |
 | The total would be lower than the amount already paid | Batalkan pembayarannya dulu di PO Payment |
+| ... already has ... received, so its qty cannot be lower | Isi qty minimal sejumlah yang sudah diterima |
+| ... has been received in ..., so its unit must be ... | Pakai unit yang disebut di pesan |
+| ... has been received in GR-... Void that record before cancelling | Barangnya sudah datang. Jika GRC-nya salah, minta receiver membatalkannya dulu |
 | This data is already in use | Nonaktifkan datanya, jangan dihapus |
 | Unable to reach the server | Periksa dulu di daftar apakah datanya sudah tersimpan, lalu tekan simpan lagi jika belum |
 
