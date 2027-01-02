@@ -1,5 +1,5 @@
-// Status is kept per item. ordered, received, and completed are derived from PO and GR data,
-// so they only appear once the Purchasing and Goods Received modules are ready.
+// Status is kept per item. ordered is derived from PO data. received and completed are derived from GR data,
+// so they only appear once the Goods Received module is ready.
 export type ItemStatus = 'pending' | 'on_purchasing' | 'ordered' | 'received' | 'completed' | 'rejected' | 'cancelled' | 'closed'
 
 // What the user fills in for one item
@@ -23,6 +23,10 @@ export interface Item extends ItemDraft {
   closedBy: string
   closedAt: string
   closeReason: string
+  // From the Purchase Order module. Prices are never sent here.
+  poId: string // the active PO
+  cancellations: { poId: string; reason: string; at: string }[] // earlier POs that were cancelled
+  unavailable: { reason: string; at: string } | null // Purchasing cannot get the item
 }
 
 export interface PurchaseRequest {

@@ -23,20 +23,31 @@ Di skema `inventory`, nama tabel dan kolom staging sama dengan live, kecuali emp
 | 2027-01-01 | purchase_request, purchase_request_detail, purchase_request_log | New design from the module discussion: columns renamed, one status per item, purchase_by and closing columns added, log table added. Applied to staging with migration 010; the old tables are kept as `*_old` | Approved by the project owner; see `purchase-request/purchase-request_design.id.md` |
 | 2027-01-01 | access.user_role | New table for extra roles per account, read only by inventory. Applied to staging with migration 012 | Approved by the project owner |
 | 2027-01-01 | purchase_request, purchase_request_detail, purchase_request_log, access.user_role | Added data types, database rules, and indexes, as found in staging; the structure did not change | Final structure after the backend stage (B9) |
+| 2027-01-02 | purchase_order, purchase_order_detail, purchase_order_other_fee, purchase_order_payment, purchase_item_unavailable, purchase_order_log, owner, ship_to, finance.cost_of_accounting | New design from the module discussion: PO items come from PR items, cancelling is per item, payments and a log added, master tables added. purchase_category is replaced by purchase_type, and change_log is no longer needed for PO. Not applied to any database yet | Approved by Veronica Yudisthiana; see `purchase-order/purchase-order_design.id.md` |
+| 2027-01-02 | purchase_order, purchase_order_detail, purchase_order_other_fee, purchase_order_payment, purchase_item_unavailable, purchase_order_log, owner, ship_to, finance.cost_of_accounting | Applied to staging with migration 013; the old tables are kept as `*_old`. Added data types, database rules, and indexes, as found in staging; the structure did not change | Final structure after the backend stage (B10) |
 
 
 ## Diagram relasi
 
-Disusun dari tabel "Relasi". Kardinalitas ditafsirkan dari keterangan kolom (nullable, unique) dan catatan tabel, jadi perlu dikonfirmasi. Relasi ke tabel user, vendor, sku, dan warehouse tidak digambar karena tabelnya belum didefinisikan.
+Disusun dari tabel "Relasi". Kardinalitas ditafsirkan dari keterangan kolom (nullable, unique) dan catatan tabel, jadi perlu dikonfirmasi. Relasi ke tabel user, sku, dan warehouse tidak digambar karena tabelnya belum didefinisikan.
 
 ```mermaid
 erDiagram
     purchase_request ||--|{ purchase_request_detail : pr_id
     purchase_request ||--o{ purchase_request_log : pr_id
     purchase_request_detail |o--o{ purchase_request_log : prd_id
-    purchase_order ||--o{ purchase_order_detail : po_id
+    vendor ||--o{ purchase_order : vendor_id
+    owner ||--o{ purchase_order : owner_id
+    ship_to ||--o{ purchase_order : ship_to_id
+    purchase_order ||--|{ purchase_order_detail : po_id
     purchase_request_detail ||--o{ purchase_order_detail : prd_id
     purchase_order ||--o{ purchase_order_other_fee : po_id
+    purchase_order ||--o{ purchase_order_payment : po_id
+    purchase_order ||--o{ purchase_order_log : po_id
+    purchase_order_detail |o--o{ purchase_order_log : pod_id
+    purchase_request_detail ||--o{ purchase_item_unavailable : prd_id
+    cost_of_accounting ||--o{ purchase_order_detail : coa_id
+    cost_of_accounting ||--o{ purchase_order_other_fee : coa_id
     purchase_order |o--o{ goods_received : po_id
     goods_received ||--o{ goods_received_detail : gr_id
     purchase_order_detail |o--o{ goods_received_detail : pod_id
@@ -51,9 +62,11 @@ erDiagram
 
 ## Daftar nilai (enum)
 
-- **Purchase Category List:** `Rental`, `Manufacture`, `Office`
 - **Requested Department List:** `inventory`, `machining`, `maintenance`, `other`
-- **Purchase Type List:** `Debt`, `Cash`, `Temporary Debt`
+- **Purchase Type List:** `rental`, `maintenance`, `manufacture`
+- **Payment Method List:** `Cash`, `Bank Transfer`, `Credit Term`, `Company Card`
+- **Ship To Type List:** `workshop`, `other`
+- **Purchase Order Log Action List:** `create`, `edit`, `cancel`, `payment`, `cancel_payment`
 - **Purchase Request Item Status List:** `pending`, `accepted`, `rejected`, `cancelled`, `closed`
 - **Purchase Request Log Action List:** `create`, `edit`, `cancel`, `accept`, `reject`, `return_to_pending`, `close`
 
@@ -157,70 +170,197 @@ The structure below was checked against staging on 2027-01-01, after migrations 
 |  | changed_at | Belum ada | Belum ada |
 |  | reason | Belum ada | Belum ada |
 
-**Catatan:** action: status_change, edit, cancel, void logs PO vendor edits, voids. Append-only. Purchase Request changes are recorded in `purchase_request_log`
+**Catatan:** action: status_change, edit, cancel, void. Append-only. Purchase Request changes are recorded in `purchase_request_log`, and Purchase Order changes in `purchase_order_log`
 
 ## Purchase Order
 
+The structure below was checked against staging on 2027-01-02, after migrations 013 and 014: columns, data types, constraints, indexes, and foreign keys. Columns are required unless marked nullable. The previous tables are kept in staging as `purchase_order_old`, `purchase_order_detail_old`, and `purchase_order_other_fee_old`, because `purchase_order_grd_match`, `v_allocation_value`, and `v_sku_avg_cost` depend on them.
+
+Live (2026-11-28) still has the previous tables with a different structure.
+
 ### purchase_order
 
-**Staging:** Ada, struktur berbeda · **Live:** Ada, struktur berbeda
+**Staging:** Ada · **Live:** Belum ada
 
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
-| PK | po_id | Ada | Ada |
-|  | created_at | Belum ada | Belum ada |
-| FK | user_id | Belum ada | Belum ada |
-| FK | vendor_id | Ada | Ada |
-|  | owner_id | Belum ada | Belum ada |
-|  | company (varchar) | Ada | Ada |
-|  | purchase_type (enum) | Ada | Ada |
-|  | payment_method (varchar) | Ada | Ada |
-|  | date (date) | Beda nama: `order_date` | Beda nama: `order_date` |
-|  | ship_to (varchar) | Ada | Ada |
-|  | currency (varchar) | Ada | Ada |
-|  | exchange_rate (num 12,6) | Beda nama: `ex_rate` | Beda nama: `ex_rate` |
-|  | purchase_category (enum) | Belum ada | Belum ada |
-|  | status (derived) | Belum ada | Belum ada |
-|  | voided_at / by / reason | Belum ada | Belum ada |
+| PK | po_id (varchar 20) | Ada | Belum ada |
+| FK | vendor_id (varchar 20) | Ada | Belum ada |
+| FK | owner_id (uuid) | Ada | Belum ada |
+| FK | ship_to_id (uuid) | Ada | Belum ada |
+|  | order_date (date) | Ada | Belum ada |
+|  | currency (char 3) | Ada | Belum ada |
+|  | exchange_rate (num 18,6) | Ada | Belum ada |
+|  | purchase_type (varchar 20, enum) | Ada | Belum ada |
+|  | payment_method (varchar 20, enum) | Ada | Belum ada |
+|  | remarks (text, nullable) | Ada | Belum ada |
+| FK | created_by (uuid) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
 
-**Hanya di database (staging dan live):** `remarks`, `header_info`, `destination`, `employee_id`, `note_ppn`, `payment_terms`, `note_warranty`, `note_installation`
+**Note:** PO status, amount due, paid amount, outstanding, and payment status are derived, not stored. A PO is Cancelled when all its items are cancelled, otherwise Awaiting Receipt until the goods are received
 
-**Catatan:** vendor may be the "unknown vendor" row status rolled up from PODs: over, received, unreceived, partial (in this order)
+**Rules in the database:** exchange_rate is greater than 0, and 1 for IDR; currency is three capital letters; purchase_type and payment_method must be in their lists. po_id comes from sequence `po_id_seq`
+
+**Indexes:** order_date + po_id; vendor_id
 
 ### purchase_order_detail
 
-**Staging:** Ada, struktur berbeda · **Live:** Ada, struktur berbeda
+**Staging:** Ada · **Live:** Belum ada
 
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
-| PK | pod_id | Ada | Ada |
-| FK | po_id | Ada | Ada |
-| FK | prd_id (required) | Belum ada | Belum ada |
-| FK | sku_id (nullable) | Ada | Ada |
-|  | item_description (varchar) | Belum ada (mirip: `item_name`) | Belum ada (mirip: `item_name`) |
-|  | qty (num 14,3) | Ada | Ada |
-|  | unit (varchar) | Belum ada | Belum ada |
-|  | unit_price (num 14,4) | Ada | Ada |
-|  | remarks (nullable) | Ada | Ada |
-|  | idr_unit_value (derived) | Belum ada | Belum ada |
-|  | received_status (derived) | Belum ada | Belum ada |
+| PK | pod_id (uuid) | Ada | Belum ada |
+| FK | po_id (varchar 20) | Ada | Belum ada |
+| FK | prd_id (uuid) | Ada | Belum ada |
+| FK | sku_id (varchar 20, nullable) | Ada | Belum ada |
+| FK | coa_id (varchar 20) | Ada | Belum ada |
+|  | item_name (varchar 255) | Ada | Belum ada |
+|  | qty (num 14,3) | Ada | Belum ada |
+|  | unit (varchar 20) | Ada | Belum ada |
+|  | unit_price (num 18,4) | Ada | Belum ada |
+|  | remarks (text, nullable) | Ada | Belum ada |
+| FK | cancelled_by (uuid, nullable) | Ada | Belum ada |
+|  | cancelled_at (timestamptz, nullable) | Ada | Belum ada |
+|  | cancel_reason (text, nullable) | Ada | Belum ada |
 
-**Hanya di database (staging dan live):** `item_date`, `category`, `item_name`, `list_price`, `tax_type`
+**Note:** one active (not cancelled) row per prd_id. Name, qty, and unit are copied from the PR item and can be changed here
 
-**Catatan:** idr_unit_value = unit_price * exchange_rate R = sum of GRD qty with this pod_id, Q = qty R=0 unreceived, 0<R<Q partial, R=Q received, R>Q over
+**Rules in the database:** qty is greater than 0; unit_price is 0 or more; item_name and unit cannot be blank; the three cancel columns are all filled or all empty; one active row per prd_id (`purchase_order_detail_active_prd_key`)
+
+**Indexes:** po_id; prd_id; prd_id unique while cancelled_at is empty
 
 ### purchase_order_other_fee
 
-**Staging:** Ada, nama kolom sama · **Live:** Ada, nama kolom sama
+**Staging:** Ada · **Live:** Belum ada
 
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
-| PK | fee_id | Ada | Ada |
-| FK | po_id | Ada | Ada |
-|  | category (varchar) | Ada | Ada |
-|  | nominal (num 14,4) | Ada | Ada |
-|  | inc_cogs (boolean) | Ada | Ada |
-|  | created_at | Ada | Ada |
+| PK | fee_id (uuid) | Ada | Belum ada |
+| FK | po_id (varchar 20) | Ada | Belum ada |
+| FK | coa_id (varchar 20) | Ada | Belum ada |
+|  | amount (num 18,2) | Ada | Belum ada |
+|  | inc_cogs (boolean) | Ada | Belum ada |
+
+**Note:** amount can be negative, for a discount. Tax is a fee that is not included in COGS
+
+**Rules in the database:** amount cannot be 0
+
+**Indexes:** po_id
+
+### purchase_order_payment
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | payment_id (uuid) | Ada | Belum ada |
+| FK | po_id (varchar 20) | Ada | Belum ada |
+|  | cj_id (varchar 50) | Ada | Belum ada |
+|  | amount (num 18,2) | Ada | Belum ada |
+|  | payment_date (date) | Ada | Belum ada |
+|  | remarks (text, nullable) | Ada | Belum ada |
+| FK | created_by (uuid) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
+| FK | cancelled_by (uuid, nullable) | Ada | Belum ada |
+|  | cancelled_at (timestamptz, nullable) | Ada | Belum ada |
+|  | cancel_reason (text, nullable) | Ada | Belum ada |
+
+**Note:** amount is in the PO currency. outstanding = amount due - sum of payments that are not cancelled
+
+**Rules in the database:** amount is greater than 0; cj_id cannot be blank; the three cancel columns are all filled or all empty
+
+**Indexes:** po_id
+
+### purchase_item_unavailable
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | unavailable_id (uuid) | Ada | Belum ada |
+| FK | prd_id (uuid) | Ada | Belum ada |
+|  | reason (text) | Ada | Belum ada |
+| FK | created_by (uuid) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
+| FK | cleared_by (uuid, nullable) | Ada | Belum ada |
+|  | cleared_at (timestamptz, nullable) | Ada | Belum ada |
+
+**Note:** set by Purchasing when an item cannot be bought. One active (not cleared) row per prd_id
+
+**Rules in the database:** reason cannot be blank; cleared_by and cleared_at are both filled or both empty
+
+**Indexes:** prd_id unique while cleared_at is empty
+
+### purchase_order_log
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | log_id (bigint) | Ada | Belum ada |
+| FK | po_id (varchar 20) | Ada | Belum ada |
+| FK | pod_id (uuid, nullable) | Ada | Belum ada |
+|  | action (varchar 20, enum) | Ada | Belum ada |
+|  | changes (jsonb, old and new values) | Ada | Belum ada |
+| FK | user_id (uuid) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
+
+**Note:** append-only, saved in the same transaction as the change
+
+**Rules in the database:** action must be in its list; a trigger refuses update, delete, and truncate
+
+**Indexes:** po_id + created_at
+
+### owner
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | owner_id (uuid) | Ada | Belum ada |
+|  | name (varchar 150) | Ada | Belum ada |
+|  | address (text) | Ada | Belum ada |
+|  | npwp (varchar 30) | Ada | Belum ada |
+|  | phone (varchar 60) | Ada | Belum ada |
+|  | is_active (boolean) | Ada | Belum ada |
+
+**Note:** a row that is already used is deactivated, not deleted. The same applies to ship_to, cost_of_accounting, and vendor
+
+**Rules in the database:** text columns cannot be blank
+
+### ship_to
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | ship_to_id (uuid) | Ada | Belum ada |
+|  | address_name (varchar 150) | Ada | Belum ada |
+|  | type (varchar 20, enum) | Ada | Belum ada |
+|  | address (text) | Ada | Belum ada |
+|  | is_active (boolean) | Ada | Belum ada |
+
+**Note:** delivery addresses for purchase orders
+
+**Rules in the database:** text columns cannot be blank; type must be in its list
+
+### finance.cost_of_accounting
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | coa_id (varchar 20) | Ada | Belum ada |
+|  | category_1 (varchar 150) | Ada | Belum ada |
+|  | category_2 (varchar 150) | Ada | Belum ada |
+|  | category_3 (varchar 150) | Ada | Belum ada |
+|  | name (varchar 150) | Ada | Belum ada |
+|  | remarks (text, nullable) | Ada | Belum ada |
+|  | is_active (boolean) | Ada | Belum ada |
+
+**Note:** in schema `finance`, which already exists with expenses and sales tables
+
+**Rules in the database:** coa_id is typed by the user; text columns cannot be blank, except remarks
 
 ## Goods Received
 
@@ -432,9 +572,26 @@ Disusun dari nama kolom FK, bukan dari garis pada diagram.
 | purchase_request_log.user_id | hr.users |
 | access.user_role.user_id | hr.users |
 | access.user_role.granted_by | hr.users |
+| purchase_order.vendor_id | inventory.vendor |
+| purchase_order.owner_id | owner |
+| purchase_order.ship_to_id | ship_to |
+| purchase_order.created_by | hr.users |
 | purchase_order_detail.po_id | purchase_order |
 | purchase_order_detail.prd_id | purchase_request_detail |
+| purchase_order_detail.sku_id | inventory.sku |
+| purchase_order_detail.coa_id | finance.cost_of_accounting |
+| purchase_order_detail.cancelled_by | hr.users |
 | purchase_order_other_fee.po_id | purchase_order |
+| purchase_order_other_fee.coa_id | finance.cost_of_accounting |
+| purchase_order_payment.po_id | purchase_order |
+| purchase_order_payment.created_by | hr.users |
+| purchase_order_payment.cancelled_by | hr.users |
+| purchase_item_unavailable.prd_id | purchase_request_detail |
+| purchase_item_unavailable.created_by | hr.users |
+| purchase_item_unavailable.cleared_by | hr.users |
+| purchase_order_log.po_id | purchase_order |
+| purchase_order_log.pod_id | purchase_order_detail |
+| purchase_order_log.user_id | hr.users |
 | goods_received.po_id | purchase_order |
 | goods_received_detail.gr_id | goods_received |
 | goods_received_detail.pod_id | purchase_order_detail |
