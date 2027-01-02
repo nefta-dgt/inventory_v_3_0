@@ -9,6 +9,7 @@ import { authRouter, requireAuth, SESSION_COOKIE } from "./core/auth.js";
 import { notificationsRouter } from "./modules/common/notifications.js";
 import { purchaseRequestRouter } from "./modules/purchase-request/index.js";
 import { purchasingRouter } from "./modules/purchasing/index.js";
+import { goodsReceivedRouter } from "./modules/goods-received/index.js";
 import { inventoryRouter } from "./modules/inventory/index.js";
 import { assetsRouter } from "./modules/assets/index.js";
 
@@ -40,6 +41,7 @@ app.use("/api", requireAuth, notificationsRouter);
 // Section dipisah per prefix agar tidak bercampur
 app.use("/api/purchase-requests", requireAuth, purchaseRequestRouter);
 app.use("/api/purchasing", requireAuth, purchasingRouter);
+app.use("/api/goods-received", requireAuth, goodsReceivedRouter);
 app.use("/api/inventory", requireAuth, inventoryRouter);
 app.use("/api/assets", requireAuth, assetsRouter);
 

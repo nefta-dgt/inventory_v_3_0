@@ -25,6 +25,8 @@ Di skema `inventory`, nama tabel dan kolom staging sama dengan live, kecuali emp
 | 2027-01-01 | purchase_request, purchase_request_detail, purchase_request_log, access.user_role | Added data types, database rules, and indexes, as found in staging; the structure did not change | Final structure after the backend stage (B9) |
 | 2027-01-02 | purchase_order, purchase_order_detail, purchase_order_other_fee, purchase_order_payment, purchase_item_unavailable, purchase_order_log, owner, ship_to, finance.cost_of_accounting | New design from the module discussion: PO items come from PR items, cancelling is per item, payments and a log added, master tables added. purchase_category is replaced by purchase_type, and change_log is no longer needed for PO. Not applied to any database yet | Approved by Veronica Yudisthiana; see `purchase-order/purchase-order_design.id.md` |
 | 2027-01-02 | purchase_order, purchase_order_detail, purchase_order_other_fee, purchase_order_payment, purchase_item_unavailable, purchase_order_log, owner, ship_to, finance.cost_of_accounting | Applied to staging with migration 013; the old tables are kept as `*_old`. Added data types, database rules, and indexes, as found in staging; the structure did not change | Final structure after the backend stage (B10) |
+| 2027-01-02 | goods_received, goods_received_detail, goods_received_photo | Rancangan baru dari diskusi modul: penerimaan berdasar prd_id (wajib dan tidak dikosongkan), po_id, pod_id, dan warehouse_id dihapus, tabel foto surat jalan ditambahkan. Belum diterapkan ke database mana pun | Disetujui Veronica Yudisthiana; lihat `goods-received/goods-received_design.id.md` |
+| 2027-01-02 | goods_received, goods_received_detail, goods_received_photo | Diterapkan di staging lewat migrasi 015; tabel lama disimpan sebagai `*_old`. Tipe data, aturan database, dan indeks ditambahkan sesuai staging; struktur tidak berubah | Struktur akhir setelah tahap backend (B9) |
 
 
 ## Diagram relasi
@@ -48,10 +50,10 @@ erDiagram
     purchase_request_detail ||--o{ purchase_item_unavailable : prd_id
     cost_of_accounting ||--o{ purchase_order_detail : coa_id
     cost_of_accounting ||--o{ purchase_order_other_fee : coa_id
-    purchase_order |o--o{ goods_received : po_id
-    goods_received ||--o{ goods_received_detail : gr_id
-    purchase_order_detail |o--o{ goods_received_detail : pod_id
-    purchase_request_detail |o--o{ goods_received_detail : prd_id
+    vendor |o--o{ goods_received : vendor_id
+    goods_received ||--|{ goods_received_detail : gr_id
+    goods_received ||--o{ goods_received_photo : gr_id
+    purchase_request_detail ||--o{ goods_received_detail : prd_id
     goods_received_detail ||--o{ goods_received_valuation : grd_id
     goods_received_detail ||--o{ inbound : grd_id
     inbound ||--o{ inbound_valuation : ib_id
@@ -364,43 +366,68 @@ Live (2026-11-28) still has the previous tables with a different structure.
 
 ## Goods Received
 
+Struktur tiga tabel pertama di bawah ini dicocokkan dengan staging pada 2027-01-02, setelah migrasi 015 dan 016: kolom, tipe data, constraint, indeks, dan foreign key. Kolom wajib diisi kecuali ditandai nullable. Tabel lama disimpan di staging sebagai `goods_received_old` dan `goods_received_detail_old`, karena `goods_received_allocation`, `maintenance_expenses`, `purchase_order_grd_match`, dan `v_allocation_value` bergantung padanya.
+
+Live (2026-11-28) masih memakai tabel lama dengan struktur berbeda.
+
 ### goods_received
 
-**Staging:** Ada, struktur berbeda (PK `grc_id`, tanpa `po_id`) · **Live:** Ada, struktur berbeda (PK `grc_id`, tanpa `po_id`)
+**Staging:** Ada · **Live:** Ada, struktur lama
 
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
-| PK | gr_id | Beda nama: `grc_id` | Beda nama: `grc_id` |
-|  | created_at | Ada | Ada |
-| FK | user_id | Ada | Ada |
-| FK | vendor_id | Ada | Ada |
-| FK | po_id (nullable) | Belum ada | Belum ada |
-|  | date (date) | Beda nama: `received_date` | Beda nama: `received_date` |
-|  | status (derived) | Belum ada | Belum ada |
-|  | voided_at / by / reason | Belum ada | Belum ada |
+| PK | gr_id (varchar 20, from sequence `gr_id_seq`) | Ada | Beda nama: `grc_id` |
+| FK | vendor_id (varchar 20, nullable) | Ada | Ada |
+|  | received_date (date) | Ada | Ada |
+|  | delivery_note_no (varchar 100, nullable) | Ada | Belum ada |
+|  | remarks (text, nullable) | Ada | Ada |
+| FK | created_by (uuid) | Ada | Beda nama: `user_id` |
+|  | created_at (timestamptz) | Ada | Ada |
+| FK | voided_by (uuid, nullable) | Ada | Belum ada |
+|  | voided_at (timestamptz, nullable) | Ada | Belum ada |
+|  | void_reason (text, nullable) | Ada | Belum ada |
 
-**Hanya di database (staging dan live):** `remarks`
+**Catatan:** satu baris untuk satu kedatangan. PO tidak disimpan di sini, tetapi ditemukan lewat prd_id di detail. Dokumen dibatalkan, tidak diedit atau dihapus
 
-**Catatan:** status = waiting_po: po_id is empty status = po_linked: po_id is set one GR links to only one PO
+**Aturan di database:** voided_by, voided_at, dan void_reason diisi ketiganya atau kosong ketiganya; kolom teks tidak boleh hanya berisi spasi
+
+**Indeks:** received_date + gr_id; vendor_id
 
 ### goods_received_detail
 
-**Staging:** Ada, struktur berbeda (tanpa `pod_id`, `prd_id`) · **Live:** Ada, struktur berbeda (tanpa `pod_id`, `prd_id`)
+**Staging:** Ada · **Live:** Ada, struktur lama
 
 | Key | Kolom | Staging | Live |
 |---|---|---|---|
-| PK | grd_id | Ada | Ada |
-| FK | gr_id | Beda nama: `grc_id` | Beda nama: `grc_id` |
-| FK | pod_id (nullable) | Belum ada | Belum ada |
-| FK | prd_id (nullable) | Belum ada | Belum ada |
-|  | item_description (varchar) | Ada | Ada |
-|  | qty (num 14,3) | Beda nama: `received_qty` | Beda nama: `received_qty` |
-|  | unit (varchar) | Beda nama: `received_unit` | Beda nama: `received_unit` |
-| FK | warehouse_id | Ada | Ada |
+| PK | grd_id (uuid) | Ada | Ada |
+| FK | gr_id (varchar 20) | Ada | Beda nama: `grc_id` |
+| FK | prd_id (uuid) | Ada | Belum ada |
+|  | qty (numeric 14,3) | Ada | Beda nama: `received_qty` |
+|  | remarks (text, nullable) | Ada | Ada |
 
-**Hanya di database (staging dan live):** `remarks`
+**Hanya di tabel lama (`goods_received_detail_old` di staging, `goods_received_detail` di live):** `item_description`, `received_unit`, `warehouse_id`
 
-**Catatan:** needs a pod_id or a prd_id; prd_id is cleared when the PO is created. Unit must equal the POD unit; sum of GRD qty = POD qty per pod_id
+**Catatan:** satu prd_id hanya sekali per gr_id. Jumlah qty per prd_id dari penerimaan yang tidak dibatalkan tidak melebihi qty purchase_request_detail. Nama dan unit mengikuti purchase_request_detail
+
+**Aturan di database:** gr_id + prd_id unik; qty lebih dari 0; remarks tidak boleh hanya berisi spasi. Batas jumlah terhadap qty PR dijaga API
+
+**Indeks:** prd_id
+
+### goods_received_photo
+
+**Staging:** Ada · **Live:** Belum ada
+
+| Key | Kolom | Staging | Live |
+|---|---|---|---|
+| PK | photo_id (uuid) | Ada | Belum ada |
+| FK | gr_id (varchar 20) | Ada | Belum ada |
+|  | file (varchar 100, unique) | Ada | Belum ada |
+| FK | created_by (uuid) | Ada | Belum ada |
+|  | created_at (timestamptz) | Ada | Belum ada |
+
+**Catatan:** foto surat jalan; satu penerimaan boleh memiliki beberapa foto. Kolom file berisi nama file di `api/uploads/goods-received`
+
+**Indeks:** gr_id
 
 ### goods_received_valuation (still being considered)
 
@@ -592,10 +619,13 @@ Disusun dari nama kolom FK, bukan dari garis pada diagram.
 | purchase_order_log.po_id | purchase_order |
 | purchase_order_log.pod_id | purchase_order_detail |
 | purchase_order_log.user_id | hr.users |
-| goods_received.po_id | purchase_order |
+| goods_received.vendor_id | inventory.vendor |
+| goods_received.created_by | hr.users |
+| goods_received.voided_by | hr.users |
 | goods_received_detail.gr_id | goods_received |
-| goods_received_detail.pod_id | purchase_order_detail |
 | goods_received_detail.prd_id | purchase_request_detail |
+| goods_received_photo.gr_id | goods_received |
+| goods_received_photo.created_by | hr.users |
 | goods_received_valuation.grd_id | goods_received_detail |
 | inbound.grd_id | goods_received_detail |
 | inbound_valuation.ib_id | inbound |

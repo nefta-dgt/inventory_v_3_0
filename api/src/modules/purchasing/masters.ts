@@ -33,7 +33,7 @@ const MASTERS: Master[] = [
       address: optionalText("Address", 2000),
       remarks: optionalText("Remarks", 2000),
     }),
-    usedIn: [["inventory.purchase_order", "vendor_id"], ["inventory.purchase_order_old", "vendor_id"], ["inventory.goods_received", "vendor_id"]],
+    usedIn: [["inventory.purchase_order", "vendor_id"], ["inventory.purchase_order_old", "vendor_id"], ["inventory.goods_received", "vendor_id"], ["inventory.goods_received_old", "vendor_id"]],
     newId: () => generateId(pool, "VEN", "inventory.vendor_id_seq"),
   },
   {

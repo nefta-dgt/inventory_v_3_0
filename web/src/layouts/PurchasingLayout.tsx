@@ -7,9 +7,10 @@ import NotificationBell from '../NotificationBell'
 import { menuForSection, sectionOfPath, sections, SWITCH_MENU_PERMISSION } from '../sections'
 import { findActive, Group, readMini, rowClass, SectionSwitcher, SidebarIcon, writeMini } from './shared'
 
-// Layout terang: dipakai bagian Purchasing (/purchasing/*) dan Purchase Request (/purchase-request*).
+// Layout terang: dipakai bagian Purchasing (/purchasing/*), Purchase Request (/purchase-request*),
+// dan Goods Received (/goods-received*).
 // File ini sengaja terpisah dari layout bagian lain supaya tampilannya bisa diubah sendiri.
-export default function PurchasingLayout({ sectionKey }: { sectionKey: 'purchasing' | 'purchase-request' }) {
+export default function PurchasingLayout({ sectionKey }: { sectionKey: 'purchasing' | 'purchase-request' | 'goods-received' }) {
   // Menu bagian ini saja. Grup dipangkas ke link milik bagian ini.
   const sectionMenu = menuForSection(sectionKey).map((e) =>
     isMenuGroup(e) ? { ...e, children: e.children.filter((l) => sectionOfPath(l.path)?.key === sectionKey) } : e,

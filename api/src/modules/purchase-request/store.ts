@@ -30,8 +30,14 @@ export class Rejected extends Error {
 // Tables of Purchasing are only read here. Prices must never be added to these answers: requesters and PR Admins may not see them.
 // At most one PO of an item is active.
 const ACTIVE_PO = "(select pod.po_id from inventory.purchase_order_detail pod where pod.prd_id = d.prd_id and pod.cancelled_at is null)";
-// Received and Completed are added with the Goods Received module.
-const SHOWN_STATUS = `case when d.status <> 'accepted' then d.status when ${ACTIVE_PO} is null then 'on_purchasing' else 'ordered' end`;
+// Tables of Goods Received are only read here too. Voided GRCs do not count.
+const ACTIVE_GRC = `from inventory.goods_received_detail grd join inventory.goods_received gr on gr.gr_id = grd.gr_id
+  where grd.prd_id = d.prd_id and gr.voided_at is null`;
+const FULLY_RECEIVED = `coalesce((select sum(grd.qty) ${ACTIVE_GRC}), 0) >= d.qty`;
+// Received means everything arrived but there is no PO yet; completed means there is one. A partial delivery changes nothing.
+const SHOWN_STATUS = `case when d.status <> 'accepted' then d.status
+  when ${FULLY_RECEIVED} then case when ${ACTIVE_PO} is null then 'received' else 'completed' end
+  when ${ACTIVE_PO} is null then 'on_purchasing' else 'ordered' end`;
 
 // Items are listed in the order they were added, which the log keeps.
 const SELECT_REQUEST = `
@@ -70,6 +76,7 @@ export async function findRequest(userId: string, owner: string | null, prId: st
   return rows[0];
 }
 
+// accepted: at least one accepted item is not completed yet.
 const TABS = {
   all: "true",
   active: "(s.pending or s.accepted)",
@@ -77,7 +84,7 @@ const TABS = {
   purchasing: "s.accepted",
   finished: "not (s.pending or s.accepted)",
 };
-const STATUSES = ["pending", "on_purchasing", "ordered", "rejected", "cancelled", "closed"] as const;
+const STATUSES = ["pending", "on_purchasing", "ordered", "received", "completed", "rejected", "cancelled", "closed"] as const;
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 
 const search = z.string().trim().max(200, "Search text is too long").optional();
@@ -100,8 +107,8 @@ const SCOPE = `
   from inventory.purchase_request pr
   join hr.users u on u.user_id = pr.requester_id
   cross join lateral (
-    select bool_or(status = 'pending') as pending, bool_or(status = 'accepted') as accepted
-    from inventory.purchase_request_detail where pr_id = pr.pr_id
+    select bool_or(d.status = 'pending') as pending, bool_or(d.status = 'accepted' and ${SHOWN_STATUS} <> 'completed') as accepted
+    from inventory.purchase_request_detail d where d.pr_id = pr.pr_id
   ) s
   where ($1::uuid is null or pr.requester_id = $1)`;
 
@@ -393,19 +400,28 @@ async function requireNoPo(client: PoolClient, prdId: string) {
   if (rows[0].po_id) throw new Rejected(409, `This item is in ${rows[0].po_id}. Purchasing must cancel it there first`);
 }
 
-// Once the Goods Received module is ready, this must also refuse items that already have a receipt.
+// Goods Received locks the same request before it records an item, so no GRC can be added after this check.
+async function requireNoReceipt(client: PoolClient, prdId: string) {
+  const { rows } = await client.query<{ gr_id: string }>(
+    `select gr.gr_id from inventory.purchase_request_detail d cross join lateral (select gr.gr_id ${ACTIVE_GRC}) gr where d.prd_id = $1 order by 1 limit 1`,
+    [prdId],
+  );
+  if (rows[0]) throw new Rejected(409, `This item has been received in ${rows[0].gr_id}. That record must be voided first`);
+}
+
 export async function returnItem(userId: string, prdId: string) {
   return transaction(async (client) => {
     const { request, item } = await lockItem(client, prdId, null);
     if (item.status !== "accepted" && item.status !== "rejected")
       throw new Rejected(409, "Only accepted or rejected items can be returned to Pending. Reload the page to see the latest status");
     await requireNoPo(client, prdId);
+    await requireNoReceipt(client, prdId);
     await setStatus(client, request, item, "return_to_pending", { status: "pending", purchase_by: null, reject_reason: null }, userId);
     return request.prId;
   });
 }
 
-// Once the Goods Received module is ready, this must also refuse completed items.
+// A completed item has an active PO, so it is refused too. An item that was partly or fully received without a PO can be closed.
 export async function closeItem(userId: string, prdId: string, reason: string) {
   return transaction(async (client) => {
     const { request, item } = await lockItem(client, prdId, null);

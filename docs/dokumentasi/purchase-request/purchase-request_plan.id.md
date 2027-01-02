@@ -53,7 +53,7 @@ Halaman yang sudah ada dipertahankan dan disesuaikan.
 
 ### Batas saat ini
 
-- Filter status belum memuat Received dan Completed, karena modul Goods Received belum siap.
+- Filter status Received dan Completed membutuhkan migrasi 015, yang belum dijalankan di staging.
 
 ## 6. Backend
 
@@ -94,9 +94,7 @@ B3 sampai B7 sudah diuji di database PostgreSQL sementara pada 2027-01-01, terma
 
 Bukan bagian dari rencana ini; dilanjutkan setelah modulnya siap.
 
-- FR-9: Goods Received memakai barang yang diterima PR Admin. Modul ini hanya menyediakannya.
-- FR-10: status Received dan Completed.
-- Mencegah pengembalian ke Pending jika GR sudah ada.
+- FR-9, FR-10, dan penolakan return untuk barang yang sudah diterima: dibuat lewat rencana Goods Received (B6), belum di staging.
 - Notifikasi.
 
 ## Riwayat perubahan
@@ -119,3 +117,4 @@ Bukan bagian dari rencana ini; dilanjutkan setelah modulnya siap.
 | 2027-01-02 | Atas permintaan pemilik project, dokumentasi (D1, D2) dikerjakan sebelum T1 sampai T4 selesai; T5 lulus |
 | 2027-01-02 | Dokumentasi disetujui (D3); push ke GitHub (D4) |
 | 2027-01-02 | Status Ordered, info PO, dan penolakan return dan close untuk barang di PO aktif ditambahkan lewat rencana Purchase Order (B8). Migrasi 013 sudah di staging; pengujian di staging mengikuti T1 rencana itu |
+| 2027-01-02 | Status Received dan Completed, filter, tab, dan penolakan return ditambahkan lewat rencana Goods Received (B6). Diuji di database sementara |

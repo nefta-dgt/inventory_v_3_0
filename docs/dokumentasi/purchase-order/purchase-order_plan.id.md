@@ -108,3 +108,4 @@ Bukan bagian dari rencana ini; dilanjutkan setelah modulnya siap.
 | 2027-01-02 | Atas permintaan Veronica Yudisthiana, dokumentasi (D1, D2) dikerjakan sebelum T2 sampai T4 selesai |
 | 2027-01-02 | Dokumentasi Purchase Order 1.0 disetujui (D3) |
 | 2027-01-02 | Branch `feature/purchase_order` di-push ke GitHub (D4) |
+| 2027-01-02 | Dari branch `modul/goods-receive`: pengaman PO untuk barang yang sudah diterima ditambahkan. Dokumentasi menjadi versi 1.1 dan menunggu persetujuan |
