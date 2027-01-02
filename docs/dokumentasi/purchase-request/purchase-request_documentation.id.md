@@ -8,10 +8,10 @@ Dokumen ini menggabungkan [design](purchase-request_design.id.md) dan [architect
 |---|---|
 | Penulis | Claude, dari hasil diskusi dengan pemilik project |
 | Reviewer | Pemilik project |
-| Status | Disetujui pemilik project pada 2027-01-02 |
-| Versi | 1.0 |
+| Status | Versi 1.0 disetujui pemilik project pada 2027-01-02. Versi 1.1 menyesuaikan modul ini dengan Purchase Order, belum disetujui |
+| Versi | 1.1 |
 | Tanggal | 2027-01-02 |
-| Keadaan modul | Selesai dibuat dan terpasang di database staging; pengujian di staging baru sebagian (bagian 12); belum di live |
+| Keadaan modul | Versi 1.0 selesai dibuat dan terpasang di database staging; pengujian di staging baru sebagian (bagian 12); belum di live. Versi 1.1 membutuhkan migrasi 013, yang sudah dijalankan di staging (hasil uji di bagian 12) |
 
 ## 2. Ringkasan
 
@@ -28,7 +28,7 @@ Permintaan barang saat ini dilakukan lewat WhatsApp, sehingga tidak ada pencatat
 ### Batasan masalah
 
 1. **Tidak semua orang dapat memasukkan request.** Alurnya adalah person → Requester → PR Admin. Request ditampung oleh orang yang ditunjuk sebagai Requester. Misalnya, jika Budi ditunjuk sebagai Requester untuk bagian inventory, orang di bagian itu memintanya ke Budi dan tidak dapat membuat request sendiri. Requester tidak dibatasi satu departemen, jadi Budi juga bebas membuat request untuk departemen lain. Urusan antara person dan Requester terjadi di luar sistem.
-2. **Untuk saat ini (2027-01-01), status hanya sampai On Purchasing**, karena modul lain seperti Purchasing dan Goods Received belum siap.
+2. **Untuk saat ini (2027-01-02), status hanya sampai Ordered**, karena modul Goods Received belum siap.
 3. **Akses:** peran dan izin mengikuti aturan project rental.
 4. **Fitur notifikasi belum dibuat.**
 
@@ -54,9 +54,9 @@ Permintaan barang saat ini dilakukan lewat WhatsApp, sehingga tidak ada pencatat
 
 FR-1 sampai FR-8 dijelaskan satu per satu di Rincian fitur. Yang belum terpenuhi seluruhnya di versi ini:
 
-- **FR-7 dan FR-8:** pengecekan PO dan GR belum berjalan, karena kedua modulnya belum siap. Saat ini semua barang yang diterima bisa dikembalikan atau ditutup.
-- **FR-9:** barang yang diterima sudah tersedia di database, tetapi belum ada modul yang membacanya.
-- **FR-10:** status Ordered, Received, dan Completed belum muncul.
+- **FR-7 dan FR-8:** barang yang ada di PO aktif tidak bisa dikembalikan atau ditutup. Pengecekan GR belum berjalan, karena modulnya belum siap.
+- **FR-9:** barang yang diterima sudah dibaca modul Purchase Order, tetapi belum dibaca Goods Received.
+- **FR-10:** status Received dan Completed belum muncul.
 - **NFR-4:** targetnya belum diputuskan; lihat bagian 14.
 
 ### Status barang
@@ -306,7 +306,7 @@ Nilai tersimpan dipakai langsung, kecuali `accepted` yang dihitung saat data dib
 | Tidak | Ya | Received |
 | Ya | Ya, dan PO lengkap | Completed |
 
-Barang yang diterima penuh tetapi PO-nya belum lengkap ditampilkan sebagai Ordered. Definisi PO lengkap masih terbuka. Sampai modul Purchasing dan Goods Received siap, `accepted` selalu ditampilkan sebagai On Purchasing.
+Barang yang diterima penuh tetapi PO-nya belum lengkap ditampilkan sebagai Ordered. PO dianggap lengkap begitu barang memiliki PO aktif. Sampai modul Goods Received siap, `accepted` ditampilkan sebagai Ordered jika barangnya ada di PO aktif, dan On Purchasing jika tidak.
 
 ### Alur gagal
 
@@ -319,7 +319,7 @@ Barang yang diterima penuh tetapi PO-nya belum lengkap ditampilkan sebagai Order
 | Barang sudah diputuskan, tidak lagi Pending, atau dibatalkan | 409; halaman langsung menampilkan status terbaru beserta pesannya |
 | Request berubah setelah terakhir dimuat PR Admin | 409; isi terbaru ditampilkan, teks yang sudah diketik tetap ada, dan PR Admin memutuskan lagi |
 | Salah satu barang dalam keputusan bersama tidak lagi Pending | 409; tidak ada barang yang diubah |
-| Mengembalikan ke Pending saat PO atau GR sudah ada | 409. Belum berjalan; menunggu modul Purchasing dan Goods Received |
+| Mengembalikan ke Pending saat PO atau GR sudah ada | 409 jika ada PO aktif, dengan nomor PO-nya. Pengecekan GR menunggu modulnya |
 | Gagal saat menyimpan | 500; seluruh transaksi dibatalkan |
 | Tidak ada koneksi | Pesan di halaman; web tidak mencoba ulang sendiri supaya request tidak ganda |
 
@@ -436,8 +436,8 @@ Semua path diawali `/api/purchase-requests`. Request dan response berformat JSON
 | POST | `/items/:prd_id/cancel` | `purchase_request:edit` | Batalkan barang Pending di request sendiri |
 | POST | `/:pr_id/accept` | `purchase_request:accept` | Terima satu atau beberapa barang Pending |
 | POST | `/:pr_id/decline` | `purchase_request:decline` | Tolak satu atau beberapa barang Pending |
-| POST | `/items/:prd_id/return` | `purchase_request:accept` | Kembalikan barang yang diterima atau ditolak ke Pending. Pengecekan PO dan GR menyusul |
-| POST | `/items/:prd_id/close` | `purchase_request:accept` | Tutup barang yang sudah diterima PR Admin. Pengecekan Completed menyusul |
+| POST | `/items/:prd_id/return` | `purchase_request:accept` | Kembalikan barang yang diterima atau ditolak ke Pending. 409 jika ada di PO aktif. Pengecekan GR menyusul |
+| POST | `/items/:prd_id/close` | `purchase_request:accept` | Tutup barang yang sudah diterima PR Admin. 409 jika ada di PO aktif. Pengecekan Completed menyusul |
 
 Setiap aksi mengembalikan seluruh request terbaru, sehingga halaman diperbarui tanpa panggilan tambahan. Menambah barang dan mengubah tujuan pembelian hanya boleh selama belum ada barang yang diputuskan dan masih ada barang Pending; jika tidak, hasilnya 409. Satu request maksimal berisi 100 barang, termasuk yang dibatalkan. Di log, barang baru dicatat sebagai `create`, dan perubahan tujuan sebagai `edit` tanpa `prd_id`.
 
@@ -482,7 +482,7 @@ Field sebuah barang: `sku_id` (opsional), `item_name`, `qty`, `unit`, `pic`, `de
 | `q` | Mencari di nomor PR, requester, tujuan, dan isi barang |
 | `no`, `pic`, `sku` | Mencari di satu kolom itu saja |
 | `requester` | Nama requester, harus sama persis (dipilih dari daftar) |
-| `status` | `pending`, `on_purchasing`, `rejected`, `cancelled`, atau `closed` |
+| `status` | `pending`, `on_purchasing`, `ordered`, `rejected`, `cancelled`, atau `closed` |
 | `from`, `to` | Waktu dibuat, dalam format ISO dengan zona waktu; `to` tidak termasuk |
 | `page`, `limit` | Default 1 dan 25; `limit` maksimal 100 |
 
@@ -516,13 +516,16 @@ Sebuah request cocok jika minimal satu barangnya cocok. Pengecualiannya tab `fin
       "reject_reason": null,
       "closed_by": null,
       "closed_at": null,
-      "close_reason": null
+      "close_reason": null,
+      "po_id": null,
+      "po_cancellations": [{ "po_id": "PO-000016", "reason": "Vendor ran out of stock", "cancelled_at": "2027-01-02T10:00:00Z" }],
+      "unavailable": null
     }
   ]
 }
 ```
 
-`version` adalah id log terakhir request itu, dan berubah setiap kali request berubah. `status` adalah status yang dilihat user: `pending`, `rejected`, `cancelled`, `closed`, `on_purchasing`, `ordered`, `received`, atau `completed`.
+`version` adalah id log terakhir request itu, dan berubah setiap kali request berubah. `status` adalah status yang dilihat user: `pending`, `rejected`, `cancelled`, `closed`, `on_purchasing`, `ordered`, `received`, atau `completed`. `po_id` adalah PO yang aktif, dan `unavailable` berisi `reason` dan `created_at` jika Purchasing menandai barangnya. Harga tidak pernah dikirim.
 
 ### Kode error
 
@@ -579,6 +582,7 @@ Keadaan per 2027-01-02. "Database sementara" adalah PostgreSQL kosong di kompute
 | Update otomatis 15 detik, penolakan saat `version` berubah, dan server tidak bisa dihubungi | Browser, database sementara | Lulus |
 | Alur utama (T1, sebagian) | Staging lewat halaman, akun Superadmin, 2027-01-01 | Lulus; data dan 17 baris log sesuai (PR-000004) |
 | `typecheck`, `lint:modules`, dan build web (T5) | Komputer pengembang, 2027-01-02 | Lulus |
+| Versi 1.1: status Ordered, info PO tanpa harga, filter, serta penolakan return dan close | Database sementara dan staging dengan akun Superadmin, 2027-01-02. Filter hanya diuji di database sementara | Lulus |
 
 ### Yang belum diuji
 
@@ -623,7 +627,7 @@ Keadaan per 2027-01-02. "Database sementara" adalah PostgreSQL kosong di kompute
 | Pengujian di staging belum lengkap | Masalah akses bisa baru terlihat saat dipakai | Selesaikan T1 sampai T3 sebelum rilis ke live |
 | Belum ada akun `requester` dan `admin_pr` | Modul baru bisa dipakai Superadmin | Pemilik project membuat akunnya |
 | Izin otomatis untuk semua user aktif sudah dihentikan | User tanpa role tidak bisa lagi membuka Purchase Request | Disengaja; beri role ke yang membutuhkan |
-| Barang bisa dikembalikan ke Pending tanpa cek PO dan GR | Keputusan bisa berubah walau barang sudah dipesan di luar sistem | PR Admin memastikan dulu; pengecekan ditambahkan bersama modul Purchasing dan Goods Received |
+| Barang bisa dikembalikan ke Pending tanpa cek GR | Keputusan bisa berubah walau barang sudah datang | PR Admin memastikan dulu; pengecekan GR ditambahkan bersama modul Goods Received. PO aktif sudah dicek |
 | Live belum punya tabel Purchase Request | Skrip 010 membutuhkan hasil migrasi sebelumnya (006 sampai 009) | Periksa struktur live, termasuk skema `access`, sebelum D5 |
 | Belum ada notifikasi | Request baru bisa terlambat dilihat | PR Admin membuka halamannya secara rutin |
 | Sebagian nama SKU bisa memuat ganti baris, mis. HYWK-0093 | Nama ikut tersalin ke request | Jumlahnya belum dicek; perbaikannya di data SKU |
@@ -633,7 +637,7 @@ Keadaan per 2027-01-02. "Database sementara" adalah PostgreSQL kosong di kompute
 
 1. **Pemakaian (Q8):** berapa perkiraan user dan request per bulan, dan apa target untuk NFR-4?
 2. **Tabel lama di staging (Q7):** `purchase_request_old` dan `purchase_request_detail_old` disimpan atau dihapus? Diputuskan sebelum D5.
-3. **Purchase order lengkap:** jika baru sebagian qty yang dipesan, apakah sisi purchase order dianggap lengkap? Diputuskan bersama modul Purchasing.
+3. **Purchase order lengkap:** sudah dijawab di modul Purchase Order. Satu barang hanya untuk satu PO aktif, jadi sisi PO dianggap lengkap begitu ada PO aktif.
 4. **Pelacakan penerimaan:** menurut `erd.md`, `goods_received_detail.prd_id` dikosongkan saat PO dibuat, jadi qty yang diterima kemudian harus dilacak lewat barang PO. Diputuskan bersama modul Goods Received.
 
 ## 15. Lampiran
@@ -670,8 +674,8 @@ Buka menu **Purchase Request → Purchase Request List**. Tab **To Review** beri
 | Menerima satu barang | Tekan **Accept**, isi **Purchase By**, lalu **Accept item** |
 | Menolak satu barang | Tekan **Decline**, isi **Reason**, lalu **Decline item** |
 | Memutuskan semua barang Pending | Tekan **Accept all pending** atau **Decline all pending**. Muncul jika barang Pending lebih dari satu; isiannya berlaku untuk semuanya |
-| Memperbaiki keputusan | Tekan **Return to Pending**. Pastikan barangnya belum dipesan, karena sistem belum mengeceknya |
-| Menutup barang yang tidak akan datang penuh | Tekan **Close**, isi **Closing reason**, lalu **Close item**. Barang yang ditutup tidak bisa dibuka lagi |
+| Memperbaiki keputusan | Tekan **Return to Pending**. Barang yang ada di PO aktif tidak bisa dikembalikan; Purchasing membatalkan PO-nya dulu |
+| Menutup barang yang tidak akan datang penuh | Tekan **Close**, isi **Closing reason**, lalu **Close item**. Barang yang ditutup tidak bisa dibuka lagi, dan barang di PO aktif tidak bisa ditutup |
 | Mencari request | Tekan ikon kaca pembesar, isi filternya, lalu **Apply** |
 
 Jika muncul "This request was just changed. Please review it again", requester atau PR Admin lain baru saja mengubahnya. Periksa isi terbaru di layar, lalu putuskan lagi.

@@ -15,9 +15,11 @@ export const PERM = {
     create: "purchase_order:create",
     view: "purchase_order:view",
     edit: "purchase_order:edit",
-    void: "purchase_order:void",
-    correctPrice: "purchase_order:correct_price",
+    cancel: "purchase_order:cancel",
+    payment: "purchase_order:payment",
+    report: "purchase_order:report",
   },
+  purchasingMaster: { manage: "purchasing_master:manage" },
   goodsReceived: {
     create: "goods_received:create",
     view: "goods_received:view",

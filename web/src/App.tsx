@@ -13,11 +13,14 @@ import LoginPage from './pages/LoginPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import PurchaseRequestPage, { NewRequestPage } from './pages/purchase-request/PurchaseRequestPage'
-import PurchaseOrderListPage from './pages/purchase-order/PurchaseOrderListPage'
-import PurchaseOrderLayout from './pages/purchase-order/PurchaseOrderLayout'
-import PurchaseOrderNewPage from './pages/purchase-order/PurchaseOrderNewPage'
-import PurchaseOrderDetailPage from './pages/purchase-order/PurchaseOrderDetailPage'
-import VendorListPage from './pages/vendor/VendorListPage'
+import { OrderEditPage, RequestListPage } from './pages/purchase-order/OrderEditorPage'
+import OrderListPage from './pages/purchase-order/OrderListPage'
+import OrderDetailPage from './pages/purchase-order/OrderDetailPage'
+import OrderDocumentPage from './pages/purchase-order/OrderDocumentPage'
+import PaymentPage from './pages/purchase-order/PaymentPage'
+import ReportDocumentPage from './pages/purchase-order/ReportDocumentPage'
+import ReportPage from './pages/purchase-order/ReportPage'
+import MasterPage from './pages/purchasing-master/MasterPage'
 import SkuListPage from './pages/sku/SkuListPage'
 import StockLayout from './pages/sku/StockLayout'
 import PilihBagianPage from './pages/PilihBagianPage'
@@ -28,8 +31,14 @@ import type { SectionKey } from './sections'
 const handledPaths = [
   '/purchase-request',
   '/purchase-request-list',
+  '/purchasing/request-list',
   '/purchasing/purchase-order',
+  '/purchasing/payment',
+  '/purchasing/report',
   '/purchasing/vendor',
+  '/purchasing/owner',
+  '/purchasing/ship-to',
+  '/purchasing/cost-of-accounting',
   '/inventory/stock',
   '/inventory/goods-received',
   '/inventory/goods-received/notes',
@@ -100,18 +109,38 @@ export default function App() {
         <Route path="/purchase-request-list/:prId?" element={<PurchaseRequestPage key="admin" admin />} />
       </Route>
       <Route
+        path="/purchasing/purchase-order/:poId/document"
+        element={
+          <RequireAuth>
+            <OrderDocumentPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/purchasing/report/document"
+        element={
+          <RequireAuth>
+            <ReportDocumentPage />
+          </RequireAuth>
+        }
+      />
+      <Route
         element={
           <RequireAuth>
             <PurchasingLayout key="purchasing" sectionKey="purchasing" />
           </RequireAuth>
         }
       >
-        <Route element={<PurchaseOrderLayout />}>
-          <Route path="/purchasing/purchase-order" element={<PurchaseOrderListPage />} />
-          <Route path="/purchasing/purchase-order/new" element={<PurchaseOrderNewPage />} />
-          <Route path="/purchasing/purchase-order/:po_id" element={<PurchaseOrderDetailPage />} />
-          <Route path="/purchasing/vendor" element={<VendorListPage />} />
-        </Route>
+        <Route path="/purchasing/request-list" element={<RequestListPage />} />
+        <Route path="/purchasing/purchase-order" element={<OrderListPage />} />
+        <Route path="/purchasing/purchase-order/:poId" element={<OrderDetailPage />} />
+        <Route path="/purchasing/purchase-order/:poId/edit" element={<OrderEditPage />} />
+        <Route path="/purchasing/payment" element={<PaymentPage />} />
+        <Route path="/purchasing/report" element={<ReportPage />} />
+        <Route path="/purchasing/vendor" element={<MasterPage key="vendors" kind="vendors" />} />
+        <Route path="/purchasing/owner" element={<MasterPage key="owners" kind="owners" />} />
+        <Route path="/purchasing/ship-to" element={<MasterPage key="ship-tos" kind="ship-tos" />} />
+        <Route path="/purchasing/cost-of-accounting" element={<MasterPage key="cost-of-accounting" kind="cost-of-accounting" />} />
         {placeholderRoutes('purchasing')}
       </Route>
       <Route

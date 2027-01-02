@@ -27,8 +27,11 @@ export class Rejected extends Error {
   }
 }
 
-// Accepted is shown as On Purchasing until the Purchasing and Goods Received modules are ready.
-const SHOWN_STATUS = "case d.status when 'accepted' then 'on_purchasing' else d.status end";
+// Tables of Purchasing are only read here. Prices must never be added to these answers: requesters and PR Admins may not see them.
+// At most one PO of an item is active.
+const ACTIVE_PO = "(select pod.po_id from inventory.purchase_order_detail pod where pod.prd_id = d.prd_id and pod.cancelled_at is null)";
+// Received and Completed are added with the Goods Received module.
+const SHOWN_STATUS = `case when d.status <> 'accepted' then d.status when ${ACTIVE_PO} is null then 'on_purchasing' else 'ordered' end`;
 
 // Items are listed in the order they were added, which the log keeps.
 const SELECT_REQUEST = `
@@ -40,7 +43,14 @@ const SELECT_REQUEST = `
                    'pic', d.pic, 'department', d.department, 'object', d.object, 'status', ${SHOWN_STATUS},
                    'decided_by', decider.employee_name, 'decided_at', d.decided_at, 'purchase_by', d.purchase_by,
                    'reject_reason', d.reject_reason,
-                   'closed_by', closer.employee_name, 'closed_at', d.closed_at, 'close_reason', d.close_reason)
+                   'closed_by', closer.employee_name, 'closed_at', d.closed_at, 'close_reason', d.close_reason,
+                   'po_id', ${ACTIVE_PO},
+                   'po_cancellations', coalesce((select json_agg(json_build_object('po_id', pod.po_id, 'reason', pod.cancel_reason, 'cancelled_at', pod.cancelled_at)
+                                                                 order by pod.cancelled_at desc)
+                                                 from inventory.purchase_order_detail pod
+                                                 where pod.prd_id = d.prd_id and pod.cancelled_at is not null), '[]'),
+                   'unavailable', (select json_build_object('reason', x.reason, 'created_at', x.created_at)
+                                   from inventory.purchase_item_unavailable x where x.prd_id = d.prd_id and x.cleared_at is null))
                  order by added.log_id)
           from inventory.purchase_request_detail d
           left join inventory.purchase_request_log added
@@ -67,7 +77,7 @@ const TABS = {
   purchasing: "s.accepted",
   finished: "not (s.pending or s.accepted)",
 };
-const STORED_STATUS = { pending: "pending", on_purchasing: "accepted", rejected: "rejected", cancelled: "cancelled", closed: "closed" };
+const STATUSES = ["pending", "on_purchasing", "ordered", "rejected", "cancelled", "closed"] as const;
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 
 const search = z.string().trim().max(200, "Search text is too long").optional();
@@ -79,7 +89,7 @@ export const listSchema = z.object({
   pic: search,
   sku: search,
   requester: search,
-  status: z.enum(keys(STORED_STATUS), "Invalid status").optional(),
+  status: z.enum(STATUSES, "Invalid status").optional(),
   from: time,
   to: time,
   page: z.coerce.number("Invalid page").int("Invalid page").min(1, "Invalid page").max(1_000_000, "Invalid page").default(1),
@@ -113,7 +123,7 @@ export async function listRequests(userId: string, owner: string | null, filter:
   if (filter.requester) where.push(`u.employee_name = ${param(filter.requester)}`);
   if (filter.pic) where.push(anyItem(has("d.pic", param(filter.pic))));
   if (filter.sku) where.push(anyItem(has("d.sku_id", param(filter.sku))));
-  if (filter.status) where.push(anyItem(`d.status = ${param(STORED_STATUS[filter.status])}`));
+  if (filter.status) where.push(anyItem(`${SHOWN_STATUS} = ${param(filter.status)}`));
   if (filter.from) where.push(`pr.created_at >= ${param(filter.from)}`);
   if (filter.to) where.push(`pr.created_at < ${param(filter.to)}`);
   const matching = `${SCOPE} and ${where.join(" and ")}`;
@@ -376,22 +386,31 @@ export async function decideItems(
   });
 }
 
-// Once the Purchasing and Goods Received modules are ready, this must also refuse items that already have a PO or receipt.
+// An item in an active PO stays as it is until Purchasing cancels it there.
+// Purchasing locks the same request before it orders an item, so no PO can be added after this check.
+async function requireNoPo(client: PoolClient, prdId: string) {
+  const { rows } = await client.query<{ po_id: string | null }>(`select ${ACTIVE_PO} as po_id from inventory.purchase_request_detail d where d.prd_id = $1`, [prdId]);
+  if (rows[0].po_id) throw new Rejected(409, `This item is in ${rows[0].po_id}. Purchasing must cancel it there first`);
+}
+
+// Once the Goods Received module is ready, this must also refuse items that already have a receipt.
 export async function returnItem(userId: string, prdId: string) {
   return transaction(async (client) => {
     const { request, item } = await lockItem(client, prdId, null);
     if (item.status !== "accepted" && item.status !== "rejected")
       throw new Rejected(409, "Only accepted or rejected items can be returned to Pending. Reload the page to see the latest status");
+    await requireNoPo(client, prdId);
     await setStatus(client, request, item, "return_to_pending", { status: "pending", purchase_by: null, reject_reason: null }, userId);
     return request.prId;
   });
 }
 
-// Once those modules are ready, this must also refuse completed items.
+// Once the Goods Received module is ready, this must also refuse completed items.
 export async function closeItem(userId: string, prdId: string, reason: string) {
   return transaction(async (client) => {
     const { request, item } = await lockItem(client, prdId, null);
     if (item.status !== "accepted") throw new Rejected(409, "Only accepted items can be closed. Reload the page to see the latest status");
+    await requireNoPo(client, prdId);
     await setStatus(client, request, item, "close", { status: "closed", close_reason: reason }, userId);
     return request.prId;
   });

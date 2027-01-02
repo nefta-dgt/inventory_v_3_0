@@ -17,12 +17,6 @@ export function isMenuGroup(entry: MenuEntry): entry is MenuGroup {
   return 'children' in entry
 }
 
-// Tab di dalam halaman Purchase Order (dipakai PurchaseOrderLayout).
-export const purchaseOrderTabs: MenuLink[] = [
-  { label: 'Purchase Order List', path: '/purchasing/purchase-order', permission: 'purchase_order:view' },
-  { label: 'Vendor', path: '/purchasing/vendor', permission: 'master_data:view' },
-]
-
 export const menu: MenuEntry[] = [
   {
     label: 'Purchase Request',
@@ -33,7 +27,21 @@ export const menu: MenuEntry[] = [
   },
   {
     label: 'Purchase Order',
-    children: purchaseOrderTabs,
+    children: [
+      { label: 'PO Request List', path: '/purchasing/request-list', permission: 'purchase_order:view' },
+      { label: 'Purchase Order List', path: '/purchasing/purchase-order', permission: 'purchase_order:view' },
+      { label: 'PO Payment', path: '/purchasing/payment', permission: 'purchase_order:payment' },
+      { label: 'PO Report', path: '/purchasing/report', permission: 'purchase_order:report' },
+    ],
+  },
+  {
+    label: 'Master Data',
+    children: [
+      { label: 'Vendor', path: '/purchasing/vendor', permission: 'purchasing_master:manage' },
+      { label: 'Owner', path: '/purchasing/owner', permission: 'purchasing_master:manage' },
+      { label: 'Ship To', path: '/purchasing/ship-to', permission: 'purchasing_master:manage' },
+      { label: 'Cost of Accounting', path: '/purchasing/cost-of-accounting', permission: 'purchasing_master:manage' },
+    ],
   },
   {
     label: 'Goods Received',

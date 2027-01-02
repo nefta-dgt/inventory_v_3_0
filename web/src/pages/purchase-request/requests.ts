@@ -29,6 +29,9 @@ interface ApiRequest {
     closed_by: string | null
     closed_at: string | null
     close_reason: string | null
+    po_id: string | null
+    po_cancellations: { po_id: string; reason: string; cancelled_at: string }[]
+    unavailable: { reason: string; created_at: string } | null
   }[]
 }
 
@@ -57,6 +60,9 @@ const fromApi = (r: ApiRequest): PurchaseRequest => ({
     closedBy: i.closed_by ?? '',
     closedAt: i.closed_at ?? '',
     closeReason: i.close_reason ?? '',
+    poId: i.po_id ?? '',
+    cancellations: i.po_cancellations.map((c) => ({ poId: c.po_id, reason: c.reason, at: c.cancelled_at })),
+    unavailable: i.unavailable ? { reason: i.unavailable.reason, at: i.unavailable.created_at } : null,
   })),
 })
 

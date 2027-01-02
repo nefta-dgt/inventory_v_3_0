@@ -26,6 +26,9 @@ function DecisionInfo({ item: i }: { item: Item }) {
   if (i.rejectReason) rows.push(['Rejection reason', i.rejectReason])
   if (i.closedBy) rows.push(['Closed by', `${i.closedBy} · ${formatDate(i.closedAt)}`])
   if (i.closeReason) rows.push(['Closing reason', i.closeReason])
+  if (i.poId) rows.push(['Purchase Order', i.poId])
+  for (const c of i.cancellations) rows.push([`${c.poId} cancelled`, `${c.reason} · ${formatDate(c.at)}`])
+  if (i.unavailable) rows.push(['Marked unavailable by Purchasing', `${i.unavailable.reason} · ${formatDate(i.unavailable.at)}`])
   if (!rows.length) return null
   return (
     <dl className="grid gap-x-4 gap-y-2 rounded-lg bg-slate-50 px-3 py-2 sm:grid-cols-2">
@@ -167,7 +170,8 @@ export default function RequestDetail({ request: r, admin, embedded, onBack, onC
         key: 'return', button: 'Return to Pending', style: 'plain', confirm: 'Return item',
         message: 'The current decision is removed, and the requester can edit the item again.', run: () => act(() => returnItem(i.id)),
       })
-    if (i.status === 'on_purchasing' || i.status === 'ordered' || i.status === 'received')
+    // An ordered item has an active PO. Purchasing cancels that first.
+    if (i.status === 'on_purchasing' || i.status === 'received')
       list.push({
         key: 'close', button: 'Close', style: 'danger', confirm: 'Close item', message: 'Use this when the full quantity will not arrive. A closed item cannot be reopened.',
         field: { label: 'Closing reason', max: 2000 }, run: (text) => act(() => closeItem(i.id, text)),

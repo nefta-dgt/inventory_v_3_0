@@ -146,6 +146,7 @@ export function SidebarIcon({ label }: { label: string }) {
       'M6 3.75h8A1.75 1.75 0 0115.75 5.5v10.75a1.75 1.75 0 01-1.75 1.75H6a1.75 1.75 0 01-1.75-1.75V5.5A1.75 1.75 0 016 3.75zM7.5 8h5M7.5 11.5h5M7.5 15h3',
     'Purchase Order':
       'M3 4h2l1.6 8.2a1 1 0 001 .8h7a1 1 0 001-.76L17 7H6M8 16.5a.75.75 0 100-1.5.75.75 0 000 1.5zM14 16.5a.75.75 0 100-1.5.75.75 0 000 1.5z',
+    'Master Data': 'M4 5.5c0-1.1 2.7-2 6-2s6 .9 6 2-2.7 2-6 2-6-.9-6-2zM4 5.5v9c0 1.1 2.7 2 6 2s6-.9 6-2v-9M4 10c0 1.1 2.7 2 6 2s6-.9 6-2',
     'Goods Received':
       'M3 6.5h10v8H3zM13 9h3l1.5 2.5v3H13M6 16a1.2 1.2 0 100-2.4A1.2 1.2 0 006 16zM14.5 16a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z',
     Inventory: 'M3.5 6.5L10 3l6.5 3.5v7L10 17l-6.5-3.5v-7zM3.5 6.5L10 10m0 0l6.5-3.5M10 10v7',
@@ -170,7 +171,7 @@ export const rowClass = (active: boolean) =>
   }`
 
 // Link yang paling cocok dengan path saat ini (path terpanjang), supaya
-// /purchasing/purchase-order/new tetap menyorot "Purchase Order List".
+// /purchasing/purchase-order/:poId tetap menyorot "Purchase Order List".
 export function findActive(links: MenuLink[], pathname: string): MenuLink | undefined {
   return links
     .filter((l) => pathname === l.path || pathname.startsWith(l.path + '/'))
