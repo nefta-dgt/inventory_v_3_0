@@ -16,10 +16,10 @@ interface Sku {
 const CATEGORIES = [
   { code: 'ESBG', name: 'Bearing' },
   { code: 'HYBT', name: 'Hydraulic seal' },
-  { code: 'ELKB', name: 'Elektrikal & kabel' },
-  { code: 'OLPL', name: 'Oli & pelumas' },
+  { code: 'ELKB', name: 'Electrical & cables' },
+  { code: 'OLPL', name: 'Oils & lubricants' },
   { code: 'FLTR', name: 'Filter' },
-  { code: 'BAUT', name: 'Baut, mur & fastener' },
+  { code: 'BAUT', name: 'Bolts, nuts & fasteners' },
 ]
 const UOMS = ['EA', 'PCS', 'SET', 'LTR', 'KG', 'MTR', 'ROLL', 'BOX']
 
@@ -76,7 +76,7 @@ function nextId(list: Sku[], cat: string) {
 }
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 const inputCls =
   'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-900'
@@ -97,9 +97,9 @@ function RowMenu({ sku, onEdit, onToggle, onDelete }: { sku: Sku; onEdit: () => 
       <button type="button" aria-label={`Aksi ${sku.sku_id}`} onClick={() => setOpen((o) => !o)} className="rounded-md px-2 py-0.5 text-slate-400 hover:bg-slate-800">⋯</button>
       {open && (
         <div className="absolute right-0 z-20 mt-1 w-36 overflow-hidden rounded-lg border border-slate-700 bg-slate-900 py-1 shadow-xl">
-          <button type="button" className={item} onClick={() => { setOpen(false); onEdit() }}>Ubah</button>
-          <button type="button" className={item} onClick={() => { setOpen(false); onToggle() }}>{sku.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-          <button type="button" className={`${item} text-red-400`} onClick={() => { setOpen(false); onDelete() }}>Hapus</button>
+          <button type="button" className={item} onClick={() => { setOpen(false); onEdit() }}>Edit</button>
+          <button type="button" className={item} onClick={() => { setOpen(false); onToggle() }}>{sku.is_active ? 'Deactivate' : 'Activate'}</button>
+          <button type="button" className={`${item} text-red-400`} onClick={() => { setOpen(false); onDelete() }}>Delete</button>
         </div>
       )}
     </div>
@@ -118,8 +118,8 @@ function SkuModal({ editing, initial, previewId, onClose, onSave }: {
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }))
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!f.sku_name.trim()) return setErr('Nama barang wajib diisi')
-    if (!f.category_code) return setErr('Kategori wajib dipilih')
+    if (!f.sku_name.trim()) return setErr('Item name is required')
+    if (!f.category_code) return setErr('Category is required')
     onSave({ ...f, sku_name: f.sku_name.trim() })
   }
   useEffect(() => {
@@ -131,27 +131,27 @@ function SkuModal({ editing, initial, previewId, onClose, onSave }: {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form onSubmit={submit} className="w-full max-w-xl rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
-        <h3 className="mb-4 text-base font-bold text-slate-100">{editing ? 'Ubah SKU' : 'SKU baru'}</h3>
+        <h3 className="mb-4 text-base font-bold text-slate-100">{editing ? 'Edit SKU' : 'New SKU'}</h3>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={label}>Kategori *</label>
+            <label className={label}>Category *</label>
             <select className={inputCls} value={f.category_code ?? ''} disabled={!!editing} onChange={(e) => set('category_code', e.target.value)}>
               {CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.code} — {c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className={label}>ID SKU</label>
+            <label className={label}>SKU ID</label>
             <div className="rounded-lg bg-slate-800 px-3 py-2 font-mono text-slate-200 text-sm">
-              {editing ? editing.sku_id : <>{previewId(f.category_code ?? '')} <span className="text-slate-500">(otomatis)</span></>}
+              {editing ? editing.sku_id : <>{previewId(f.category_code ?? '')} <span className="text-slate-500">(automatic)</span></>}
             </div>
           </div>
         </div>
         <div className="mt-3">
-          <label className={label}>Nama barang *</label>
+          <label className={label}>Item name *</label>
           <input className={inputCls} value={f.sku_name} onChange={(e) => set('sku_name', e.target.value)} autoFocus />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <div><label className={label}>Merek</label><input className={inputCls} value={f.brand ?? ''} onChange={(e) => set('brand', e.target.value)} /></div>
+          <div><label className={label}>Brand</label><input className={inputCls} value={f.brand ?? ''} onChange={(e) => set('brand', e.target.value)} /></div>
           <div><label className={label}>Part number</label><input className={inputCls} value={f.part_number ?? ''} onChange={(e) => set('part_number', e.target.value)} /></div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
@@ -161,15 +161,15 @@ function SkuModal({ editing, initial, previewId, onClose, onSave }: {
               {UOMS.map((u) => <option key={u}>{u}</option>)}
             </select>
           </div>
-          <div><label className={label}>Nama satuan</label><input className={inputCls} value={f.unit_name ?? ''} onChange={(e) => set('unit_name', e.target.value)} placeholder="mis. Pieces" /></div>
+          <div><label className={label}>Unit name</label><input className={inputCls} value={f.unit_name ?? ''} onChange={(e) => set('unit_name', e.target.value)} placeholder="e.g. Pieces" /></div>
         </div>
         <label className="mt-4 flex items-center gap-2 text-sm text-slate-300">
-          <input type="checkbox" checked={f.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Aktif (muncul di form PR/PO)
+          <input type="checkbox" checked={f.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active (shown in PR/PO forms)
         </label>
         {err && <p className="mt-3 rounded-lg bg-red-950 px-3 py-2 text-sm text-red-300">{err}</p>}
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800">Batal</button>
-          <button type="submit" className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Simpan</button>
+          <button type="button" onClick={onClose} className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800">Cancel</button>
+          <button type="submit" className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Save</button>
         </div>
       </form>
     </div>
@@ -208,7 +208,7 @@ export default function SkuListPage() {
     setModal(null)
   }
   const remove = (s: Sku) => {
-    if (confirm(`Hapus SKU ${s.sku_id}? Tindakan ini tidak bisa dibatalkan.`)) setSkus((l) => l.filter((x) => x.sku_id !== s.sku_id))
+    if (confirm(`Delete SKU ${s.sku_id}? This action cannot be undone.`)) setSkus((l) => l.filter((x) => x.sku_id !== s.sku_id))
   }
   const toggle = (s: Sku) => setSkus((l) => l.map((x) => (x.sku_id === s.sku_id ? { ...x, is_active: !x.is_active } : x)))
 
@@ -220,35 +220,35 @@ export default function SkuListPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-slate-100">Master SKU</h2>
-          <p className="text-sm text-slate-400">Daftar barang yang dipakai di PR, PO, dan stok · {skus.length.toLocaleString('id-ID')} SKU</p>
+          <h2 className="text-lg font-bold tracking-tight text-slate-100">SKU Master</h2>
+          <p className="text-sm text-slate-400">Items used in PR, PO, and stock · {skus.length.toLocaleString('id-ID')} SKU</p>
         </div>
-        <button type="button" onClick={() => setModal({ editing: null })} className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">+ SKU baru</button>
+        <button type="button" onClick={() => setModal({ editing: null })} className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">+ New SKU</button>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
         <div className="flex flex-wrap gap-2 border-b border-slate-800 p-3">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari ID, nama, merek, part number..." className={`${filterCls} min-w-60 flex-1`} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search ID, name, brand, part number..." className={`${filterCls} min-w-60 flex-1`} />
           <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${filterCls}`}>
-            <option value="">Semua kategori</option>
+            <option value="">All categories</option>
             {CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.code} — {c.name}</option>)}
           </select>
           <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className={`${filterCls}`}>
-            <option value="active">Aktif</option>
-            <option value="inactive">Nonaktif</option>
-            <option value="all">Semua status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="all">All statuses</option>
           </select>
         </div>
 
         {rows.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-slate-400">Tidak ada SKU yang cocok.</p>
+          <p className="px-4 py-10 text-center text-sm text-slate-400">No matching SKUs.</p>
         ) : (
           <div className="max-h-[calc(100vh-20rem)] overflow-auto">
             <table className="w-full border-collapse text-sm">
               <thead className="sticky top-0 z-10 bg-slate-900 shadow-[0_1px_0_0_rgb(30_41_59)]">
                 <tr className="border-b border-slate-800 bg-slate-900 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className={th}>ID SKU</th><th className={th}>Nama Barang</th><th className={th}>Kategori</th><th className={th}>Merek</th>
-                  <th className={th}>Part No.</th><th className={th}>UoM</th><th className={th}>Status</th><th className={th}>Dibuat</th><th className={th}></th>
+                  <th className={th}>SKU ID</th><th className={th}>Item Name</th><th className={th}>Category</th><th className={th}>Brand</th>
+                  <th className={th}>Part No.</th><th className={th}>UoM</th><th className={th}>Status</th><th className={th}>Created</th><th className={th}></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
@@ -262,7 +262,7 @@ export default function SkuListPage() {
                     <td className={`${td} text-slate-300`}>{s.uom}</td>
                     <td className={td}>
                       <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${s.is_active ? 'bg-emerald-900/60 text-emerald-300' : 'bg-slate-800 text-slate-400'}`}>
-                        {s.is_active ? 'Aktif' : 'Nonaktif'}
+                        {s.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
                     <td className={`${td} whitespace-nowrap text-slate-400`}>{fmtDate(s.created_at)}</td>
@@ -278,7 +278,7 @@ export default function SkuListPage() {
 
         <div className="flex items-center justify-between px-4 py-2.5 text-xs text-slate-400">
           <span>
-            {filtered.length === 0 ? '0' : `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filtered.length)}`} dari {filtered.length.toLocaleString('id-ID')}
+            {filtered.length === 0 ? '0' : `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filtered.length)}`} of {filtered.length.toLocaleString('id-ID')}
           </span>
           <div className="flex gap-1">
             <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="rounded border border-slate-700 px-2 py-0.5 disabled:opacity-40">‹</button>

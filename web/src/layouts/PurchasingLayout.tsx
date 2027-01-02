@@ -7,17 +7,15 @@ import NotificationBell from '../NotificationBell'
 import { menuForSection, sectionOfPath, sections, SWITCH_MENU_PERMISSION } from '../sections'
 import { findActive, Group, readMini, rowClass, SectionSwitcher, SidebarIcon, writeMini } from './shared'
 
-// Layout bagian Purchasing: dipakai semua halaman /purchasing/*.
+// Layout terang: dipakai bagian Purchasing (/purchasing/*) dan Purchase Request (/purchase-request*).
 // File ini sengaja terpisah dari layout bagian lain supaya tampilannya bisa diubah sendiri.
-const SECTION = 'purchasing' as const
+export default function PurchasingLayout({ sectionKey }: { sectionKey: 'purchasing' | 'purchase-request' }) {
+  // Menu bagian ini saja. Grup dipangkas ke link milik bagian ini.
+  const sectionMenu = menuForSection(sectionKey).map((e) =>
+    isMenuGroup(e) ? { ...e, children: e.children.filter((l) => sectionOfPath(l.path)?.key === sectionKey) } : e,
+  )
+  const sectionLinks: MenuLink[] = sectionMenu.flatMap((e) => (isMenuGroup(e) ? e.children : [e]))
 
-// Menu bagian ini saja. Grup dipangkas ke link milik bagian ini.
-const sectionMenu = menuForSection(SECTION).map((e) =>
-  isMenuGroup(e) ? { ...e, children: e.children.filter((l) => sectionOfPath(l.path)?.key === SECTION) } : e,
-)
-const sectionLinks: MenuLink[] = sectionMenu.flatMap((e) => (isMenuGroup(e) ? e.children : [e]))
-
-export default function PurchasingLayout() {
   const { user, logout, can } = useAuth()
   const { pathname } = useLocation()
   const [drawer, setDrawer] = useState(false)
@@ -26,7 +24,7 @@ export default function PurchasingLayout() {
   const closeMobile = () => setDrawer(false)
 
   const canSwitch = can(SWITCH_MENU_PERMISSION)
-  const section = sections.find((s) => s.key === SECTION)
+  const section = sections.find((s) => s.key === sectionKey)
 
   const active = findActive(sectionLinks, pathname)
   const activeGroup = sectionMenu.find((e): e is MenuGroup => isMenuGroup(e) && e.children.some((c) => c === active))
@@ -46,7 +44,7 @@ export default function PurchasingLayout() {
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-5">
         <button
           type="button"
-          aria-label="Buka menu"
+          aria-label="Open menu"
           aria-expanded={drawer}
           onClick={() => setDrawer((o) => !o)}
           className="rounded-lg border border-slate-300 px-2.5 py-1 text-lg leading-none hover:bg-slate-100 md:hidden"
@@ -90,18 +88,18 @@ export default function PurchasingLayout() {
           <button
             type="button"
             onClick={toggleMini}
-            aria-label={mini ? 'Lebarkan menu' : 'Ciutkan menu'}
+            aria-label={mini ? 'Expand menu' : 'Collapse menu'}
             className={`mb-2 hidden items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 md:flex ${mini ? 'md:justify-center md:px-0' : ''}`}
           >
             <span className="text-lg leading-none">☰</span>
-            <span className={miniHide}>Ciutkan menu</span>
+            <span className={miniHide}>Collapse menu</span>
           </button>
 
-          <nav aria-label="Menu utama" className="space-y-1">
+          <nav aria-label="Main menu" className="space-y-1">
             <div
               className={`px-3 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 ${miniHide}`}
             >
-              Menu Utama
+              Main Menu
             </div>
             {sectionMenu.map((entry) => {
               if (isMenuGroup(entry)) {
@@ -145,7 +143,7 @@ export default function PurchasingLayout() {
               </div>
               <div className={`min-w-0 text-left text-xs leading-tight ${miniHide}`}>
                 <div className="truncate font-semibold text-slate-900">{user?.name}</div>
-                <div className="truncate text-[11px] text-slate-500">{user?.role ?? 'tanpa role'}</div>
+                <div className="truncate text-[11px] text-slate-500">{user?.role ?? 'no role'}</div>
               </div>
             </div>
             <button
@@ -153,18 +151,18 @@ export default function PurchasingLayout() {
               onClick={logout}
               className={`mt-2 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${miniHide}`}
             >
-              Keluar
+              Sign out
             </button>
             {mini && (
               <div className="absolute bottom-0 left-full z-40 hidden min-w-48 rounded-xl border border-slate-200 bg-white p-3 shadow-lg md:group-hover:block">
                 <div className="text-sm font-semibold text-slate-900">{user?.name}</div>
-                <div className="mb-2 text-xs text-slate-500">{user?.role ?? 'tanpa role'}</div>
+                <div className="mb-2 text-xs text-slate-500">{user?.role ?? 'no role'}</div>
                 <button
                   type="button"
                   onClick={logout}
                   className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
-                  Keluar
+                  Sign out
                 </button>
               </div>
             )}

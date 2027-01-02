@@ -22,42 +22,42 @@ export default function PurchaseOrderDetailPage() {
     if (!po_id) return
     api<PurchaseOrderDetail>(`/purchasing/purchase-orders/${po_id}`)
       .then(setPo)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat data'))
+      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load data'))
   }, [po_id])
 
   const totalLines = po?.lines.reduce((acc, l) => acc + Number(l.qty) * Number(l.unit_price), 0) ?? 0
   const totalFees = po?.other_fees.reduce((acc, f) => acc + Number(f.nominal), 0) ?? 0
 
   if (error) return <p className="text-sm text-red-700">{error}</p>
-  if (!po) return <p className="text-sm text-slate-500">Memuat data...</p>
+  if (!po) return <p className="text-sm text-slate-500">Loading data...</p>
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link to="/purchasing/purchase-order" className="text-sm font-medium text-slate-500 hover:text-indigo-600">
-            &larr; Kembali ke daftar
+            &larr; Back to list
           </Link>
           <h1 className="mt-1 font-mono text-lg font-semibold text-slate-900">{po.po_id}</h1>
         </div>
         <span className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
-          {po.purchase_type ?? 'Tanpa tipe'}
+          {po.purchase_type ?? 'No type'}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-3 lg:grid-cols-4">
         <Field label="Owner" value={po.company} />
-        <Field label="Tanggal" value={formatDate(po.order_date)} />
+        <Field label="Date" value={formatDate(po.order_date)} />
         <Field label="Vendor" value={po.vendor_name} />
-        <Field label="Pemohon" value={po.employee_name} />
-        <Field label="Dikirim ke" value={po.destination_name ?? po.ship_to} />
-        <Field label="Metode pembayaran" value={po.payment_method} />
-        <Field label="Mata uang" value={`${po.currency} (kurs ${po.ex_rate})`} />
-        <Field label="Catatan" value={po.remarks} />
+        <Field label="Requester" value={po.employee_name} />
+        <Field label="Ship to" value={po.destination_name ?? po.ship_to} />
+        <Field label="Payment method" value={po.payment_method} />
+        <Field label="Currency" value={`${po.currency} (rate ${po.ex_rate})`} />
+        <Field label="Remarks" value={po.remarks} />
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="mb-3.5 text-sm font-semibold text-slate-700">Item Pesanan</h2>
+        <h2 className="mb-3.5 text-sm font-semibold text-slate-700">Order Items</h2>
         <div className="space-y-2.5">
           {po.lines.map((l) => (
             <div
@@ -84,12 +84,12 @@ export default function PurchaseOrderDetailPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-400">Harga satuan </span>
+                  <span className="text-xs text-slate-400">Unit price </span>
                   <span className="tabular-nums text-slate-700">{formatMoney(l.unit_price, '')}</span>
                 </div>
                 {l.tax_type && (
                   <div>
-                    <span className="text-xs text-slate-400">Pajak </span>
+                    <span className="text-xs text-slate-400">Tax </span>
                     <span className="text-slate-700">{l.tax_type}</span>
                   </div>
                 )}
@@ -101,7 +101,7 @@ export default function PurchaseOrderDetailPage() {
 
       {po.other_fees.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="mb-3.5 text-sm font-semibold text-slate-700">Biaya Lain</h2>
+          <h2 className="mb-3.5 text-sm font-semibold text-slate-700">Other Fees</h2>
           <ul className="space-y-2">
             {po.other_fees.map((f) => (
               <li
@@ -112,7 +112,7 @@ export default function PurchaseOrderDetailPage() {
                   {f.category}
                   {f.inc_cogs && (
                     <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                      Masuk COGS
+                      Included in COGS
                     </span>
                   )}
                 </span>
@@ -125,11 +125,11 @@ export default function PurchaseOrderDetailPage() {
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:ml-auto sm:max-w-xs">
         <div className="flex items-center justify-between text-sm text-slate-600">
-          <span>Subtotal Barang</span>
+          <span>Items Subtotal</span>
           <span className="tabular-nums">{formatMoney(totalLines, '')}</span>
         </div>
         <div className="mt-1.5 flex items-center justify-between text-sm text-slate-600">
-          <span>Biaya Lain</span>
+          <span>Other Fees</span>
           <span className="tabular-nums">{formatMoney(totalFees, '')}</span>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3 text-sm font-semibold text-slate-900">

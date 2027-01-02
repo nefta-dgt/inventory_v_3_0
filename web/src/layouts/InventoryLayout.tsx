@@ -18,8 +18,8 @@ const sectionLinks: MenuLink[] = sectionMenu.flatMap((e) => (isMenuGroup(e) ? e.
 
 // Label pendek di bawah ikon rail (ruang rail sempit).
 const shortLabel: Record<string, string> = {
-  'Goods Received': 'Terima',
-  Inventory: 'Stok',
+  'Goods Received': 'Receive',
+  Inventory: 'Stock',
   Maintenance: 'Maint.',
 }
 
@@ -100,7 +100,7 @@ export default function InventoryLayout() {
         <div className="mb-3 grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-emerald-500 text-xs font-extrabold text-emerald-950">
           IN
         </div>
-        <nav aria-label="Menu Inventory" className="flex flex-col items-center gap-1.5">
+        <nav aria-label="Inventory menu" className="flex flex-col items-center gap-1.5">
           {sectionMenu.map((entry) => {
             if (isMenuGroup(entry)) {
               const children = entry.children.filter((l) => can(l.permission))
@@ -120,20 +120,20 @@ export default function InventoryLayout() {
         <div className="group relative mt-auto">
           <button
             type="button"
-            aria-label="Akun"
+            aria-label="Account"
             className="grid h-9 w-9 place-items-center rounded-full bg-emerald-900 text-xs font-bold text-emerald-300"
           >
             {initials}
           </button>
           <div className="absolute bottom-0 left-full z-40 ml-2 hidden min-w-48 rounded-xl border border-slate-800 bg-slate-900 p-3 shadow-xl group-hover:block group-focus-within:block">
             <div className="text-sm font-semibold text-white">{user?.name}</div>
-            <div className="mb-2 text-xs text-slate-400">{user?.role ?? 'tanpa role'}</div>
+            <div className="mb-2 text-xs text-slate-400">{user?.role ?? 'no role'}</div>
             <button
               type="button"
               onClick={logout}
               className="w-full rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-800"
             >
-              Keluar
+              Sign out
             </button>
           </div>
         </div>

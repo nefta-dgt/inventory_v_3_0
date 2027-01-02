@@ -27,8 +27,8 @@ export const menu: MenuEntry[] = [
   {
     label: 'Purchase Request',
     children: [
-      { label: 'List PR', path: '/purchasing/purchase-request', permission: 'purchase_request:view' },
-      { label: 'Report PR', path: '/purchasing/purchase-request/report', permission: 'purchase_request:view' },
+      { label: 'My Requests', path: '/purchase-request', permission: 'purchase_request:view' },
+      { label: 'Purchase Request List', path: '/purchase-request-list', permission: 'purchase_request:view_all' },
     ],
   },
   {

@@ -17,9 +17,9 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
       credentials: 'same-origin',
     })
   } catch {
-    throw new ApiError(0, 'Tidak bisa menghubungi server')
+    throw new ApiError(0, 'Unable to reach the server')
   }
   const data = await res.json().catch(() => null)
-  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'Terjadi kesalahan')
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'Something went wrong')
   return data as T
 }

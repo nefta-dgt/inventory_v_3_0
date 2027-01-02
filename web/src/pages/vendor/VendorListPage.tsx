@@ -30,18 +30,18 @@ function VendorMobileRow({ v }: { v: Vendor }) {
             className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${v.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
               }`}
           >
-            {v.is_active ? 'Aktif' : 'Nonaktif'}
+            {v.is_active ? 'Active' : 'Inactive'}
           </span>
         </div>
       </div>
 
       <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
         <div className="min-w-0">
-          <span className="text-slate-400">Kontak: </span>
+          <span className="text-slate-400">Contact: </span>
           <span className="font-medium text-slate-700">{v.contact_name || '-'}</span>
         </div>
         <div className="min-w-0">
-          <span className="text-slate-400">Telp: </span>
+          <span className="text-slate-400">Phone: </span>
           <span className="font-mono text-slate-700">{v.phone || '-'}</span>
         </div>
         <div className="col-span-2 min-w-0 truncate">
@@ -62,7 +62,7 @@ export default function VendorListPage() {
   useEffect(() => {
     api<Vendor[]>('/purchasing/vendors')
       .then(setVendors)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Gagal memuat data'))
+      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load data'))
   }, [])
 
   const filtered = useMemo(() => {
@@ -86,17 +86,17 @@ export default function VendorListPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold tracking-tight text-slate-900">Master Vendor</h2>
-        <p className="text-sm text-slate-500">Direktori seluruh vendor dan supplier pengadaan.</p>
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">Vendor Master</h2>
+        <p className="text-sm text-slate-500">Directory of all vendors and procurement suppliers.</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              ['all', `Semua (${vendors?.length ?? 0})`],
-              ['active', `Aktif (${activeCount})`],
-              ['inactive', `Nonaktif (${inactiveCount})`],
+              ['all', `All (${vendors?.length ?? 0})`],
+              ['active', `Active (${activeCount})`],
+              ['inactive', `Inactive (${inactiveCount})`],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -127,7 +127,7 @@ export default function VendorListPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, kode, atau kontak..."
+            placeholder="Search name, code, or contact..."
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </div>
@@ -135,11 +135,11 @@ export default function VendorListPage() {
 
       {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-      {!error && !vendors && <p className="text-sm text-slate-500">Memuat data...</p>}
+      {!error && !vendors && <p className="text-sm text-slate-500">Loading data...</p>}
 
       {!error && vendors && filtered.length === 0 && (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">
-          Tidak ada vendor yang cocok.
+          No matching vendors.
         </p>
       )}
 
@@ -150,11 +150,11 @@ export default function VendorListPage() {
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="px-4 py-3">Kode</th>
-                    <th className="px-4 py-3">Nama Vendor</th>
-                    <th className="px-4 py-3">Tipe</th>
-                    <th className="px-4 py-3">Kontak</th>
-                    <th className="px-4 py-3">Telepon</th>
+                    <th className="px-4 py-3">Code</th>
+                    <th className="px-4 py-3">Vendor Name</th>
+                    <th className="px-4 py-3">Type</th>
+                    <th className="px-4 py-3">Contact</th>
+                    <th className="px-4 py-3">Phone</th>
                     <th className="px-4 py-3">Email</th>
                     <th className="px-4 py-3">Status</th>
                   </tr>
@@ -183,7 +183,7 @@ export default function VendorListPage() {
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${v.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
                             }`}
                         >
-                          {v.is_active ? 'Aktif' : 'Nonaktif'}
+                          {v.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
                     </tr>

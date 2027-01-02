@@ -42,7 +42,7 @@ export default function PurchaseOrderLayout() {
 
         {visibleTabs.length > 0 && (
           <nav
-            aria-label="Submenu Purchase Order"
+            aria-label="Purchase Order submenu"
             className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-3.5"
           >
             {visibleTabs.map((tab) => (

@@ -7,6 +7,7 @@ import {
   assetStatusLabel,
   CONDITIONS,
   conditionClass,
+  conditionLabel,
   deleteInitialBalance,
   deleteMovement,
   errorText,
@@ -35,7 +36,7 @@ function PhotoList({ fotos, onPreview }: { fotos: string[]; onPreview: (src: str
     <div className="flex gap-1.5">
       {fotos.map((src) => (
         <button key={src} type="button" onClick={() => onPreview(src)}>
-          <img src={src} alt="Foto" className="h-8 w-8 rounded object-cover" />
+          <img src={src} alt="Photo" className="h-8 w-8 rounded object-cover" />
         </button>
       ))}
     </div>
@@ -63,12 +64,12 @@ function FotoEditor({
       <div className="flex flex-wrap gap-2">
         {keepFoto.map((src) => (
           <div key={src} className="relative">
-            <img src={src} alt="Foto" className="h-14 w-14 rounded-lg border border-slate-200 object-cover" />
+            <img src={src} alt="Photo" className="h-14 w-14 rounded-lg border border-slate-200 object-cover" />
             {!disabled && (
               <button
                 type="button"
                 onClick={() => onRemoveKeep(src)}
-                aria-label="Hapus foto"
+                aria-label="Remove photo"
                 className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-[11px] font-bold text-white shadow"
               >
                 ×
@@ -87,7 +88,7 @@ function FotoEditor({
               <button
                 type="button"
                 onClick={() => onRemoveNew(idx)}
-                aria-label="Batal tambah foto"
+                aria-label="Cancel adding photo"
                 className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-slate-700 text-[11px] font-bold text-white shadow"
               >
                 ×
@@ -95,7 +96,7 @@ function FotoEditor({
             )}
           </div>
         ))}
-        {total === 0 && <span className="text-xs text-slate-400">Belum ada foto</span>}
+        {total === 0 && <span className="text-xs text-slate-400">No photos yet</span>}
       </div>
       {!disabled && total < 5 && (
         <input
@@ -170,7 +171,7 @@ export default function InitialBalanceHistoryPage() {
 
   const t = q.trim().toLowerCase()
   const filtered = initialRows.filter((r) =>
-    [r.sku_id, r.sku?.item_name, r.location, r.pic, r.condition, namaKat(r.sku?.kategori_1 ?? '')]
+    [r.sku_id, r.sku?.item_name, r.location, r.pic, r.condition && conditionLabel[r.condition], namaKat(r.sku?.kategori_1 ?? '')]
       .join(' ')
       .toLowerCase()
       .includes(t),
@@ -225,7 +226,7 @@ export default function InitialBalanceHistoryPage() {
   }
 
   const handleDeleteMovementInModal = async (id: number) => {
-    if (busy || !window.confirm('Hapus data stock movement ini?')) return
+    if (busy || !window.confirm('Delete this stock movement?')) return
     setBusy(true)
     setErr(null)
     try {
@@ -240,7 +241,7 @@ export default function InitialBalanceHistoryPage() {
 
   const handleDeleteInitialInModal = async () => {
     if (!initialDraft || busy || movementDrafts.length > 0) return
-    if (!window.confirm(`Hapus initial balance untuk ${initialDraft.sku_id}?`)) return
+    if (!window.confirm(`Delete the initial balance for ${initialDraft.sku_id}?`)) return
     setBusy(true)
     setErr(null)
     try {
@@ -313,7 +314,7 @@ export default function InitialBalanceHistoryPage() {
           <span className="font-mono text-lg font-semibold text-amber-700">{active.sku_id}</span>
           {active.condition && (
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${conditionClass[active.condition]}`}>
-              {active.condition}
+              {conditionLabel[active.condition]}
             </span>
           )}
           <span className="text-sm font-medium text-slate-700">{active.sku?.item_name ?? '-'}</span>
@@ -331,23 +332,23 @@ export default function InitialBalanceHistoryPage() {
 
       <dl className="grid gap-3 border-b border-slate-200 p-4 text-sm sm:grid-cols-2 lg:grid-cols-6">
         <div>
-          <dt className="text-xs font-semibold text-slate-500">Kategori</dt>
+          <dt className="text-xs font-semibold text-slate-500">Category</dt>
           <dd className="truncate">
             {namaKat(active.sku?.kategori_1 ?? '')} › {namaKat(active.sku?.kategori_1 ?? '', active.sku?.kategori_2 ?? '')}
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-slate-500">Qty Awal</dt>
+          <dt className="text-xs font-semibold text-slate-500">Initial Qty</dt>
           <dd>
             {active.qty} {active.sku?.unit ?? ''}
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-slate-500">Tanggal</dt>
+          <dt className="text-xs font-semibold text-slate-500">Date</dt>
           <dd>{fmtDate(active.date)}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-slate-500">Lokasi</dt>
+          <dt className="text-xs font-semibold text-slate-500">Location</dt>
           <dd>{active.location}</dd>
         </div>
         <div>
@@ -355,7 +356,7 @@ export default function InitialBalanceHistoryPage() {
           <dd>{active.pic}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-slate-500">Foto</dt>
+          <dt className="text-xs font-semibold text-slate-500">Photo</dt>
           <dd className="pt-0.5">
             <PhotoList fotos={active.foto} onPreview={setPreview} />
           </dd>
@@ -366,7 +367,7 @@ export default function InitialBalanceHistoryPage() {
         <table className="w-full whitespace-nowrap text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-              {['Tanggal', 'Status', 'Qty', 'Kondisi', 'Lokasi', 'Assigned To', 'Remarks', 'Foto', 'Dibuat'].map((h) => (
+              {['Date', 'Status', 'Qty', 'Condition', 'Location', 'Assigned To', 'Remarks', 'Photo', 'Created'].map((h) => (
                 <th key={h} className="sticky top-0 bg-white py-3 pr-4 font-semibold">
                   {h}
                 </th>
@@ -386,7 +387,7 @@ export default function InitialBalanceHistoryPage() {
                 <td className="py-2.5 pr-4">
                   {m.condition ? (
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${conditionClass[m.condition]}`}>
-                      {m.condition}
+                      {conditionLabel[m.condition]}
                     </span>
                   ) : (
                     '-'
@@ -406,7 +407,7 @@ export default function InitialBalanceHistoryPage() {
             {movements.length === 0 && (
               <tr>
                 <td colSpan={9} className="py-8 text-center text-slate-500">
-                  Belum ada stock movement untuk SKU ini
+                  No stock movements for this SKU yet
                 </td>
               </tr>
             )}
@@ -420,7 +421,7 @@ export default function InitialBalanceHistoryPage() {
     <>
       {preview && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/70 p-6" onClick={() => setPreview(null)}>
-          <img src={preview} alt="Foto" className="max-h-full max-w-full rounded-lg" />
+          <img src={preview} alt="Photo" className="max-h-full max-w-full rounded-lg" />
         </div>
       )}
 
@@ -459,13 +460,13 @@ export default function InitialBalanceHistoryPage() {
                       onClick={() => void handleDeleteInitialInModal()}
                       className="rounded-lg border border-rose-200 px-3 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Hapus Initial Balance
+                      Delete Initial Balance
                     </button>
                   </div>
 
                   {initialLocked && (
                     <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                      Initial Balance untuk SKU ini tidak dapat diubah atau dihapus selama masih ada data Stock Movement. Hapus semua Stock Movement terlebih dahulu untuk mengedit atau menghapus Initial Balance.
+                      The Initial Balance for this SKU cannot be changed or deleted while it still has Stock Movements. Delete all Stock Movements first to edit or delete the Initial Balance.
                     </p>
                   )}
 
@@ -475,7 +476,7 @@ export default function InitialBalanceHistoryPage() {
                       <input type="text" disabled value={initialDraft.sku_id} className={fieldCls} />
                     </label>
                     <label className="text-sm font-medium text-slate-700">
-                      Tanggal
+                      Date
                       <input
                         type="date"
                         required
@@ -498,7 +499,7 @@ export default function InitialBalanceHistoryPage() {
                       />
                     </label>
                     <label className="text-sm font-medium text-slate-700">
-                      Kondisi
+                      Condition
                       <select
                         disabled={initialLocked || busy}
                         value={initialDraft.condition}
@@ -510,13 +511,13 @@ export default function InitialBalanceHistoryPage() {
                         <option value="">-</option>
                         {CONDITIONS.map((c) => (
                           <option key={c} value={c}>
-                            {c}
+                            {conditionLabel[c]}
                           </option>
                         ))}
                       </select>
                     </label>
                     <label className="text-sm font-medium text-slate-700">
-                      Lokasi
+                      Location
                       <input
                         type="text"
                         required
@@ -540,7 +541,7 @@ export default function InitialBalanceHistoryPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="block text-sm font-medium text-slate-700">Foto</span>
+                    <span className="block text-sm font-medium text-slate-700">Photo</span>
                     <FotoEditor
                       keepFoto={initialDraft.keepFoto}
                       newFoto={initialDraft.newFoto}
@@ -570,7 +571,7 @@ export default function InitialBalanceHistoryPage() {
                   </div>
 
                   {movementDrafts.length === 0 && (
-                    <p className="text-sm text-slate-500">Belum ada stock movement untuk SKU ini.</p>
+                    <p className="text-sm text-slate-500">No stock movements for this SKU yet.</p>
                   )}
 
                   {movementDrafts.map((m, idx) => (
@@ -583,13 +584,13 @@ export default function InitialBalanceHistoryPage() {
                           onClick={() => void handleDeleteMovementInModal(m.id)}
                           className="rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                         >
-                          Hapus Movement
+                          Delete Movement
                         </button>
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-2">
                         <label className="text-sm font-medium text-slate-700">
-                          Tanggal
+                          Date
                           <input
                             type="date"
                             required
@@ -621,7 +622,7 @@ export default function InitialBalanceHistoryPage() {
                           <input
                             type="number"
                             min={1}
-                            placeholder="Opsional"
+                            placeholder="Optional"
                             disabled={busy}
                             value={m.qty}
                             onChange={(e) => patchMovementDraft(m.id, { qty: e.target.value })}
@@ -629,7 +630,7 @@ export default function InitialBalanceHistoryPage() {
                           />
                         </label>
                         <label className="text-sm font-medium text-slate-700">
-                          Kondisi
+                          Condition
                           <select
                             disabled={busy}
                             value={m.condition}
@@ -641,13 +642,13 @@ export default function InitialBalanceHistoryPage() {
                             <option value="">-</option>
                             {CONDITIONS.map((c) => (
                               <option key={c} value={c}>
-                                {c}
+                                {conditionLabel[c]}
                               </option>
                             ))}
                           </select>
                         </label>
                         <label className="text-sm font-medium text-slate-700">
-                          Lokasi
+                          Location
                           <input
                             type="text"
                             disabled={busy}
@@ -680,7 +681,7 @@ export default function InitialBalanceHistoryPage() {
                       </label>
 
                       <div className="space-y-1">
-                        <span className="block text-sm font-medium text-slate-700">Foto</span>
+                        <span className="block text-sm font-medium text-slate-700">Photo</span>
                         <FotoEditor
                           keepFoto={m.keepFoto}
                           newFoto={m.newFoto}
@@ -710,14 +711,14 @@ export default function InitialBalanceHistoryPage() {
                   onClick={closeModal}
                   className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
                   className="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
                 >
-                  {busy ? 'Menyimpan...' : 'Simpan'}
+                  {busy ? 'Saving...' : 'Save'}
                 </button>
               </div>
             </form>
@@ -735,7 +736,7 @@ export default function InitialBalanceHistoryPage() {
           onClick={() => setMobileOpen(false)}
           className="self-start rounded-lg px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100"
         >
-          ← Kembali
+          ← Back
         </button>
         {detailPanel}
         {overlays}
@@ -748,12 +749,12 @@ export default function InitialBalanceHistoryPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Assets Movement</h1>
-          <p className="text-sm text-slate-500">Pilih SKU Initial Stock di kiri untuk melihat riwayat Stock Movement</p>
+          <p className="text-sm text-slate-500">Select an Initial Stock SKU on the left to view its Stock Movement history</p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <input
             type="search"
-            placeholder="Cari SKU, barang, lokasi, PIC..."
+            placeholder="Search SKU, item, location, PIC..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200 sm:w-72"
@@ -763,7 +764,7 @@ export default function InitialBalanceHistoryPage() {
 
       {filtered.length === 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
-          {initialRows.length ? 'Tidak ditemukan' : 'Belum ada data'}
+          {initialRows.length ? 'Not found' : 'No data yet'}
         </div>
       )}
 
@@ -791,7 +792,7 @@ export default function InitialBalanceHistoryPage() {
                         </span>
                         {r.condition && (
                           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${conditionClass[r.condition]}`}>
-                            {r.condition}
+                            {conditionLabel[r.condition]}
                           </span>
                         )}
                       </span>
@@ -830,7 +831,7 @@ export default function InitialBalanceHistoryPage() {
                 </span>
                 {r.condition && (
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${conditionClass[r.condition]}`}>
-                    {r.condition}
+                    {conditionLabel[r.condition]}
                   </span>
                 )}
               </span>

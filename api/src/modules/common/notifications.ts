@@ -80,10 +80,10 @@ const simulateSchema = z.object({
 notificationsRouter.post("/notifications/simulate-pr", async (req, res, next) => {
   const user = req.user!;
   if (!can(user, PERM.purchaseRequest.create) && !can(user, PERM.purchaseOrder.view)) {
-    return res.status(403).json({ error: "Tidak punya izin" });
+    return res.status(403).json({ error: "Permission denied" });
   }
   const parsed = simulateSchema.safeParse(req.body ?? {});
-  if (!parsed.success) return res.status(400).json({ error: "Data tidak valid" });
+  if (!parsed.success) return res.status(400).json({ error: "Invalid data" });
 
   try {
     const notification_id = await generateId(pool, "NOTIF", "inventory.notification_id_seq");
@@ -95,8 +95,8 @@ notificationsRouter.post("/notifications/simulate-pr", async (req, res, next) =>
       [
         notification_id,
         PERM.purchaseOrder.view,
-        "Purchase Request baru menunggu PO",
-        `${prNumber} dari ${requestedBy} telah disetujui dan menunggu dibuatkan Purchase Order.`,
+        "New Purchase Request awaiting PO",
+        `${prNumber} from ${requestedBy} has been approved and is awaiting a Purchase Order.`,
         parsed.data.po_id || null,
       ],
     );

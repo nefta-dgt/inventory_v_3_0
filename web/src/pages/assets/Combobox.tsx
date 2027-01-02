@@ -18,7 +18,7 @@ interface Props {
   maxLength?: number
 }
 
-export default function Combobox({ id, value, onChange, options, invalid, placeholder, newLabel = 'Tambah baru', maxLength }: Props) {
+export default function Combobox({ id, value, onChange, options, invalid, placeholder, newLabel = 'Add new', maxLength }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const wrapRef = useRef<HTMLDivElement>(null)

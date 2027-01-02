@@ -8,20 +8,21 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 ## 1. Dasar
 - Semua endpoint berawalan `/api`. Body dan respons berformat JSON.
 - Endpoint dipisah per section dengan prefix, dalam satu server dan satu root `/api`. Berlaku.
-  - `/api/purchasing/...`: Purchase Request, Purchase Order, Vendor, dan pengadaan lain. Kode di `api/src/modules/purchasing/`.
+  - `/api/purchase-requests/...`: Purchase Request. Code in `api/src/modules/purchase-request/`.
+  - `/api/purchasing/...`: Purchase Order, Vendor, dan pengadaan lain. Kode di `api/src/modules/purchasing/`.
   - `/api/inventory/...`: barang, stok, mutasi, gudang, penerimaan barang. Kode di `api/src/modules/inventory/` (belum ada endpoint).
   - Umum, tanpa prefix section: health, login, logout, me, notifications. Auth di `api/src/core/`, notifikasi di `api/src/modules/common/`.
 - Modul purchasing dan inventory tidak saling meng-import. Yang dipakai bersama hanya `api/src/core/` (env, db, ids, auth, permissions). Berlaku.
 - Stok hanya boleh diubah lewat modul inventory. Penerimaan barang dari PO dibuat sebagai endpoint inventory yang merujuk `po_id`. Disepakati.
 - API berjalan di port 3100. Web (Vite) di port 5174 meneruskan `/api` ke API (proxy), jadi tidak ada CORS saat development. Berlaku.
-- Pesan untuk pengguna dalam bahasa Indonesia. Berlaku.
+- Pesan untuk pengguna dan nama endpoint dalam bahasa Inggris. Berlaku.
 
 ## 2. Autentikasi
 - Login memakai `hr.users` (username + password yang di-hash bcrypt). Berlaku.
 - Sesi memakai cookie `inventory.sid` (httpOnly, sameSite lax, secure di production, berlaku 8 jam). Berlaku.
   Nama cookie sengaja berbeda dari rental (`connect.sid`) karena cookie localhost dipakai bersama semua port.
 - Endpoint publik hanya: `GET /api/health`, `POST /api/login`, `POST /api/logout`. Semua endpoint lain wajib login. Berlaku.
-- Pesan gagal login selalu sama ("Username atau password salah") agar tidak membocorkan apakah username ada. Berlaku.
+- Pesan gagal login selalu sama ("Incorrect username or password") agar tidak membocorkan apakah username ada. Berlaku.
 - Respons tidak boleh memuat `password_hash` atau data rahasia lain. Berlaku.
 
 ## 3. Izin (permission)
@@ -29,7 +30,7 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 - Sumber kebenaran daftar kunci: `api/src/core/permissions.ts` (objek `PERM`). Endpoint memakai konstanta itu, bukan teks bebas. Berlaku.
 - Setiap endpoint (selain yang publik) mendeklarasikan izin yang dibutuhkan dengan guard `requirePermission(...)`, dipasang setelah `requireAuth`. Berlaku.
 - Jika guard diberi lebih dari satu kunci, user harus punya semuanya. Berlaku.
-- Superadmin punya `*` (semua izin). Saat ini hanya Superadmin yang punya izin; izin per fitur menunggu keputusan. Berlaku.
+- Superadmin has `*`. Every active user has `purchase_request:view`, `create`, and `edit`; other permissions come from `access.role_permission` and `access.user_permission`. A key must exist in `access.permission` before it can be granted. In force.
 - Menyembunyikan menu atau tombol di web hanya soal kenyamanan. Pengaman sebenarnya adalah guard di API. Berlaku.
 - Aturan "milik sendiri" (misalnya requester hanya boleh membatalkan permintaannya sendiri) memakai kolom `scope`, bukan kunci tambahan. Disepakati.
 - Izin tidak dicek lewat nama role di banyak tempat (`if role == ...`). Semua lewat `can()` dan `requirePermission`. Berlaku.
@@ -55,7 +56,7 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 
 ## 5. Format respons
 - Sukses: objek atau daftar JSON langsung, tanpa pembungkus tambahan. Berlaku.
-- Error: `{ "error": "pesan dalam bahasa Indonesia" }`. Berlaku.
+- Error: `{ "error": "message in English" }`. Berlaku.
 - Kode status:
 
 | Kode | Dipakai untuk |
@@ -102,11 +103,14 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 | POST | `/api/notifications/read-all` | login | tandai semua notifikasi milik user (sesuai izin) sudah dibaca |
 | POST | `/api/notifications/simulate-pr` | `purchase_request:create` atau `purchase_order:view` | tidak lagi dipanggil web sejak 2026-12-20 (PR belum punya alur approve); body `{ pr_number?, requested_by?, po_id? }` |
 | GET | `/api/purchasing/vendors` | `master_data:view` | daftar vendor aktif, bisa difilter `?q=` (nama/kode/kontak) |
-| GET | `/api/purchasing/purchase-requests` | `purchase_request:view` | daftar PR; tanpa izin approve hanya milik sendiri |
-| GET | `/api/purchasing/purchase-requests/form-options` | `purchase_request:create` | SKU aktif dan departemen |
-| GET | `/api/purchasing/purchase-requests/:id` | `purchase_request:view` | detail PR; `id` berupa UUID |
-| POST | `/api/purchasing/purchase-requests` | `purchase_request:create` | buat PR beserta barisnya; 201 |
-| PATCH | `/api/purchasing/purchase-requests/:id` | `purchase_request:edit` | hanya pembuat; baris yang hilang ditandai cancelled |
+| GET | `/api/purchase-requests/mine` | `purchase_request:view` | requests created by the user |
+| GET | `/api/purchase-requests` | `purchase_request:approve` | all requests |
+| GET | `/api/purchase-requests/form-options` | `purchase_request:create` | active SKUs and departments |
+| GET | `/api/purchase-requests/:id` | `purchase_request:view` | detail; without the approve permission only own requests; `id` is a UUID |
+| POST | `/api/purchase-requests` | `purchase_request:create` | create a request with its items; 201 |
+| PATCH | `/api/purchase-requests/:id` | `purchase_request:edit` | creator only; removed items are marked cancelled; 409 once any item is processed |
+| POST | `/api/purchase-requests/items/:id/forward` | `purchase_request:approve` | forward one item to Purchasing; 409 if already processed |
+| POST | `/api/purchase-requests/items/:id/reject` | `purchase_request:approve` | body `{ reason }`, required; 409 if already processed |
 
 ## 10. Draft endpoint ke izin (nama rute bisa berubah)
 
@@ -116,7 +120,6 @@ Status tiap aturan: **berlaku** (sudah ada di kode) atau **disepakati** (sudah d
 | `POST /inventory/goods-received` | `goods_received:create` |
 | `POST /inventory/goods-received/:id/link-po` | `goods_received:link_po` |
 | `POST /inventory/goods-received/:id/void` | `goods_received:void` |
-| `POST /purchasing/purchase-requests/:id/approve` | `purchase_request:approve` |
 | `POST /valuations` | `valuation:approve` |
 
 Daftar lengkap kunci izin: `api/src/core/permissions.ts` dan catatan `INVENTORY-v3.0-REVISI-9/13-Plan-izin-akses-inventory.md`.
@@ -132,3 +135,6 @@ Daftar lengkap kunci izin: `api/src/core/permissions.ts` dan catatan `INVENTORY-
 | 2026-12-02 | `POST /notifications/simulate-pr` disambungkan ke tombol Approve sungguhan di halaman Purchase Request (menerima `pr_number`/`requested_by` asli), menggantikan tombol demo terpisah yang dihapus. Tambah `GET /vendors` (`master_data:view`, izin lama, bukan kunci baru) untuk menu Vendor baru di sidebar (grup "Purchase Order": Purchase Request, Purchase Order, Vendor). |
 | 2026-12-09 | Endpoint dipisah per section: `/api/purchasing/*` dan `/api/inventory/*` (satu server, satu root `/api`). Path lama `/api/purchase-orders*` dan `/api/vendors` dipindah ke `/api/purchasing/purchase-orders*` dan `/api/purchasing/vendors`; path lama kini 404. Kode API disusun ulang: `core/` (env, db, ids, auth, permissions), `modules/common/` (notifications), `modules/purchasing/`, `modules/inventory/` (router kosong). Auth dan notifications tidak berubah. Tidak ada kunci izin baru. |
 | 2026-12-20 | Tambah modul Purchase Request (daftar, form-options, detail, buat, ubah). Web tidak lagi memanggil `POST /notifications/simulate-pr`. Tidak ada kunci izin baru. |
+| 2026-12-26 | Bahasa project menjadi Inggris: semua pesan API diterjemahkan dan `GET /assets/kategori` diganti menjadi `GET /assets/categories`. Nilai enum dan nama kolom database tidak berubah. |
+| 2026-12-26 | Purchase Request became its own section: `/api/purchasing/purchase-requests*` moved to `/api/purchase-requests*` (old paths now return 404). Added `GET /mine`, `POST /items/:id/forward`, and `POST /items/:id/reject`; `GET /` now needs `purchase_request:approve`. Header `status` was removed; each item has its own `status`. No new permission keys. |
+| 2026-12-26 | Permissions are read from schema `access`. Migration 009 registers the four `purchase_request:*` keys in use and grants `purchase_request:approve` to Admin Warehouse. No endpoint changed. |

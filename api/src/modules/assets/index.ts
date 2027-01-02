@@ -133,7 +133,7 @@ async function transaction<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
 
 assetsRouter.use("/uploads", view, express.static(UPLOAD_DIR, { fallthrough: false }));
 
-assetsRouter.get("/kategori", view, async (_req, res) => {
+assetsRouter.get("/categories", view, async (_req, res) => {
   const { rows } = await pool.query(`
     select k1.kode, k1.nama,
            coalesce(json_agg(json_build_object('kode', k2.kode, 'nama', k2.nama) order by k2.nama)
@@ -162,7 +162,7 @@ assetsRouter.put("/sku/:id", edit, upload.single("foto"), async (req, res) => {
         "select foto from assets.sku_assets where sku_id = $1 for update",
         [req.params.id],
       );
-      if (!rows[0]) throw Object.assign(new Error("SKU tidak ditemukan"), { status: 404 });
+      if (!rows[0]) throw Object.assign(new Error("SKU not found"), { status: 404 });
       const foto = added ?? (b.hapus_foto === "true" ? null : rows[0].foto);
       await c.query(
         `update assets.sku_assets
@@ -208,7 +208,7 @@ assetsRouter.put("/initial-balance/:skuId", edit, upload.array("foto", 5), async
       );
       if (movCount) {
         throw Object.assign(
-          new Error("Initial balance tidak bisa diubah atau dihapus selama masih ada stock movement untuk SKU ini"),
+          new Error("Initial balance cannot be changed or deleted while this SKU still has stock movements"),
           { status: 409 },
         );
       }
@@ -218,7 +218,7 @@ assetsRouter.put("/initial-balance/:skuId", edit, upload.array("foto", 5), async
          where sku_id = $5`,
         [b.date, b.qty, b.location, b.pic, skuId],
       );
-      if (!rowCount) throw Object.assign(new Error("Initial stock tidak ditemukan"), { status: 404 });
+      if (!rowCount) throw Object.assign(new Error("Initial stock not found"), { status: 404 });
 
       const { rows: soRows } = await c.query<{ foto: string[] }>(
         "select foto from assets.stock_opname_assets where sku_id = $1 and sumber = 'initial_balance' for update",
@@ -252,12 +252,12 @@ assetsRouter.delete("/initial-balance/:skuId", edit, async (req, res) => {
     );
     if (movCount) {
       throw Object.assign(
-        new Error("Initial balance tidak bisa diubah atau dihapus selama masih ada stock movement untuk SKU ini"),
+        new Error("Initial balance cannot be changed or deleted while this SKU still has stock movements"),
         { status: 409 },
       );
     }
     const { rowCount } = await c.query("delete from assets.initial_assets where sku_id = $1", [skuId]);
-    if (!rowCount) throw Object.assign(new Error("Initial stock tidak ditemukan"), { status: 404 });
+    if (!rowCount) throw Object.assign(new Error("Initial stock not found"), { status: 404 });
     const { rows } = await c.query<{ foto: string[] }>(
       "delete from assets.stock_opname_assets where sku_id = $1 and sumber = 'initial_balance' returning foto",
       [skuId],
@@ -280,7 +280,7 @@ assetsRouter.put("/movement/:id", edit, upload.array("foto", 5), async (req, res
         "select foto from assets.movement_assets where id = $1 for update",
         [id],
       );
-      if (!rows[0]) throw Object.assign(new Error("Data movement tidak ditemukan"), { status: 404 });
+      if (!rows[0]) throw Object.assign(new Error("Movement not found"), { status: 404 });
       const prevFotos = rows[0].foto;
       const kept = prevFotos.filter((f) => keep.includes(f));
       const nextFotos = [...kept, ...added].slice(0, 5);
@@ -316,7 +316,7 @@ assetsRouter.delete("/movement/:id", edit, async (req, res) => {
     "delete from assets.movement_assets where id = $1 returning foto",
     [id],
   );
-  if (!rows[0]) return res.status(404).json({ error: "Data movement tidak ditemukan" });
+  if (!rows[0]) return res.status(404).json({ error: "Movement not found" });
   await Promise.all(rows[0].foto.map(removeIfUnused));
   res.json({ ok: true });
 });
@@ -397,13 +397,13 @@ assetsRouter.post("/initial-balance/existing", create, upload.array("foto", 5), 
         "select 1 from assets.sku_assets where sku_id = $1 for update",
         [b.sku_id],
       );
-      if (!rows[0]) throw Object.assign(new Error("SKU tidak ditemukan"), { status: 404 });
+      if (!rows[0]) throw Object.assign(new Error("SKU not found"), { status: 404 });
       const { rowCount } = await c.query(
         "select 1 from assets.initial_assets where sku_id = $1",
         [b.sku_id],
       );
       if (rowCount) {
-        throw Object.assign(new Error("SKU ini sudah punya initial stock"), { status: 409 });
+        throw Object.assign(new Error("This SKU already has an initial stock"), { status: 409 });
       }
       const userId = req.user!.userId;
       await c.query(
@@ -452,20 +452,20 @@ assetsRouter.put("/stock-opname/:id", edit, async (req, res) => {
      where id = $7`,
     [b.sku_id, b.so_date, b.qty, b.condition, b.location, b.pic, id],
   );
-  if (!rowCount) return res.status(404).json({ error: "Data tidak ditemukan" });
+  if (!rowCount) return res.status(404).json({ error: "Data not found" });
   res.json({ ok: true });
 });
 
 assetsRouter.use((err: any, _req: Request, res: Response, next: NextFunction) => {
   if (err instanceof z.ZodError) {
-    return res.status(400).json({ error: `Isian tidak valid: ${err.issues.map((i) => i.path.join(".")).join(", ")}` });
+    return res.status(400).json({ error: `Invalid input: ${err.issues.map((i) => i.path.join(".")).join(", ")}` });
   }
   if (err instanceof multer.MulterError) {
-    return res.status(400).json({ error: "Foto maksimal 5 file, masing-masing 5 MB" });
+    return res.status(400).json({ error: "Up to 5 photos, 5 MB each" });
   }
-  if (err?.code === "23503") return res.status(400).json({ error: "SKU tidak ditemukan" });
+  if (err?.code === "23503") return res.status(400).json({ error: "SKU not found" });
   if (err?.status === 400 || err?.status === 404 || err?.status === 409) {
-    return res.status(err.status).json({ error: err.expose ? "File tidak ditemukan" : err.message });
+    return res.status(err.status).json({ error: err.expose ? "File not found" : err.message });
   }
   next(err);
 });

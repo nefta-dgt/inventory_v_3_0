@@ -19,7 +19,7 @@ export default function LoginPage() {
     try {
       await login(username.trim(), password)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Terjadi kesalahan')
+      setError(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
       setSubmitting(false)
     }
@@ -33,7 +33,7 @@ export default function LoginPage() {
       >
         <div>
           <h1 className="text-xl font-semibold">Inventory v3.0</h1>
-          <p className="mt-1 text-sm text-slate-500">Masuk dengan akun perusahaan</p>
+          <p className="mt-1 text-sm text-slate-500">Sign in with your company account</p>
         </div>
 
         <div className="space-y-1.5">
@@ -79,7 +79,7 @@ export default function LoginPage() {
           disabled={submitting}
           className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
         >
-          {submitting ? 'Memeriksa...' : 'Masuk'}
+          {submitting ? 'Checking...' : 'Sign in'}
         </button>
       </form>
     </main>
